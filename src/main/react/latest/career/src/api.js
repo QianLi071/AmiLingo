@@ -1,0 +1,42 @@
+const API_BASE = process.env.REACT_APP_API_BASE || "";
+
+async function request(path, options) {
+  const response = await fetch(`${API_BASE}${path}`, {
+    headers: { "Content-Type": "application/json", ...(options?.headers || {}) },
+    ...options
+  });
+  let payload;
+  try {
+    payload = await response.json();
+  } catch (_error) {
+    throw new Error("The server returned an unreadable response.");
+  }
+  if (!response.ok || payload.success === false) {
+    throw new Error(payload.message || `Request failed (${response.status}).`);
+  }
+  return payload.data;
+}
+
+export const careerApi = {
+  jobs(filters = {}) {
+    const query = new URLSearchParams();
+    Object.entries(filters).forEach(([key, value]) => value && query.set(key, value));
+    return request(`/api/v1/career/jobs${query.size ? `?${query}` : ""}`);
+  },
+  job(id) {
+    return request(`/api/v1/career/jobs/${encodeURIComponent(id)}`);
+  },
+  metadata() {
+    return request("/api/v1/career/jobs/metadata");
+  },
+  fit(id, body) {
+    return request(`/api/v1/career/jobs/${encodeURIComponent(id)}/fit-assessments`, {
+      method: "POST", body: JSON.stringify(body)
+    });
+  },
+  risk(body) {
+    return request("/api/v1/career/risk-assessments", {
+      method: "POST", body: JSON.stringify(body)
+    });
+  }
+};
