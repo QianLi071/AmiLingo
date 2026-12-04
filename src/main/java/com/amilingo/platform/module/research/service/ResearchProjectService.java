@@ -39,13 +39,14 @@ public class ResearchProjectService {
 
     public List<ResearchProjectDTO> listOpportunities() {
         return repo.findByApplicationStatusOrderByCreatedAtDesc("APPROVED")
-                .stream().map(this::toDTO).collect(Collectors.toList());
+                .stream().filter(p -> "ONGOING".equals(p.getStatus())).map(this::toDTO).collect(Collectors.toList());
     }
 
     /** 新增科研项目 */
     @Transactional
     public ResearchProjectDTO create(ResearchProjectDTO dto) {
         validate(dto);
+        if(dto.getApplicationStatus()!=null&&!"DRAFT".equals(dto.getApplicationStatus()))throw new IllegalArgumentException("新项目只能从草稿开始，审批状态必须通过审批流程变更");
         ResearchProject saved = repo.save(toEntity(dto));
         memberRepo.save(ProjectMember.builder().projectId(saved.getId()).userId(saved.getUserId())
                 .role("OWNER").status("ACTIVE").build());
@@ -121,7 +122,7 @@ public class ResearchProjectService {
                 .startDate(dto.getStartDate())
                 .endDate(dto.getEndDate())
                 .status(dto.getStatus())
-                .applicationStatus(dto.getApplicationStatus())
+                .applicationStatus("DRAFT")
                 .progress(dto.getProgress())
                 .outcome(dto.getOutcome())
                 .attachments(joinAttachments(dto.getAttachments()))
