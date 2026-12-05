@@ -1,13 +1,17 @@
 /**
  * 明暗风格切换：太阳/月相图标变形动画。
+ * inline=true 时脱离 fixed 定位，嵌入导航栏等布局流内使用。
  */
-export default function ThemeToggle({ dark, onToggle }) {
+export default function ThemeToggle({ dark, onToggle, inline = false }) {
+  const placement = inline
+    ? 'relative'
+    : 'fixed right-5 top-5 z-50';
   return (
     <button
       type="button"
       onClick={onToggle}
       aria-label={dark ? '切换到浅色模式' : '切换到深色模式'}
-      className="group fixed right-5 top-5 z-50 flex h-11 w-11 items-center justify-center rounded-2xl border border-ink-900/10 bg-white/60 text-ink-700 shadow-sm backdrop-blur-xl transition-all hover:scale-105 hover:shadow-md active:scale-95 dark:border-white/10 dark:bg-white/[0.07] dark:text-orbit-300"
+      className={`group ${placement} flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-ink-900/10 bg-white/60 text-ink-700 shadow-sm backdrop-blur-xl transition-all hover:scale-105 hover:shadow-md active:scale-95 dark:border-white/10 dark:bg-white/[0.07] dark:text-orbit-300`}
     >
       <span className="relative block h-5 w-5 overflow-visible">
         {/* 太阳核心 / 月盘 */}
