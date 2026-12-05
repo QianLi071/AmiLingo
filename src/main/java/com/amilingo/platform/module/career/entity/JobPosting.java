@@ -3,8 +3,21 @@ package com.amilingo.platform.module.career.entity;
 import com.amilingo.platform.common.util.Snowflake;
 import com.amilingo.platform.module.career.enums.JobRegion;
 import com.amilingo.platform.module.career.enums.JobType;
-import jakarta.persistence.*;
-import lombok.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.Lob;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -46,10 +59,13 @@ public class JobPosting {
     @Column(name = "location", length = 128)
     private String location;
 
-    @Column(name = "description", nullable = false, columnDefinition = "longtext")
+    // 显式长度：不写 length 时 MySQL 会建成 tinytext（最多 255 字节），岗位描述会被截断导致启动失败。
+    @Lob
+    @Column(name = "description", nullable = false, length = 65535)
     private String description;
 
-    @Column(name = "requirements", columnDefinition = "longtext")
+    @Lob
+    @Column(name = "requirements", length = 65535)
     private String requirements;
 
     @Column(name = "application_deadline")
