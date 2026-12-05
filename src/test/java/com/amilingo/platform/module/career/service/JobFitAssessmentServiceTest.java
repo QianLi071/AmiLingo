@@ -74,8 +74,8 @@ class JobFitAssessmentServiceTest {
 
         assertEquals("LIMITED", result.informationQuality());
         assertEquals(JobFitLevel.NEEDS_REVIEW, result.fitLevel());
-        assertTrue(result.summary().contains("初步参考"));
-        assertTrue(result.itemsToVerify().stream().anyMatch(text -> text.contains("完整职位说明")));
+        assertTrue(result.summary().contains("preliminary assessment"));
+        assertTrue(result.itemsToVerify().stream().anyMatch(text -> text.contains("full official job description")));
         assertFalse(result.nextActions().isEmpty());
     }
 
@@ -88,7 +88,7 @@ class JobFitAssessmentServiceTest {
                 new JobFitAssessmentRequest("计算机", List.of("Java"), null, null, null, null)
         ));
 
-        assertEquals("岗位不存在或已下线", exception.getMessage());
+        assertEquals("The opportunity does not exist or is no longer active.", exception.getMessage());
     }
 
     private JobPosting sampleJob() {
