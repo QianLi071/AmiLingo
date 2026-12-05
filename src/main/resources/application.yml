@@ -41,7 +41,7 @@ microservice:
 # 生成方式：openssl rand -base64 48 或 uuidgen | sha256sum
 # 切勿把真实密钥提交到代码仓库。
 jwt:
-  secret: ${JWT_SECRET:}
+  secret: ${JWT_SECRET:huiwdoqixsohwudaskjdnqisjdnlaskjeoqakssjdopsakdnm}
   expiration: ${JWT_EXPIRATION:86400000}
 
 # 应用层安全配置（登录安全机制 / 统一验证码模块 / 短信供应商）

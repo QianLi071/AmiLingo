@@ -1,13 +1,159 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --px: 0;
+  --py: 0;
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+@layer components {
+  .glass-card {
+    @apply rounded-3xl border border-white/60 bg-white/65 shadow-[0_24px_80px_-24px_rgba(21,23,28,0.25)] backdrop-blur-2xl
+      dark:border-white/10 dark:bg-white/[0.06] dark:shadow-[0_24px_80px_-16px_rgba(0,0,0,0.7)];
+  }
+
+  .field-input {
+    @apply w-full rounded-xl border border-ink-900/10 bg-white/70 px-4 py-3 text-sm text-ink-900 outline-none transition-all
+      placeholder:text-ink-400/70
+      focus:border-moss-600/50 focus:ring-4 focus:ring-moss-600/10
+      dark:border-white/10 dark:bg-white/[0.07] dark:text-cream-100 dark:placeholder:text-white/30
+      dark:focus:border-orbit-400/60 dark:focus:ring-orbit-400/10;
+  }
+
+  .btn-primary {
+    @apply relative w-full overflow-hidden rounded-xl bg-moss-600 py-3 text-sm font-semibold tracking-wide text-white transition-all
+      hover:bg-moss-700 hover:shadow-[0_10px_30px_-8px_rgba(11,110,79,0.55)]
+      active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-60
+      dark:bg-orbit-500 dark:text-space-950 dark:hover:bg-orbit-400
+      dark:hover:shadow-[0_10px_34px_-8px_rgba(238,177,78,0.5)];
+  }
+
+  .chip-tab {
+    @apply relative z-10 flex-1 rounded-lg py-2 text-center text-sm font-medium transition-colors duration-300;
+  }
+}
+
+/* 像素风渲染：关闭平滑缩放 */
+.pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* 视差层通用：跟随 --px/--py（-1..1 单位less，由 JS 每帧写入） */
+.parallax-layer {
+  will-change: transform;
+  transform: translate3d(
+    calc(var(--px) * var(--depth-x, 20px)),
+    calc(var(--py) * var(--depth-y, 20px)),
+    0
+  );
+}
+
+/* 登录卡片轻微 3D 倾斜 */
+.card-tilt {
+  transform: perspective(1200px)
+    rotateX(calc(var(--py) * -1.6deg))
+    rotateY(calc(var(--px) * 1.6deg));
+  transform-style: preserve-3d;
+}
+
+/* 模块卡片：跟随鼠标的小幅 3D 旋转（--rx/--ry 由 JS 在 ±7° 内写入） */
+.module-card {
+  --rx: 0deg;
+  --ry: 0deg;
+  --lift: 0;
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry))
+    translateY(calc(var(--lift) * -3px));
+  transform-style: preserve-3d;
+  transition: transform 0.22s ease-out, box-shadow 0.25s ease-out;
+  will-change: transform;
+}
+.module-card:hover {
+  box-shadow: 0 26px 60px -20px rgba(21, 23, 28, 0.35);
+}
+.dark .module-card:hover {
+  box-shadow: 0 26px 60px -18px rgba(0, 0, 0, 0.75);
+}
+
+/* "+10 Experience" 浮动文字：上升 + 缩放 + 淡出 */
+.xp-float-text {
+  background: linear-gradient(100deg, #059669, #34d399 30%, #a78bfa 65%, #eeb14e);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 10px rgba(139, 92, 246, 0.45));
+  animation: xpFloat 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes xpFloat {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 26px) scale(0.85);
+  }
+  14% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1.06);
+  }
+  30% {
+    transform: translate(-50%, -8px) scale(1);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -72px) scale(0.98);
+  }
+}
+
+/* 斜切高光扫过按钮 */
+.btn-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.7s ease;
+}
+.btn-sheen:hover::after {
+  transform: translateX(120%);
+}
+
+/* 隐藏 number input 箭头 & 自动填充底色修正 */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: inherit;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+::selection {
+  background: rgba(11, 110, 79, 0.22);
+}
+.dark ::selection {
+  background: rgba(238, 177, 78, 0.3);
 }
