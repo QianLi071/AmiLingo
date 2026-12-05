@@ -1,0 +1,13 @@
+{
+  "files": {
+    "main.css": "/career-app/static/css/main.f9f72391.css",
+    "main.js": "/career-app/static/js/main.0e1e9586.js",
+    "index.html": "/career-app/index.html",
+    "main.f9f72391.css.map": "/career-app/static/css/main.f9f72391.css.map",
+    "main.0e1e9586.js.map": "/career-app/static/js/main.0e1e9586.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.f9f72391.css",
+    "static/js/main.0e1e9586.js"
+  ]
+}
