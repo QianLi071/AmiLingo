@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-/* 加载/错误态包装 */
+/* Loading/error state wrapper */
 export function useAsync(fn, deps = []) {
   const [state, setState] = useState({ loading: true, data: null, error: null });
   const [tick, setTick] = useState(0);
@@ -36,7 +36,7 @@ export function Spinner() {
   return (
     <div className="flex items-center justify-center gap-3 py-16 text-muted">
       <span className="h-5 w-5 animate-spin rounded-full border-2 border-brand-400 border-t-transparent" />
-      <span className="text-sm">加载中…</span>
+      <span className="text-sm">Loading…</span>
     </div>
   );
 }
@@ -45,10 +45,10 @@ export function ErrorState({ error, onRetry }) {
   return (
     <div className="glass-soft flex flex-col items-center gap-4 rounded-2xl p-10 text-center">
       <div className="text-3xl">😕</div>
-      <p className="text-sm text-muted">{error?.message || "出错了"}</p>
+      <p className="text-sm text-muted">{error?.message || "Something went wrong"}</p>
       {onRetry && (
         <button className="btn-ghost" onClick={onRetry}>
-          重试
+          Retry
         </button>
       )}
     </div>
@@ -86,7 +86,7 @@ export function Toast({ toast }) {
   );
 }
 
-/* 环形进度 */
+/* Ring progress */
 export function Ring({ value = 0, size = 120, stroke = 10, color = "#ff7a1a", children }) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
@@ -113,7 +113,7 @@ export function Ring({ value = 0, size = 120, stroke = 10, color = "#ff7a1a", ch
   );
 }
 
-/* 分段条 */
+/* Segmented bar */
 export function Bar({ value = 0, color = "linear-gradient(90deg,#ff9d33,#ff6b5e)" }) {
   const pct = Math.max(0, Math.min(100, value));
   return (
@@ -123,7 +123,7 @@ export function Bar({ value = 0, color = "linear-gradient(90deg,#ff9d33,#ff6b5e)
   );
 }
 
-/* 表单字段 */
+/* Form field */
 export function Field({ label, hint, children }) {
   return (
     <div>
@@ -134,7 +134,7 @@ export function Field({ label, hint, children }) {
   );
 }
 
-/* 章节标记：同时兼容前端全名（LISTENING…）与后端代码（L/R/W/S） */
+/* Section marker: compatible with frontend full names (LISTENING…) and backend codes (L/R/W/S) */
 export const SECTION_CODES = {
   LISTENING: "L",
   READING: "R",
@@ -143,14 +143,14 @@ export const SECTION_CODES = {
 };
 
 export const SECTION_LABELS = {
-  LISTENING: "听力",
-  READING: "阅读",
-  WRITING: "写作",
-  SPEAKING: "口语",
-  L: "听力",
-  R: "阅读",
-  W: "写作",
-  S: "口语"
+  LISTENING: "Listening",
+  READING: "Reading",
+  WRITING: "Writing",
+  SPEAKING: "Speaking",
+  L: "Listening",
+  R: "Reading",
+  W: "Writing",
+  S: "Speaking"
 };
 
 export const SECTION_COLORS = {
@@ -168,7 +168,7 @@ export function sectionColor(section) {
   return SECTION_COLORS[section] || "#ff7a1a";
 }
 
-/* 把后端以代码（L/R/W/S）为键的 Map 归一为前端全名键，用于表单回显 */
+/* Normalize backend maps keyed by codes (L/R/W/S) into frontend full-name keys for form display */
 export function sectionMapToNames(map) {
   const out = {};
   Object.entries(map || {}).forEach(([k, v]) => {

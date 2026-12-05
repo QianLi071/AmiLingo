@@ -55,16 +55,16 @@ export default function WritingPage() {
     <div className="space-y-6">
       <Toast toast={toast} />
       <header className="animate-fadeUp">
-        <p className="eyebrow">写作评分</p>
-        <h1 className="mt-2 text-3xl font-bold text-ink md:text-4xl">AI 即时批改你的作文</h1>
-        <p className="mt-2 text-muted">多轮评分：总分 + 分项 + 逐句批改 + 范文检索。</p>
+        <p className="eyebrow">Writing Grader</p>
+        <h1 className="mt-2 text-3xl font-bold text-ink md:text-4xl">AI grades your essay instantly</h1>
+        <p className="mt-2 text-muted">Multi-round grading: total score + sub-scores + sentence-by-sentence feedback + model essay search.</p>
       </header>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* 输入区 */}
+        {/* Input area */}
         <section className="glass space-y-4 p-6">
           <div className="flex gap-1.5 rounded-xl bg-white/60 p-1">
-            {[["text", "文本输入"], ["image", "图片识别"]].map(([val, label]) => (
+            {[["text", "Text input"], ["image", "Image recognition"]].map(([val, label]) => (
               <button
                 key={val}
                 className={`flex-1 rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${
@@ -77,18 +77,18 @@ export default function WritingPage() {
             ))}
           </div>
 
-          <Field label="题目 / 提示（可选）">
-            <textarea className="input min-h-[80px]" placeholder="粘贴作文题目…" value={prompt} onChange={(e) => setPrompt(e.target.value)} />
+          <Field label="Topic / prompt (optional)">
+            <textarea className="input min-h-[80px]" placeholder="Paste the essay topic…" value={prompt} onChange={(e) => setPrompt(e.target.value)} />
           </Field>
 
           {mode === "text" ? (
-            <Field label="作文正文">
-              <textarea className="input min-h-[240px]" placeholder="在这里粘贴你的英文作文…" value={essay} onChange={(e) => setEssay(e.target.value)} />
+            <Field label="Essay text">
+              <textarea className="input min-h-[240px]" placeholder="Paste your English essay here…" value={essay} onChange={(e) => setEssay(e.target.value)} />
             </Field>
           ) : (
-            <Field label="作文图片" hint="需后端 FastAPI + 多模态模型在线；不可用时请切换到文本输入。">
+            <Field label="Essay image" hint="Requires the backend FastAPI + multimodal model to be online; switch to text input if unavailable.">
               <input type="file" accept="image/*" className="input" onChange={onPickImage} />
-              {imageName && <p className="mt-2 text-xs text-muted">已选择：{imageName}</p>}
+              {imageName && <p className="mt-2 text-xs text-muted">Selected: {imageName}</p>}
             </Field>
           )}
 
@@ -98,42 +98,42 @@ export default function WritingPage() {
               disabled={grading || !(mode === "text" ? essay : imageBase64).trim()}
               onClick={grade}
             >
-              {grading ? "评分中…" : "✍️ 开始评分"}
+              {grading ? "Grading…" : "✍️ Start grading"}
             </button>
           </div>
         </section>
 
-        {/* 结果区 */}
+        {/* Results area */}
         <section className="glass p-6">
           {!result ? (
-            <EmptyState icon="📝" title="等待评分" desc="左侧输入作文，AI 会给出总分、分项得分、逐句批改与范文参考。" />
+            <EmptyState icon="📝" title="Awaiting grading" desc="Enter your essay on the left and AI will give the total score, sub-scores, sentence-by-sentence feedback, and model essay reference." />
           ) : (
             <div className="space-y-5">
               <div className="flex items-center gap-6">
                 <Ring value={(total / 9) * 100} size={130} color="#ff7a1a">
                   <b className="text-4xl text-ink">{total}</b>
-                  <span className="text-[10px] text-muted">总分</span>
+                  <span className="text-[10px] text-muted">Total score</span>
                 </Ring>
                 <div>
                   <span className="chip bg-gradient-to-r from-brand-400 to-coral text-white">Band {result.band}</span>
                   {result.word_count != null && (
-                    <p className="mt-2 text-sm text-muted">{result.word_count} 词</p>
+                    <p className="mt-2 text-sm text-muted">{result.word_count} words</p>
                   )}
                 </div>
               </div>
 
               {result.content && (
-                <p className="rounded-xl bg-white/60 p-4 text-sm leading-relaxed text-ink">识别原文：{result.content}</p>
+                <p className="rounded-xl bg-white/60 p-4 text-sm leading-relaxed text-ink">Recognized text: {result.content}</p>
               )}
 
               {result.overall_comment && (
                 <p className="rounded-xl bg-white/60 p-4 text-sm leading-relaxed text-ink">{result.overall_comment}</p>
               )}
 
-              {/* 分项 */}
+              {/* Sub-scores */}
               {result.scores && Object.keys(result.scores).length > 0 && (
                 <div className="space-y-2">
-                  <h3 className="text-sm font-bold text-ink">分项得分</h3>
+                  <h3 className="text-sm font-bold text-ink">Sub-scores</h3>
                   {Object.entries(result.scores).map(([k, v]) => (
                     <div key={k} className="flex items-center gap-3">
                       <span className="w-24 text-xs capitalize text-muted">{k.replace(/_/g, " ")}</span>
@@ -144,10 +144,10 @@ export default function WritingPage() {
                 </div>
               )}
 
-              {/* 下一步 */}
+              {/* Next steps */}
               {result.next_actions?.length > 0 && (
                 <div>
-                  <h3 className="mb-2 text-sm font-bold text-ink">下一步建议</h3>
+                  <h3 className="mb-2 text-sm font-bold text-ink">Next-step suggestions</h3>
                   <ul className="space-y-1.5">
                     {result.next_actions.map((a, i) => (
                       <li key={i} className="flex gap-2 text-sm text-muted"><span className="text-brand-500">›</span>{a}</li>
@@ -156,10 +156,10 @@ export default function WritingPage() {
                 </div>
               )}
 
-              {/* 逐句批改 */}
+              {/* Sentence-by-sentence feedback */}
               {result.sentences?.length > 0 && (
                 <div>
-                  <h3 className="mb-2 text-sm font-bold text-ink">逐句批改</h3>
+                  <h3 className="mb-2 text-sm font-bold text-ink">Sentence-by-sentence feedback</h3>
                   <div className="space-y-2">
                     {result.sentences.map((s, i) => (
                       <div key={i} className="rounded-xl bg-white/60 p-3 text-sm">

@@ -22,24 +22,24 @@ export default function DashboardPage() {
         <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-gradient-to-br from-brand-300/40 to-rose/30 blur-2xl" />
         <p className="eyebrow">AmiLingo Lang</p>
         <h1 className="mt-3 max-w-2xl text-3xl font-bold leading-tight text-ink md:text-5xl">
-          把语言学习，
+          Put your language learning
           <br />
-          交给<span className="bg-gradient-to-r from-brand-500 to-coral bg-clip-text text-transparent">智能规划</span>。
+          in the hands of <span className="bg-gradient-to-r from-brand-500 to-coral bg-clip-text text-transparent">smart planning</span>.
         </h1>
         <p className="mt-4 max-w-xl text-base text-muted md:text-lg">
-          AI 拆解你的备考目标，自动排布每周任务，实时评分写作与口语，一路陪你到考场。
+          AI breaks down your exam goals, auto-schedules weekly tasks, grades your writing and speaking in real time, and stays with you all the way to test day.
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
           <button className="btn-primary" onClick={() => go("goal")}>
-            设定考试目标 →
+            Set your exam goal →
           </button>
           <button className="btn-ghost" onClick={() => go("cycle")}>
-            查看长周期规划
+            View long-term plan
           </button>
         </div>
       </section>
 
-      {/* 关键指标 */}
+      {/* Key metrics */}
       {c ? (
         <MetricsGrid cycle={c} goal={g} />
       ) : g ? (
@@ -47,22 +47,22 @@ export default function DashboardPage() {
       ) : (
         <EmptyState
           icon="🎯"
-          title="还没有设定目标"
-          desc="先设定你的考试目标与目标分数，AmiLingo 才能为你量身规划。"
+          title="No goal set yet"
+          desc="Set your exam type and target score first, and AmiLingo will tailor a plan for you."
           action={
             <button className="btn-primary" onClick={() => go("goal")}>
-              立即设定
+              Set now
             </button>
           }
         />
       )}
 
-      {/* 快捷入口 */}
+      {/* Quick access */}
       <section className="grid gap-4 md:grid-cols-3">
         {[
-          ["📅", "每周课表", "标记可用时间", "schedule"],
-          ["🗓️", "周计划", "AI 生成每日任务", "plan"],
-          ["✍️", "写作评分", "即时批改 + 范文", "writing"]
+          ["📅", "Weekly Schedule", "Mark your available time", "schedule"],
+          ["🗓️", "Weekly Plan", "AI generates daily tasks", "plan"],
+          ["✍️", "Writing Grader", "Instant feedback + model essays", "writing"]
         ].map(([icon, title, desc, path]) => (
           <button
             key={path}
@@ -93,7 +93,7 @@ function MetricsGrid({ cycle, goal }) {
   return (
     <section className="space-y-4">
       <div className="flex items-end justify-between">
-        <h2 className="text-xl font-bold text-ink">今日进度</h2>
+        <h2 className="text-xl font-bold text-ink">Today's Progress</h2>
         {goal?.examType && <span className="chip bg-white/70 text-brand-600">{goal.examType}</span>}
       </div>
 
@@ -101,27 +101,27 @@ function MetricsGrid({ cycle, goal }) {
         <div className="glass flex flex-col items-center gap-3 p-6">
           <Ring value={today} size={120} color="#ff7a1a">
             <b className="text-3xl text-ink">{today}%</b>
-            <span className="text-[10px] text-muted">今日完成率</span>
+            <span className="text-[10px] text-muted">Today's completion</span>
           </Ring>
           <p className="text-xs text-muted">
-            已完成 {m.todayDone ?? 0} / {m.todayPlanned ?? 0} 项
+            {m.todayDone ?? 0} / {m.todayPlanned ?? 0} tasks done
           </p>
         </div>
 
         <div className="glass flex flex-col items-center gap-3 p-6">
           <Ring value={month} size={120} color="#ff6b5e">
             <b className="text-3xl text-ink">{month}%</b>
-            <span className="text-[10px] text-muted">月度进度</span>
+            <span className="text-[10px] text-muted">Monthly progress</span>
           </Ring>
           <p className="text-xs text-muted">
-            已学 {m.monthDone ?? 0} / {m.monthQuota ?? 0} 分钟
+            {m.monthDone ?? 0} / {m.monthQuota ?? 0} min studied
           </p>
         </div>
 
         <div className="glass col-span-1 flex flex-col justify-center gap-4 p-6">
           <div>
             <div className="mb-2 flex justify-between text-sm">
-              <span className="text-muted">任务完成</span>
+              <span className="text-muted">Tasks done</span>
               <b className="text-ink">
                 {done} / {total}
               </b>
@@ -130,20 +130,20 @@ function MetricsGrid({ cycle, goal }) {
           </div>
           <div>
             <div className="mb-2 flex justify-between text-sm">
-              <span className="text-muted">近 7 日平均完成率</span>
+              <span className="text-muted">7-day avg completion</span>
               <b className="text-ink">{m.recentAvgRate ?? 0}%</b>
             </div>
             <Bar value={m.recentAvgRate ?? 0} color="linear-gradient(90deg,#ff8fab,#ff6b5e)" />
           </div>
           {(m.overdueTaskCount ?? 0) > 0 && (
             <p className="rounded-xl bg-rose/20 px-3 py-2 text-xs font-medium text-rose-600">
-              ⚠️ 有 {m.overdueTaskCount} 项任务逾期（{m.overdueMinutes} 分钟）
+              ⚠️ {m.overdueTaskCount} tasks overdue ({m.overdueMinutes} min)
             </p>
           )}
         </div>
 
         <div className="glass col-span-1 flex flex-col justify-center gap-3 p-6">
-          <h3 className="text-sm font-bold text-ink">各科进度</h3>
+          <h3 className="text-sm font-bold text-ink">Progress by section</h3>
           {Object.entries(cycle.metrics && cycle.months?.length ? sectionBreakdown(cycle) : {}).map(
             ([sec, pct]) => (
               <div key={sec}>
@@ -162,7 +162,7 @@ function MetricsGrid({ cycle, goal }) {
 }
 
 function sectionBreakdown(cycle) {
-  // 基于各月配额按科目聚合完成度
+  // Aggregate completion by section based on monthly quotas
   const quota = {};
   cycle.months?.forEach((mo) => {
     Object.entries(mo.quotaBySection || {}).forEach(([k, v]) => {
@@ -178,16 +178,16 @@ function GoalBanner({ goal }) {
     <section className="glass p-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="eyebrow">当前目标</p>
+          <p className="eyebrow">Current goal</p>
           <h2 className="mt-2 text-2xl font-bold text-ink">
-            {goal.examType} · 目标 {goal.targetTotal} 分
+            {goal.examType} · Target {goal.targetTotal} points
           </h2>
           <p className="mt-1 text-sm text-muted">
-            考试日期 {goal.examDate || "未设定"} · {goal.region || ""}
+            Exam date {goal.examDate || "Not set"} · {goal.region || ""}
           </p>
         </div>
         <button className="btn-ghost" onClick={() => go("cycle")}>
-          生成长周期规划 →
+          Generate long-term plan →
         </button>
       </div>
     </section>

@@ -31,29 +31,29 @@ export default function SpeakingPage() {
     <div className="space-y-6">
       <Toast toast={toast} />
       <header className="animate-fadeUp">
-        <p className="eyebrow">口语评分</p>
-        <h1 className="mt-2 text-3xl font-bold text-ink md:text-4xl">口语转写与评分</h1>
-        <p className="mt-2 text-muted">粘贴你的口语转写文本，AI 给出评分与改进建议。</p>
+        <p className="eyebrow">Speaking Grader</p>
+        <h1 className="mt-2 text-3xl font-bold text-ink md:text-4xl">Speaking transcription & grading</h1>
+        <p className="mt-2 text-muted">Paste your speaking transcript and AI gives a score and improvement suggestions.</p>
       </header>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="glass space-y-4 p-6">
-          <Field label="口语题目（可选）">
-            <textarea className="input min-h-[80px]" placeholder="口语话题…" value={prompt} onChange={(e) => setPrompt(e.target.value)} />
+          <Field label="Speaking topic (optional)">
+            <textarea className="input min-h-[80px]" placeholder="Speaking topic…" value={prompt} onChange={(e) => setPrompt(e.target.value)} />
           </Field>
-          <Field label="口语转写文本">
-            <textarea className="input min-h-[240px]" placeholder="粘贴你说的内容（转写文本）…" value={transcript} onChange={(e) => setTranscript(e.target.value)} />
+          <Field label="Speaking transcript">
+            <textarea className="input min-h-[240px]" placeholder="Paste what you said (transcript)…" value={transcript} onChange={(e) => setTranscript(e.target.value)} />
           </Field>
           <div className="flex justify-end">
             <button className="btn-primary" disabled={grading || !transcript.trim()} onClick={grade}>
-              {grading ? "评分中…" : "🎙️ 开始评分"}
+              {grading ? "Grading…" : "🎙️ Start grading"}
             </button>
           </div>
         </section>
 
         <section className="glass p-6">
           {!result ? (
-            <EmptyState icon="🎤" title="等待评分" desc="左侧输入口语转写文本，AI 会给出评分与建议。" />
+            <EmptyState icon="🎤" title="Awaiting grading" desc="Enter your speaking transcript on the left and AI will give a score and suggestions." />
           ) : (
             <SpeakingResult result={result} />
           )}
@@ -64,7 +64,7 @@ export default function SpeakingPage() {
 }
 
 function SpeakingResult({ result }) {
-  // SpeakingGradeResult 结构可能为 {score, feedback, ...} 或含 scores 字段
+  // SpeakingGradeResult structure may be {score, feedback, ...} or contain a scores field
   const score = result.score ?? result.total_score ?? result.overallScore ?? null;
   const feedback = result.feedback ?? result.comment ?? result.overallComment ?? result.overall_comment ?? null;
   const scores = result.scores ?? result.dimensions ?? result.parts ?? null;
@@ -77,10 +77,10 @@ function SpeakingResult({ result }) {
           <div className="grid h-32 w-32 place-items-center rounded-full bg-gradient-to-br from-brand-400 to-coral text-white shadow-lg">
             <div className="text-center">
               <b className="text-4xl">{score}</b>
-              <span className="block text-xs opacity-80">得分</span>
+              <span className="block text-xs opacity-80">Score</span>
             </div>
           </div>
-          <p className="text-sm text-muted">综合评分</p>
+          <p className="text-sm text-muted">Overall score</p>
         </div>
       )}
 
@@ -88,7 +88,7 @@ function SpeakingResult({ result }) {
 
       {scores && typeof scores === "object" && (
         <div className="space-y-2">
-          <h3 className="text-sm font-bold text-ink">分项评分</h3>
+          <h3 className="text-sm font-bold text-ink">Sub-scores</h3>
           {Object.entries(scores).map(([k, v]) => (
             <div key={k} className="flex items-center gap-3">
               <span className="w-28 text-xs text-muted">{k}</span>
@@ -101,7 +101,7 @@ function SpeakingResult({ result }) {
 
       {Array.isArray(suggestions) && suggestions.length > 0 && (
         <div>
-          <h3 className="mb-2 text-sm font-bold text-ink">改进建议</h3>
+          <h3 className="mb-2 text-sm font-bold text-ink">Improvement suggestions</h3>
           <ul className="space-y-1.5">
             {suggestions.map((s, i) => (
               <li key={i} className="flex gap-2 text-sm text-muted"><span className="text-brand-500">›</span>{typeof s === "string" ? s : s.text || s.title || JSON.stringify(s)}</li>

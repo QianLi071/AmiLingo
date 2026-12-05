@@ -3,9 +3,9 @@ import { useAsync, Spinner, ErrorState, EmptyState, Toast, Field, Bar, Ring, sec
 import { langApi } from "../api";
 
 const LEVELS = [
-  ["OFF", "全手动"],
-  ["SMART", "智能（默认）"],
-  ["FULL", "全自动"]
+  ["OFF", "Manual"],
+  ["SMART", "Smart (default)"],
+  ["FULL", "Fully automatic"]
 ];
 
 export default function CyclePage() {
@@ -34,7 +34,7 @@ export default function CyclePage() {
         endDate: form.examDate || null,
         targetTotal: Number(form.targetTotal)
       });
-      flash("success", "月度规划草稿已生成");
+      flash("success", "Monthly plan draft generated");
       reloadAll();
     } catch (e) {
       flash("error", e.message);
@@ -59,7 +59,7 @@ export default function CyclePage() {
   const setLevel = async (level) => {
     try {
       await langApi.setAutoAdjustLevel(level, cycle.data?.cycle?.id);
-      flash("success", "自动调整级别已更新");
+      flash("success", "Auto-adjust level updated");
       reloadAll();
     } catch (e) {
       flash("error", e.message);
@@ -76,9 +76,9 @@ export default function CyclePage() {
       <Toast toast={toast} />
       <header className="animate-fadeUp flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="eyebrow">长周期规划</p>
-          <h1 className="mt-2 text-3xl font-bold text-ink md:text-4xl">备考全局视图</h1>
-          <p className="mt-2 text-muted">月 — 周 — 任务三层拆解，AI 时间切片自动排布。</p>
+          <p className="eyebrow">Long-term Plan</p>
+          <h1 className="mt-2 text-3xl font-bold text-ink md:text-4xl">Full view of your exam prep</h1>
+          <p className="mt-2 text-muted">Month — week — task three-level breakdown, auto-arranged by AI time slicing.</p>
         </div>
         {data?.cycle?.id && (
           <div className="flex items-center gap-1.5 rounded-xl bg-white/60 p-1">
@@ -99,38 +99,38 @@ export default function CyclePage() {
         )}
       </header>
 
-      {/* 生成面板 */}
+      {/* Generation panel */}
       <section className="glass p-6">
-        <h2 className="mb-4 font-bold text-ink">生成月度规划</h2>
+        <h2 className="mb-4 font-bold text-ink">Generate monthly plan</h2>
         <div className="grid gap-4 md:grid-cols-3">
-          <Field label="考试类型">
+          <Field label="Exam type">
             <select className="input" value={form.examType} onChange={(e) => setForm({ ...form, examType: e.target.value })}>
-              {["IELTS", "TOEFL", "CET4", "CET6", "考研英语", "GRE"].map((t) => (
+              {["IELTS", "TOEFL", "CET4", "CET6", "POSTGRAD", "GRE"].map((t) => (
                 <option key={t}>{t}</option>
               ))}
             </select>
           </Field>
-          <Field label="考试日期">
+          <Field label="Exam date">
             <input type="date" className="input" value={form.examDate} onChange={(e) => setForm({ ...form, examDate: e.target.value })} />
           </Field>
-          <Field label="目标总分">
+          <Field label="Target total score">
             <input type="number" step="0.5" min="0" className="input" value={form.targetTotal} onChange={(e) => setForm({ ...form, targetTotal: e.target.value })} />
           </Field>
         </div>
         <div className="mt-5 flex justify-end">
           <button className="btn-primary" disabled={generating} onClick={generate}>
-            {generating ? "生成中…" : "⚡ 生成规划草稿"}
+            {generating ? "Generating…" : "⚡ Generate plan draft"}
           </button>
         </div>
       </section>
 
-      {/* 调整建议 */}
+      {/* Adjustment suggestions */}
       {adjust.data?.length > 0 && (
-        <AdjustmentCards items={adjust.data} busy={busy} onAccept={(id) => act(() => langApi.acceptAdjustment(id), "已采纳调整")} onReject={(id) => act(() => langApi.rejectAdjustment(id), "已拒绝调整")} onUndo={(id) => act(() => langApi.undoAdjustment(id), "已撤销调整")} />
+        <AdjustmentCards items={adjust.data} busy={busy} onAccept={(id) => act(() => langApi.acceptAdjustment(id), "Adjustment accepted")} onReject={(id) => act(() => langApi.rejectAdjustment(id), "Adjustment rejected")} onUndo={(id) => act(() => langApi.undoAdjustment(id), "Adjustment undone")} />
       )}
 
       {!data || !data.cycle ? (
-        <EmptyState icon="🗺️" title="暂无长周期规划" desc="先设定目标与考试日期，生成你的月度备考规划。" />
+        <EmptyState icon="🗺️" title="No long-term plan yet" desc="Set your goal and exam date first, then generate your monthly study plan." />
       ) : (
         <CycleBody data={data} busy={busy} act={act} />
       )}
@@ -141,27 +141,27 @@ export default function CyclePage() {
 function AdjustmentCards({ items, busy, onAccept, onReject, onUndo }) {
   return (
     <section className="space-y-3">
-      <h2 className="text-lg font-bold text-ink">📌 待处理调整建议</h2>
+      <h2 className="text-lg font-bold text-ink">📌 Pending adjustment suggestions</h2>
       {items.map((a) => (
         <div key={a.id} className="glass-soft flex flex-col gap-3 p-5 sm:flex-row sm:items-center">
           <div className="flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className={`chip text-white ${a.source === "AUTO" ? "bg-indigo-400" : "bg-brand-400"}`}>
-                {a.source === "AUTO" ? "自动执行" : "待处理"}
+                {a.source === "AUTO" ? "Auto-applied" : "Pending"}
               </span>
               {a.scenario && <span className="chip bg-white/60 text-muted">{a.scenario}</span>}
-              {a.triggerRate != null && <span className="chip bg-amber-100 text-amber-700">触发率 {a.triggerRate}%</span>}
+              {a.triggerRate != null && <span className="chip bg-amber-100 text-amber-700">Trigger rate {a.triggerRate}%</span>}
             </div>
             <p className="mt-2 font-semibold text-ink">{a.title}</p>
             {a.description && <p className="mt-1 text-sm text-muted">{a.description}</p>}
           </div>
           <div className="flex shrink-0 gap-2">
             {a.source === "AUTO" ? (
-              <button className="btn-ghost" disabled={busy} onClick={() => onUndo(a.id)}>撤销</button>
+              <button className="btn-ghost" disabled={busy} onClick={() => onUndo(a.id)}>Undo</button>
             ) : (
               <>
-                <button className="btn-primary" disabled={busy} onClick={() => onAccept(a.id)}>采纳</button>
-                <button className="btn-ghost" disabled={busy} onClick={() => onReject(a.id)}>拒绝</button>
+                <button className="btn-primary" disabled={busy} onClick={() => onAccept(a.id)}>Accept</button>
+                <button className="btn-ghost" disabled={busy} onClick={() => onReject(a.id)}>Reject</button>
               </>
             )}
           </div>
@@ -177,7 +177,7 @@ function CycleBody({ data, busy, act }) {
 
   return (
     <div className="space-y-6">
-      {/* 周期概览 + 草稿操作 */}
+      {/* Cycle overview + draft actions */}
       <section className="glass flex flex-wrap items-center gap-6 p-6">
         <div className="flex-1">
           <div className="flex flex-wrap items-center gap-3">
@@ -186,11 +186,11 @@ function CycleBody({ data, busy, act }) {
               {c.startDate} → {c.endDate}
             </span>
             <span className={`chip ${c.status === "DRAFT" ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700"}`}>
-              {c.status === "DRAFT" ? "草稿" : "已生效"}
+              {c.status === "DRAFT" ? "Draft" : "Active"}
             </span>
           </div>
           <p className="mt-2 text-sm text-muted">
-            目标 {c.targetTotal} 分 · 当前估分 {c.currentTotal ?? "—"} · 已完成 {data.doneCount}/{data.taskCount} 项任务
+            Target {c.targetTotal} points · Current estimate {c.currentTotal ?? "—"} · {data.doneCount}/{data.taskCount} tasks done
           </p>
           {data.warnings?.length > 0 && (
             <div className="mt-3">
@@ -202,42 +202,42 @@ function CycleBody({ data, busy, act }) {
         </div>
         {c.status === "DRAFT" && (
           <div className="flex gap-2">
-            <button className="btn-primary" disabled={busy} onClick={() => act(() => langApi.acceptCycle(c.id), "已采纳该规划")}>一键采纳</button>
-            <button className="btn-ghost" disabled={busy} onClick={() => act(() => langApi.rejectCycle(c.id), "已拒绝草稿")}>拒绝</button>
+            <button className="btn-primary" disabled={busy} onClick={() => act(() => langApi.acceptCycle(c.id), "Plan accepted")}>Accept plan</button>
+            <button className="btn-ghost" disabled={busy} onClick={() => act(() => langApi.rejectCycle(c.id), "Draft rejected")}>Reject</button>
           </div>
         )}
       </section>
 
-      {/* 指标 */}
+      {/* Metrics */}
       <section className="grid gap-4 md:grid-cols-4">
         <div className="glass flex flex-col items-center gap-2 p-5">
           <Ring value={m.todayRate ?? 0} size={96} color="#ff7a1a">
             <b className="text-2xl text-ink">{m.todayRate ?? 0}%</b>
           </Ring>
-          <span className="text-xs text-muted">今日完成率</span>
+          <span className="text-xs text-muted">Today's completion</span>
         </div>
         <div className="glass flex flex-col items-center gap-2 p-5">
           <Ring value={m.monthRate ?? 0} size={96} color="#ff6b5e">
             <b className="text-2xl text-ink">{m.monthRate ?? 0}%</b>
           </Ring>
-          <span className="text-xs text-muted">月度进度</span>
+          <span className="text-xs text-muted">Monthly progress</span>
         </div>
         <div className="glass flex flex-col items-center gap-2 p-5">
           <Ring value={m.recentAvgRate ?? 0} size={96} color="#fbbf24">
             <b className="text-2xl text-ink">{m.recentAvgRate ?? 0}%</b>
           </Ring>
-          <span className="text-xs text-muted">近 7 日平均</span>
+          <span className="text-xs text-muted">7-day average</span>
         </div>
         <div className="glass flex flex-col justify-center gap-3 p-5">
-          <Stat label="今日" value={`${m.todayDone ?? 0}/${m.todayPlanned ?? 0}`} />
-          <Stat label="本月已学" value={`${m.monthDone ?? 0} 分钟`} />
-          <Stat label="逾期任务" value={`${m.overdueTaskCount ?? 0} 项`} accent={m.overdueTaskCount > 0} />
+          <Stat label="Today" value={`${m.todayDone ?? 0}/${m.todayPlanned ?? 0}`} />
+          <Stat label="Studied this month" value={`${m.monthDone ?? 0} min`} />
+          <Stat label="Overdue tasks" value={`${m.overdueTaskCount ?? 0} tasks`} accent={m.overdueTaskCount > 0} />
         </div>
       </section>
 
-      {/* 月份 */}
+      {/* Months */}
       <section className="space-y-3">
-        <h2 className="text-lg font-bold text-ink">📅 月度阶段</h2>
+        <h2 className="text-lg font-bold text-ink">📅 Monthly phases</h2>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {data.months?.map((mo) => (
             <div key={mo.monthKey} className="glass p-5">
@@ -247,10 +247,10 @@ function CycleBody({ data, busy, act }) {
               </div>
               <p className="mt-1 text-xs text-muted">{mo.start} → {mo.end}</p>
               <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-                <MiniStat label="可用" value={`${mo.availableMinutes}m`} />
-                <MiniStat label="配额" value={`${mo.quotaMinutes}m`} />
-                <MiniStat label="深度" value={`${mo.deepMinutes}m`} />
-                <MiniStat label="碎片" value={`${mo.fragmentMinutes}m`} />
+                <MiniStat label="Available" value={`${mo.availableMinutes}m`} />
+                <MiniStat label="Quota" value={`${mo.quotaMinutes}m`} />
+                <MiniStat label="Deep" value={`${mo.deepMinutes}m`} />
+                <MiniStat label="Fragment" value={`${mo.fragmentMinutes}m`} />
               </div>
               {mo.quotaBySection && (
                 <div className="mt-3 space-y-1.5">
@@ -268,12 +268,12 @@ function CycleBody({ data, busy, act }) {
         </div>
       </section>
 
-      {/* 任务列表 */}
+      {/* Task list */}
       <section className="space-y-3">
-        <h2 className="text-lg font-bold text-ink">✅ 任务清单</h2>
+        <h2 className="text-lg font-bold text-ink">✅ Task list</h2>
         <div className="grid gap-3">
           {data.tasks?.map((t) => (
-            <CycleTaskRow key={t.taskId} task={t} busy={busy} onDelete={() => act(() => langApi.deleteTask(t.taskId), "任务已删除")} onSave={(title) => act(() => langApi.updateTask(t.taskId, { title }), "任务已修改")} />
+            <CycleTaskRow key={t.taskId} task={t} busy={busy} onDelete={() => act(() => langApi.deleteTask(t.taskId), "Task deleted")} onSave={(title) => act(() => langApi.updateTask(t.taskId, { title }), "Task updated")} />
           ))}
         </div>
       </section>
@@ -332,18 +332,18 @@ function CycleTaskRow({ task, busy, onDelete, onSave }) {
       </div>
       <div className="shrink-0 text-right text-xs text-muted">
         <p className="font-medium text-ink">{task.start} – {task.end}</p>
-        <p>{task.durationMinutes} 分钟 {task.actualMinutes ? `· 实际 ${task.actualMinutes}m` : ""}</p>
+        <p>{task.durationMinutes} min {task.actualMinutes ? `· actual ${task.actualMinutes}m` : ""}</p>
       </div>
       <div className="flex shrink-0 flex-col gap-1 opacity-0 transition-opacity group-hover:opacity-100">
         {editing ? (
           <>
-            <button className="text-xs text-brand-600 hover:text-ink" disabled={busy} onClick={save}>保存</button>
-            <button className="text-xs text-muted hover:text-ink" onClick={() => { setEditing(false); setTitle(task.title); }}>取消</button>
+            <button className="text-xs text-brand-600 hover:text-ink" disabled={busy} onClick={save}>Save</button>
+            <button className="text-xs text-muted hover:text-ink" onClick={() => { setEditing(false); setTitle(task.title); }}>Cancel</button>
           </>
         ) : (
-          <button className="text-xs text-muted hover:text-ink" onClick={() => { setEditing(true); setTitle(task.title); }}>编辑</button>
+          <button className="text-xs text-muted hover:text-ink" onClick={() => { setEditing(true); setTitle(task.title); }}>Edit</button>
         )}
-        <button className="text-xs text-rose-500" disabled={busy} onClick={onDelete}>删除</button>
+        <button className="text-xs text-rose-500" disabled={busy} onClick={onDelete}>Delete</button>
       </div>
     </div>
   );
