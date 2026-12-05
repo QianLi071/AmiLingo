@@ -82,6 +82,9 @@ export default function JobsPage() {
             <button onClick={() => go("risk", { company: selected.companyName })}>Risk check</button>
             <button onClick={() => go("interviews", { job: selected.id })}>Interview practice</button>
             <button onClick={() => go("written", { job: selected.id })}>Assessment practice</button>
+            <button onClick={() => go("resume", { job: selected.id })}>AI resume</button>
+            <button onClick={() => go("browser", { url: selected.officialUrl })}>Open in browser</button>
+            <button onClick={() => go("interview-check", { job: selected.id })}>Interview check</button>
           </div>
         </>}
       </aside>
