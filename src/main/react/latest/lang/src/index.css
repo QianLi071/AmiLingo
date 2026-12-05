@@ -1,0 +1,117 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: #fff6ec;
+  color: #3a2a1f;
+  font-family: "DM Sans", "Noto Sans SC", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+button {
+  cursor: pointer;
+}
+
+::selection {
+  background: #ffd193;
+  color: #3a2a1f;
+}
+
+/* ---------- 自定义滚动条 ---------- */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(199, 67, 13, 0.22);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(199, 67, 13, 0.36);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@layer components {
+  /* 毛玻璃卡片 */
+  .glass {
+    @apply bg-white/55 backdrop-blur-xl border border-white/60 shadow-card rounded-3xl;
+  }
+  .glass-soft {
+    @apply bg-white/35 backdrop-blur-md border border-white/45 rounded-2xl;
+  }
+
+  /* 按钮 */
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200 active:scale-[0.97];
+  }
+  .btn-primary {
+    @apply btn text-white shadow-lg;
+    background: linear-gradient(135deg, #ff9d33 0%, #ff6b5e 100%);
+    box-shadow: 0 10px 26px rgba(255, 107, 94, 0.32);
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 14px 32px rgba(255, 107, 94, 0.42);
+  }
+  .btn-ghost {
+    @apply btn bg-white/70 border border-white/70 text-ink;
+  }
+  .btn-ghost:hover {
+    @apply bg-white;
+  }
+  .btn-danger {
+    @apply btn bg-white/70 text-rose-500 border border-white/70;
+  }
+  .btn:disabled {
+    @apply opacity-45 cursor-not-allowed;
+  }
+
+  /* 输入框 */
+  .input {
+    @apply w-full rounded-xl border border-white/70 bg-white/70 px-3.5 py-2.5 text-sm text-ink outline-none transition-all placeholder:text-muted/60;
+  }
+  .input:focus {
+    @apply border-orange-400 bg-white;
+    box-shadow: 0 0 0 3px rgba(255, 154, 51, 0.16);
+  }
+
+  .label {
+    @apply mb-1.5 block text-xs font-semibold text-muted;
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-bold uppercase tracking-[0.18em] text-brand-600;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium;
+  }
+}
+
+/* 骨架屏 */
+.skeleton {
+  background: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0.4) 40%,
+    rgba(255, 255, 255, 0.85) 50%,
+    rgba(255, 255, 255, 0.4) 60%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
