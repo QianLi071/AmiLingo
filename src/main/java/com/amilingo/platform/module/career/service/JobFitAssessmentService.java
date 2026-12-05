@@ -39,7 +39,7 @@ public class JobFitAssessmentService {
     @Transactional(readOnly = true)
     public JobFitAssessmentView assess(Long jobId, JobFitAssessmentRequest request) {
         JobPosting job = jobPostingRepository.findByIdAndActiveTrue(jobId)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "岗位不存在或已下线"));
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "The opportunity does not exist or is no longer active."));
         return assess(job, request);
     }
 
@@ -57,12 +57,12 @@ public class JobFitAssessmentService {
             boolean match = request.preferredRegion() == job.getRegion();
             int score = match ? 15 : 0;
             earned += score;
-            criteria.add(new FitCriterionView("地区偏好", score, 15,
-                    match ? "岗位地区符合你的偏好。" : "岗位地区与当前偏好不同。"));
+            criteria.add(new FitCriterionView("Region preference", score, 15,
+                    match ? "The role location matches your preference." : "The role location differs from your current preference."));
             if (match) {
-                evidence.add("岗位地区符合你选择的求职范围");
+                evidence.add("The role is within your preferred search region.");
             } else {
-                toVerify.add("确认是否愿意前往该地区，以及签证、工作许可或通勤条件");
+                toVerify.add("Confirm your willingness to work in this region and check visa, work permit, or commuting requirements.");
             }
         }
 
@@ -71,12 +71,12 @@ public class JobFitAssessmentService {
             boolean match = request.preferredJobType() == job.getJobType();
             int score = match ? 15 : 0;
             earned += score;
-            criteria.add(new FitCriterionView("岗位类型", score, 15,
-                    match ? "岗位类型符合你的选择。" : "岗位类型与当前选择不同。"));
+            criteria.add(new FitCriterionView("Job type", score, 15,
+                    match ? "The job type matches your preference." : "The job type differs from your current preference."));
             if (match) {
-                evidence.add("岗位性质符合你的求职目标");
+                evidence.add("The employment type matches your current goal.");
             } else {
-                toVerify.add("确认该岗位的用工性质、实习周期或毕业时间要求");
+                toVerify.add("Confirm the employment arrangement, internship duration, or graduation-date requirements.");
             }
         }
 
@@ -87,17 +87,17 @@ public class JobFitAssessmentService {
             int score = match ? 25 : 8;
             earned += score;
             String fieldLabel = STUDY_FIELD_TERMS.get(studyField).getFirst();
-            criteria.add(new FitCriterionView("专业方向", score, 25,
+            criteria.add(new FitCriterionView("Field of study", score, 25,
                     match
-                            ? "岗位文本出现了与“" + fieldLabel + "”方向相关的内容。"
-                            : "公开岗位文本不足以确认是否接受你的专业方向。"));
+                            ? "The role text contains content related to " + fieldLabel + "."
+                            : "The public role text does not contain enough information to confirm accepted fields of study."));
             if (match) {
-                evidence.add("岗位方向与你填写的专业领域存在文本关联");
+                evidence.add("The role text has a clear connection with your stated field of study.");
             } else {
-                toVerify.add("在官网完整职位说明中核对专业限制及可接受的相近专业");
+                toVerify.add("Check the full official job description for subject restrictions and accepted related disciplines.");
             }
         } else {
-            toVerify.add("当前无法从专业名称识别所属方向，请直接核对官网的专业要求");
+            toVerify.add("Your field could not be identified from its name; check the official subject requirements directly.");
         }
 
         List<String> skills = normalizeSkills(request.skills());
@@ -106,12 +106,12 @@ public class JobFitAssessmentService {
             List<String> matchedSkills = skills.stream().filter(skill -> containsTerm(jobText, skill)).toList();
             int score = Math.round(35F * matchedSkills.size() / skills.size());
             earned += score;
-            criteria.add(new FitCriterionView("技能关键词", score, 35,
+            criteria.add(new FitCriterionView("Skill keywords", score, 35,
                     matchedSkills.isEmpty()
-                            ? "岗位文本中暂未找到你填写的技能关键词。"
-                            : "岗位文本与这些技能相呼应：" + String.join("、", matchedSkills)));
+                            ? "None of your skill keywords were found in the available role text."
+                            : "The role text matches these skills: " + String.join(", ", matchedSkills)));
             if (!matchedSkills.isEmpty()) {
-                evidence.add("已匹配技能：" + String.join("、", matchedSkills));
+                evidence.add("Matched skills: " + String.join(", ", matchedSkills));
             }
 
             List<String> mentionedSkills = detectMentionedSkills(jobText);
@@ -120,7 +120,7 @@ public class JobFitAssessmentService {
                     .limit(5)
                     .toList();
             if (!missing.isEmpty()) {
-                toVerify.add("岗位文本提到但你的技能清单未填写：" + String.join("、", missing));
+                toVerify.add("Mentioned in the role text but not listed in your skills: " + String.join(", ", missing));
             }
 
             available += 10;
@@ -128,20 +128,20 @@ public class JobFitAssessmentService {
                     .anyMatch(skill -> containsTerm(normalize(request.experienceSummary()), skill));
             int experienceScore = demonstrated ? 10 : hasText(request.experienceSummary()) ? 4 : 0;
             earned += experienceScore;
-            criteria.add(new FitCriterionView("经历佐证", experienceScore, 10,
+            criteria.add(new FitCriterionView("Experience evidence", experienceScore, 10,
                     demonstrated
-                            ? "你的经历描述能够佐证至少一项匹配技能。"
+                            ? "Your experience supports at least one matched skill."
                             : hasText(request.experienceSummary())
-                                    ? "已填写经历，但暂未和岗位技能形成明确对应。"
-                                    : "尚未填写项目、实习或社团经历。"));
+                                    ? "You provided experience, but it does not yet show a clear connection to the role skills."
+                                    : "No project, internship, coursework, or campus experience has been provided."));
             if (demonstrated) {
-                evidence.add("经历描述能够支持部分技能匹配");
+                evidence.add("Your experience supports part of the skill match.");
             } else {
-                actions.add("补充一个能证明相关技能的项目、课程、实习或社团案例");
+                actions.add("Add one real project, course, internship, or campus example that demonstrates a relevant skill.");
             }
         } else {
-            toVerify.add("至少填写一项真实技能，才能进行技能关键词比较");
-            actions.add("整理自己能用项目或作品证明的技能，不要只填写泛化形容词");
+            toVerify.add("Provide at least one real skill before comparing skill keywords.");
+            actions.add("List skills that you can demonstrate through projects or work, rather than broad adjectives.");
         }
 
         int referenceScore = available == 0 ? 0 : Math.round(100F * earned / available);
@@ -149,11 +149,11 @@ public class JobFitAssessmentService {
         JobFitLevel level = fitLevel(referenceScore, informationQuality);
 
         if ("LIMITED".equals(informationQuality)) {
-            toVerify.add("当前岗位摘要信息有限，建议粘贴官网完整职位说明后重新分析");
-            actions.add("打开企业官网，核对职责、必备条件、截止日期和工作地点");
+            toVerify.add("The available role summary is limited. Paste the full official job description and reassess.");
+            actions.add("Open the employer website and verify responsibilities, essential requirements, deadline, and location.");
         }
-        actions.add("用匹配证据调整简历表述，并保留原始经历事实");
-        actions.add("是否投递应同时考虑个人兴趣、发展方向和现实条件");
+        actions.add("Use the matching evidence to refine your CV while preserving the facts of your experience.");
+        actions.add("Consider your interests, development goals, and practical constraints before deciding whether to apply.");
 
         return new JobFitAssessmentView(
                 String.valueOf(job.getId()),
@@ -167,7 +167,7 @@ public class JobFitAssessmentService {
                 unique(evidence),
                 unique(toVerify),
                 unique(actions),
-                "匹配结果基于你填写的信息和岗位文本，只用于辅助准备，不代表录用概率，也不构成投递或职业选择建议。"
+                "This assessment uses only the information you entered and the available role text. It supports preparation, does not predict hiring outcomes, and is not application or career advice."
         );
     }
 
@@ -233,12 +233,12 @@ public class JobFitAssessmentService {
 
     private String summary(JobFitLevel level, String informationQuality) {
         if ("LIMITED".equals(informationQuality)) {
-            return "目前只能形成初步参考：公开岗位摘要较少，请补充官网完整职位说明后再判断。";
+            return "Only a preliminary assessment is possible because the public role summary is limited. Add the full official job description before drawing conclusions.";
         }
         return switch (level) {
-            case STRONG_MATCH -> "你提供的信息与岗位文本存在多项明确对应，可以进一步准备有证据的申请材料。";
-            case POSSIBLE_MATCH -> "岗位具备部分匹配点，同时还有若干条件需要核实。";
-            case NEEDS_REVIEW -> "当前可确认的匹配证据较少，建议先核对条件并补充真实经历信息。";
+            case STRONG_MATCH -> "Your information has several clear connections with the role text. Prepare evidence-based application materials next.";
+            case POSSIBLE_MATCH -> "The role has several matching points, with some conditions still to verify.";
+            case NEEDS_REVIEW -> "There is currently limited matching evidence. Verify the requirements and add relevant factual experience.";
         };
     }
 
@@ -279,11 +279,11 @@ public class JobFitAssessmentService {
 
     private static Map<String, List<String>> studyFieldTerms() {
         Map<String, List<String>> terms = new LinkedHashMap<>();
-        terms.put("COMPUTING", List.of("计算机与信息技术", "计算机", "软件", "人工智能", "数据", "算法", "信息技术", "computer", "software", "data", "algorithm", "technology", "ai"));
-        terms.put("ENGINEERING", List.of("工程技术", "工程", "电气", "电子", "机械", "自动化", "engineering", "electrical", "mechanical", "hardware"));
-        terms.put("BUSINESS", List.of("商业与金融", "金融", "会计", "市场", "管理", "经济", "business", "finance", "accounting", "marketing", "management"));
-        terms.put("LIFE_SCIENCE", List.of("生命与医疗", "医学", "生物", "药学", "医疗", "medicine", "biology", "medical", "healthcare"));
-        terms.put("HUMANITIES", List.of("人文与社会科学", "语言", "传播", "新闻", "社会", "法律", "历史", "language", "communication", "journalism", "social", "law", "history"));
+        terms.put("COMPUTING", List.of("Computing and IT", "计算机与信息技术", "计算机", "软件", "人工智能", "数据", "算法", "信息技术", "computer", "software", "data", "algorithm", "technology", "ai"));
+        terms.put("ENGINEERING", List.of("Engineering", "工程技术", "工程", "电气", "电子", "机械", "自动化", "engineering", "electrical", "mechanical", "hardware"));
+        terms.put("BUSINESS", List.of("Business and finance", "商业与金融", "金融", "会计", "市场", "管理", "经济", "business", "finance", "accounting", "marketing", "management"));
+        terms.put("LIFE_SCIENCE", List.of("Life science and healthcare", "生命与医疗", "医学", "生物", "药学", "医疗", "medicine", "biology", "medical", "healthcare"));
+        terms.put("HUMANITIES", List.of("Humanities and social sciences", "人文与社会科学", "语言", "传播", "新闻", "社会", "法律", "历史", "language", "communication", "journalism", "social", "law", "history"));
         return Collections.unmodifiableMap(terms);
     }
 
@@ -293,19 +293,19 @@ public class JobFitAssessmentService {
         terms.put("Python", List.of("python"));
         terms.put("SQL", List.of("sql", "数据库"));
         terms.put("C/C++", List.of("c++", "c语言"));
-        terms.put("人工智能", List.of("人工智能", " ai ", "machine learning", "机器学习"));
-        terms.put("数据分析", List.of("数据分析", "data analysis", "analytics"));
-        terms.put("算法", List.of("算法", "algorithm"));
-        terms.put("云计算", List.of("云计算", "cloud"));
-        terms.put("网络安全", List.of("网络安全", "cybersecurity", "security"));
-        terms.put("硬件", List.of("硬件", "hardware"));
+        terms.put("Artificial intelligence", List.of("人工智能", " ai ", "machine learning", "机器学习"));
+        terms.put("Data analysis", List.of("数据分析", "data analysis", "analytics"));
+        terms.put("Algorithms", List.of("算法", "algorithm"));
+        terms.put("Cloud computing", List.of("云计算", "cloud"));
+        terms.put("Cybersecurity", List.of("网络安全", "cybersecurity", "security"));
+        terms.put("Hardware", List.of("硬件", "hardware"));
         terms.put("Excel", List.of("excel"));
-        terms.put("市场营销", List.of("市场营销", "marketing"));
-        terms.put("项目管理", List.of("项目管理", "project management"));
-        terms.put("沟通协作", List.of("沟通", "协作", "communication", "collaboration"));
-        terms.put("英语", List.of("英语", "english"));
-        terms.put("粤语", List.of("粤语", "cantonese"));
-        terms.put("普通话", List.of("普通话", "mandarin"));
+        terms.put("Marketing", List.of("市场营销", "marketing"));
+        terms.put("Project management", List.of("项目管理", "project management"));
+        terms.put("Communication and collaboration", List.of("沟通", "协作", "communication", "collaboration"));
+        terms.put("English", List.of("英语", "english"));
+        terms.put("Cantonese", List.of("粤语", "cantonese"));
+        terms.put("Mandarin", List.of("普通话", "mandarin"));
         return Collections.unmodifiableMap(terms);
     }
 }

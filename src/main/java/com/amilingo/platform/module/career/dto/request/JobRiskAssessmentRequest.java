@@ -10,11 +10,11 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public record JobRiskAssessmentRequest(
-        @NotBlank @Size(max = 128) String companyName,
-        @PastOrPresent LocalDate registrationDate,
-        @DecimalMin("0.0") BigDecimal registeredCapitalAmount,
-        @Size(max = 16) String registeredCapitalCurrency,
-        @Min(0) Integer employeeCount,
+        @NotBlank(message = "Company name is required.") @Size(max = 128, message = "Company name must be at most 128 characters.") String companyName,
+        @PastOrPresent(message = "Registration date cannot be in the future.") LocalDate registrationDate,
+        @DecimalMin(value = "0.0", message = "Registered capital cannot be negative.") BigDecimal registeredCapitalAmount,
+        @Size(max = 16, message = "Currency must be at most 16 characters.") String registeredCapitalCurrency,
+        @Min(value = 0, message = "Employee count cannot be negative.") Integer employeeCount,
         Boolean verifiedBusinessAddress,
         Boolean officialWebsite,
         Boolean salaryUnusuallyHigh,

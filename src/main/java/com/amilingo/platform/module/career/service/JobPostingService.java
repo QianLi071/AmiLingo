@@ -33,7 +33,7 @@ public class JobPostingService {
     @Transactional(readOnly = true)
     public JobPostingView get(Long id) {
         JobPosting job = jobPostingRepository.findByIdAndActiveTrue(id)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "岗位不存在或已下线"));
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "The opportunity does not exist or is no longer active."));
         return JobPostingView.from(job);
     }
 
