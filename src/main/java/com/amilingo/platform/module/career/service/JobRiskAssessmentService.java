@@ -16,7 +16,7 @@ import java.util.List;
 public class JobRiskAssessmentService {
 
     private static final String DISCLAIMER =
-            "结果仅用于整理需要核实的信息，不构成对企业信用、违法行为或是否应聘的最终判断。";
+            "This result organises points that require verification. It is not a final judgement about an employer's credit, legality, or whether you should apply.";
 
     public JobRiskAssessmentView assess(JobRiskAssessmentRequest request) {
         List<WeightedSignal> weightedSignals = new ArrayList<>();
@@ -44,76 +44,76 @@ public class JobRiskAssessmentService {
     private void evaluateCriticalConduct(JobRiskAssessmentRequest request, List<WeightedSignal> signals) {
         if (Boolean.TRUE.equals(request.chargesApplicantFees())) {
             add(signals, 40, "APPLICANT_FEE", RiskSeverity.CRITICAL,
-                    "要求求职者付费", "正规招聘通常不会以培训费、押金、保证金等名义要求求职者先付款。");
+                    "Applicant fee requested", "Legitimate recruitment normally does not require applicants to pay training fees, deposits, or guarantees in advance.");
         }
         if (Boolean.TRUE.equals(request.requestsSensitiveDataBeforeOffer())) {
             add(signals, 30, "EARLY_SENSITIVE_DATA", RiskSeverity.HIGH,
-                    "过早索取敏感资料", "在正式录用前索取银行卡、验证码或证件原件等信息，需要立即核实用途和接收方身份。");
+                    "Sensitive data requested too early", "A request for bank details, verification codes, or original identity documents before a formal offer requires immediate verification of the purpose and recipient.");
         }
     }
 
     private void evaluateRecruitingTransparency(JobRiskAssessmentRequest request, List<WeightedSignal> signals) {
         if (Boolean.FALSE.equals(request.verifiedBusinessAddress())) {
             add(signals, 12, "UNVERIFIED_ADDRESS", RiskSeverity.MEDIUM,
-                    "办公地址尚未核实", "应通过企业登记信息、地图和面试通知交叉确认办公地点是否一致。");
+                    "Business address not verified", "Cross-check the workplace using company registration records, maps, and the interview invitation.");
         }
         if (Boolean.FALSE.equals(request.officialWebsite())) {
             add(signals, 8, "NO_OFFICIAL_WEBSITE", RiskSeverity.LOW,
-                    "未找到企业官网", "没有官网并不等于不可靠，但需要通过企业登记和其他公开渠道补充核实。");
+                    "No official website found", "The absence of a website does not prove that an employer is unreliable, but additional checks through registration records and public sources are needed.");
         }
         if (Boolean.TRUE.equals(request.usesOnlyPersonalMessaging())) {
             add(signals, 12, "PERSONAL_CONTACT_ONLY", RiskSeverity.MEDIUM,
-                    "只通过私人账号联系", "如果招聘全程仅使用私人聊天账号，应进一步核对招聘人员身份和企业邮箱。");
+                    "Contact only through personal accounts", "If the entire process uses personal messaging accounts, verify the recruiter's identity and official company email.");
         }
         if (Boolean.FALSE.equals(request.jobDescriptionClear())) {
             add(signals, 10, "UNCLEAR_JOB_DESCRIPTION", RiskSeverity.MEDIUM,
-                    "岗位职责不清晰", "面试前应确认日常职责、汇报对象、工作地点、工时和绩效标准。");
+                    "Unclear job description", "Before the interview, confirm day-to-day duties, reporting line, location, working hours, and performance criteria.");
         }
         if (Boolean.FALSE.equals(request.providesWrittenTerms())) {
             add(signals, 8, "NO_WRITTEN_TERMS", RiskSeverity.LOW,
-                    "缺少书面条件", "薪资结构、试用期、社保或强积金、休假与入职时间应以书面信息确认。");
+                    "Written terms missing", "Confirm salary structure, probation, statutory benefits, leave, and start date in writing.");
         }
         if (Boolean.TRUE.equals(request.salaryUnusuallyHigh())) {
             add(signals, 10, "UNUSUAL_SALARY", RiskSeverity.MEDIUM,
-                    "薪资明显偏离市场", "高薪本身不是问题，但应确认薪资构成、考核条件以及是否存在收费或销售任务。");
+                    "Salary appears far above market level", "A high salary is not inherently a problem, but verify its structure, performance conditions, fees, and any sales requirements.");
         }
     }
 
     private void evaluateCompanyContext(JobRiskAssessmentRequest request, List<WeightedSignal> signals) {
         if (request.registrationDate() != null && request.registrationDate().isAfter(LocalDate.now().minusYears(1))) {
             add(signals, 6, "NEW_COMPANY", RiskSeverity.INFO,
-                    "公司成立时间较短", "初创企业同样可能可靠，但经营历史较少，应额外核实团队、业务和资金安排。");
+                    "Recently registered company", "A start-up can be reliable, but its shorter operating history makes it important to verify the team, business, and funding arrangements.");
         }
         if (request.employeeCount() != null && request.employeeCount() <= 5) {
             add(signals, 4, "VERY_SMALL_TEAM", RiskSeverity.INFO,
-                    "公开人员规模较小", "小团队不等于不可靠，需要进一步确认实际负责人、劳动关系和岗位稳定性。");
+                    "Small published headcount", "A small team is not inherently unreliable. Confirm the responsible manager, employment relationship, and role stability.");
         }
         if (request.registeredCapitalAmount() != null
                 && request.registeredCapitalAmount().compareTo(BigDecimal.ZERO) == 0) {
             String currency = request.registeredCapitalCurrency() == null
                     ? ""
-                    : "（币种：" + request.registeredCapitalCurrency().trim() + "）";
+                    : " (currency: " + request.registeredCapitalCurrency().trim() + ")";
             add(signals, 4, "ZERO_REGISTERED_CAPITAL", RiskSeverity.INFO,
-                    "登记资本为零", "登记资本" + currency + "只能作为背景信息，不能单独证明企业是否可靠。");
+                    "Registered capital is zero", "Registered capital" + currency + " is background information only and cannot independently establish whether an employer is reliable.");
         }
     }
 
     private List<String> buildChecklist(JobRiskAssessmentRequest request) {
         List<String> checklist = new ArrayList<>();
-        checklist.add("核对企业登记名称、招聘主体和劳动合同签署主体是否一致");
+        checklist.add("Confirm that the registered company name, recruiting entity, and employment-contract entity are consistent.");
         if (!Boolean.TRUE.equals(request.verifiedBusinessAddress())) {
-            checklist.add("通过企业登记和地图核对办公地址，线下面试前确认具体楼层和联系人");
+            checklist.add("Verify the workplace through company registration records and maps, and confirm the floor and contact before an in-person interview.");
         }
         if (!Boolean.TRUE.equals(request.officialWebsite())) {
-            checklist.add("寻找企业官网、官方邮箱或经认证的招聘主页，核实招聘人员身份");
+            checklist.add("Find an official website, company email, or verified recruitment page to confirm the recruiter's identity.");
         }
         if (!Boolean.TRUE.equals(request.jobDescriptionClear())) {
-            checklist.add("询问日常职责、汇报关系、工作时间、薪资结构和绩效考核方式");
+            checklist.add("Ask about daily responsibilities, reporting lines, working hours, salary structure, and performance assessment.");
         }
         if (!Boolean.TRUE.equals(request.providesWrittenTerms())) {
-            checklist.add("在接受 Offer 前取得包含薪酬、试用期、福利和入职时间的书面条款");
+            checklist.add("Before accepting an offer, obtain written terms covering compensation, probation, benefits, and start date.");
         }
-        checklist.add("不要提供短信验证码、网银密码，也不要为获得面试或 Offer 支付费用");
+        checklist.add("Never provide verification codes or online-banking passwords, and never pay to receive an interview or offer.");
         return List.copyOf(checklist);
     }
 
