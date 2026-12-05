@@ -9,7 +9,7 @@ async function request(path, options) {
       ...options
     });
   } catch (_error) {
-    throw new Error(`无法连接到后端服务（${url}），请确认服务已启动。`);
+    throw new Error(`Cannot connect to the backend service (${url}). Please make sure it is running.`);
   }
 
   const text = await response.text();
@@ -17,17 +17,17 @@ async function request(path, options) {
   try {
     payload = text ? JSON.parse(text) : {};
   } catch (_error) {
-    throw new Error(`服务器返回了无法解析的响应（HTTP ${response.status}）：${text.slice(0, 200)}`);
+    throw new Error(`The server returned an unparseable response (HTTP ${response.status}): ${text.slice(0, 200)}`);
   }
 
   if (!response.ok || payload.success === false) {
-    throw new Error(payload.message || `请求失败 (${response.status})。`);
+    throw new Error(payload.message || `Request failed (${response.status}).`);
   }
   return payload.data;
 }
 
 export const langApi = {
-  /* ---------- 考试目标 ---------- */
+  /* ---------- Exam goal ---------- */
   getGoal() {
     return request("/api/v1/goals");
   },
@@ -35,7 +35,7 @@ export const langApi = {
     return request("/api/v1/goals", { method: "PUT", body: JSON.stringify(body) });
   },
 
-  /* ---------- 每周课表 ---------- */
+  /* ---------- Weekly schedule ---------- */
   getSchedule() {
     return request("/api/v1/schedule");
   },
@@ -43,7 +43,7 @@ export const langApi = {
     return request("/api/v1/schedule", { method: "PUT", body: JSON.stringify(body) });
   },
 
-  /* ---------- 周计划（AI 排程） ---------- */
+  /* ---------- Weekly plan (AI scheduling) ---------- */
   generatePlan(body) {
     return request("/api/v1/planner/generate", { method: "POST", body: JSON.stringify(body) });
   },
@@ -54,7 +54,7 @@ export const langApi = {
     return request(`/api/v1/planner/tasks/${taskId}/toggle`, { method: "POST" });
   },
 
-  /* ---------- 长周期规划 ---------- */
+  /* ---------- Long-term planning ---------- */
   generateCycle(body) {
     return request("/api/v1/planner/cycle/generate", { method: "POST", body: JSON.stringify(body) });
   },
@@ -83,7 +83,7 @@ export const langApi = {
     return request("/api/v1/planner/task-pool");
   },
 
-  /* ---------- 调整建议 ---------- */
+  /* ---------- Adjustment suggestions ---------- */
   pendingAdjustments() {
     return request("/api/v1/planner/adjustments/pending");
   },
@@ -106,7 +106,7 @@ export const langApi = {
     });
   },
 
-  /* ---------- 练习：写作 / 口语 / 选择题 ---------- */
+  /* ---------- Practice: writing / speaking / multiple-choice ---------- */
   gradeWriting(body) {
     return request("/api/v1/writing/grade", { method: "POST", body: JSON.stringify(body) });
   },

@@ -20,7 +20,7 @@ export default function PlanPage() {
         examType: form.examType,
         examDate: form.examDate || null
       });
-      flash("success", "周计划已生成");
+      flash("success", "Weekly plan generated");
       plan.reload();
     } catch (e) {
       flash("error", e.message);
@@ -49,46 +49,46 @@ export default function PlanPage() {
     <div className="space-y-6">
       <Toast toast={toast} />
       <header className="animate-fadeUp">
-        <p className="eyebrow">周计划</p>
-        <h1 className="mt-2 text-3xl font-bold text-ink md:text-4xl">本周学习任务</h1>
-        <p className="mt-2 text-muted">AI 根据你的目标与课表，自动排布本周任务。</p>
+        <p className="eyebrow">Weekly Plan</p>
+        <h1 className="mt-2 text-3xl font-bold text-ink md:text-4xl">This Week's Study Tasks</h1>
+        <p className="mt-2 text-muted">AI auto-schedules this week's tasks based on your goals and schedule.</p>
       </header>
 
-      {/* 生成面板 */}
+      {/* Generation panel */}
       <section className="glass p-6">
-        <h2 className="mb-4 font-bold text-ink">生成新计划</h2>
+        <h2 className="mb-4 font-bold text-ink">Generate new plan</h2>
         <div className="grid gap-4 md:grid-cols-2">
-          <Field label="考试类型">
+          <Field label="Exam type">
             <select className="input" value={form.examType} onChange={(e) => setForm({ ...form, examType: e.target.value })}>
-              {["IELTS", "TOEFL", "CET4", "CET6", "考研英语", "GRE"].map((t) => (
+              {["IELTS", "TOEFL", "CET4", "CET6", "POSTGRAD", "GRE"].map((t) => (
                 <option key={t}>{t}</option>
               ))}
             </select>
           </Field>
-          <Field label="考试日期">
+          <Field label="Exam date">
             <input type="date" className="input" value={form.examDate} onChange={(e) => setForm({ ...form, examDate: e.target.value })} />
           </Field>
         </div>
         <div className="mt-5 flex justify-end">
           <button className="btn-primary" disabled={generating} onClick={generate}>
-            {generating ? "生成中…" : "⚡ 生成周计划"}
+            {generating ? "Generating…" : "⚡ Generate weekly plan"}
           </button>
         </div>
       </section>
 
-      {/* 计划内容 */}
+      {/* Plan content */}
       {!data || total === 0 ? (
-        <EmptyState icon="🗓️" title="暂无计划" desc="点击上方「生成周计划」，AI 会为你排布本周任务。" />
+        <EmptyState icon="🗓️" title="No plan yet" desc="Click “Generate weekly plan” above and AI will lay out this week's tasks for you." />
       ) : (
         <>
           <section className="glass flex flex-wrap items-center gap-6 p-6">
             <div className="flex-1">
-              <p className="text-sm text-muted">本周目标</p>
-              <p className="mt-1 text-lg font-semibold text-ink">{data.weeklyGoal || "未设定，按默认目标推进"}</p>
+              <p className="text-sm text-muted">This week's goal</p>
+              <p className="mt-1 text-lg font-semibold text-ink">{data.weeklyGoal || "Not set, progressing on default goal"}</p>
             </div>
             <div className="w-52">
               <div className="mb-1.5 flex justify-between text-xs">
-                <span className="text-muted">完成进度</span>
+                <span className="text-muted">Progress</span>
                 <b className="text-ink">{done}/{total}</b>
               </div>
               <Bar value={total ? (done / total) * 100 : 0} color="linear-gradient(90deg,#ff9d33,#ff6b5e)" />
@@ -142,7 +142,7 @@ function TaskRow({ task, onToggle }) {
       </div>
       <div className="shrink-0 text-right text-xs text-muted">
         <p className="font-medium text-ink">{task.start} – {task.end}</p>
-        {task.durationMinutes && <p>{task.durationMinutes} 分钟</p>}
+        {task.durationMinutes && <p>{task.durationMinutes} min</p>}
       </div>
     </button>
   );

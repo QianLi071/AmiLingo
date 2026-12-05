@@ -1,4 +1,4 @@
-/* 动态视差背景：随鼠标移动的光斑 + 柔和渐变。暖色活力风。 */
+/* Dynamic parallax background: light spots that follow the mouse + soft gradients. Warm, energetic style. */
 import { useEffect, useRef } from "react";
 
 export default function ParallaxBackground() {
@@ -26,10 +26,10 @@ export default function ParallaxBackground() {
 
   return (
     <div ref={ref} className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
-      {/* 基础渐变 */}
+      {/* Base gradient */}
       <div className="absolute inset-0 bg-gradient-to-br from-[#fff3e0] via-[#fff6ec] to-[#ffe3dc]" />
 
-      {/* 视差光斑 */}
+      {/* Parallax light spots */}
       <div
         className="animate-float absolute -left-32 -top-32 h-[42rem] w-[42rem] rounded-full opacity-45 blur-3xl"
         style={{
@@ -53,7 +53,7 @@ export default function ParallaxBackground() {
         }}
       />
 
-      {/* 细颗粒噪点，提升质感 */}
+      {/* Fine-grained noise for added texture */}
       <div
         className="absolute inset-0 opacity-[0.04] mix-blend-multiply"
         style={{

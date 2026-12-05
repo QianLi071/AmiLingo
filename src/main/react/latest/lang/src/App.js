@@ -10,14 +10,14 @@ import SpeakingPage from "./pages/SpeakingPage";
 import QuizPage from "./pages/QuizPage";
 
 const nav = [
-  ["dashboard", "总览"],
-  ["goal", "目标"],
-  ["schedule", "课表"],
-  ["plan", "周计划"],
-  ["cycle", "长周期"],
-  ["writing", "写作"],
-  ["speaking", "口语"],
-  ["quiz", "练习"]
+  ["dashboard", "Overview"],
+  ["goal", "Goals"],
+  ["schedule", "Schedule"],
+  ["plan", "Weekly Plan"],
+  ["cycle", "Long-term"],
+  ["writing", "Writing"],
+  ["speaking", "Speaking"],
+  ["quiz", "Practice"]
 ];
 
 export default function App() {
@@ -59,7 +59,7 @@ export default function App() {
       </main>
 
       <footer className="mx-auto w-[min(1500px,96vw)] px-4 pb-8 text-center text-xs text-muted">
-        AmiLingo Lang · 语言学习智能规划与练习
+        AmiLingo Lang · Smart planning and practice for language learning
       </footer>
     </div>
   );

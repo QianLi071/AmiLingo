@@ -31,7 +31,7 @@ button {
   color: #3a2a1f;
 }
 
-/* ---------- 自定义滚动条 ---------- */
+/* ---------- Custom scrollbar ---------- */
 ::-webkit-scrollbar {
   width: 9px;
   height: 9px;
@@ -48,7 +48,7 @@ button {
 }
 
 @layer components {
-  /* 毛玻璃卡片 */
+  /* Frosted glass card */
   .glass {
     @apply bg-white/55 backdrop-blur-xl border border-white/60 shadow-card rounded-3xl;
   }
@@ -56,7 +56,7 @@ button {
     @apply bg-white/35 backdrop-blur-md border border-white/45 rounded-2xl;
   }
 
-  /* 按钮 */
+  /* Buttons */
   .btn {
     @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200 active:scale-[0.97];
   }
@@ -82,7 +82,7 @@ button {
     @apply opacity-45 cursor-not-allowed;
   }
 
-  /* 输入框 */
+  /* Input */
   .input {
     @apply w-full rounded-xl border border-white/70 bg-white/70 px-3.5 py-2.5 text-sm text-ink outline-none transition-all placeholder:text-muted/60;
   }
@@ -104,7 +104,7 @@ button {
   }
 }
 
-/* 骨架屏 */
+/* Skeleton screen */
 .skeleton {
   background: linear-gradient(
     100deg,

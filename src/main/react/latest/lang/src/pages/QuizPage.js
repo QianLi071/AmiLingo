@@ -30,35 +30,35 @@ export default function QuizPage() {
     <div className="space-y-6">
       <Toast toast={toast} />
       <header className="animate-fadeUp">
-        <p className="eyebrow">练习</p>
-        <h1 className="mt-2 text-3xl font-bold text-ink md:text-4xl">选择题练习</h1>
-        <p className="mt-2 text-muted">听力 / 阅读选择题作答，提交后即时判分。</p>
+        <p className="eyebrow">Practice</p>
+        <h1 className="mt-2 text-3xl font-bold text-ink md:text-4xl">Multiple-choice practice</h1>
+        <p className="mt-2 text-muted">Answer listening / reading multiple-choice questions and get instant grading after submission.</p>
       </header>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="glass space-y-4 p-6">
-          <Field label="题型">
+          <Field label="Question type">
             <select className="input" value={form.section} onChange={(e) => setForm({ ...form, section: e.target.value })}>
-              <option value="LISTENING">听力</option>
-              <option value="READING">阅读</option>
+              <option value="LISTENING">Listening</option>
+              <option value="READING">Reading</option>
             </select>
           </Field>
-          <Field label="题目内容">
-            <textarea className="input min-h-[160px]" placeholder="粘贴题目（或题目编号）…" value={form.questions} onChange={(e) => setForm({ ...form, questions: e.target.value })} />
+          <Field label="Question content">
+            <textarea className="input min-h-[160px]" placeholder="Paste the question (or question number)…" value={form.questions} onChange={(e) => setForm({ ...form, questions: e.target.value })} />
           </Field>
-          <Field label="你的答案" hint="填写该题答案（如 A / B / C）">
+          <Field label="Your answer" hint="Fill in the answer (e.g. A / B / C)">
             <textarea className="input min-h-[120px]" placeholder="A / B / C" value={form.answers} onChange={(e) => setForm({ ...form, answers: e.target.value })} />
           </Field>
           <div className="flex justify-end">
             <button className="btn-primary" disabled={submitting || !form.answers.trim()} onClick={submit}>
-              {submitting ? "提交中…" : "提交答案"}
+              {submitting ? "Submitting…" : "Submit answer"}
             </button>
           </div>
         </section>
 
         <section className="glass p-6">
           {!result ? (
-            <EmptyState icon="🧠" title="等待提交" desc="左侧输入题目与答案，提交后查看判分结果。" />
+            <EmptyState icon="🧠" title="Awaiting submission" desc="Enter the question and answer on the left, then submit to see the grading result." />
           ) : (
             <QuizResult result={result} />
           )}
@@ -73,12 +73,12 @@ function QuizResult({ result }) {
   return (
     <div className="space-y-5">
       <div className={`rounded-2xl p-5 text-center text-lg font-bold ${correct === true ? "bg-emerald-100 text-emerald-700" : correct === false ? "bg-rose-100 text-rose-600" : "bg-white/60 text-ink"}`}>
-        {correct === true ? "✓ 回答正确" : correct === false ? "✗ 回答错误" : "已提交"}
+        {correct === true ? "✓ Correct" : correct === false ? "✗ Incorrect" : "Submitted"}
       </div>
       {result.correctAnswer != null && (
-        <p className="rounded-xl bg-white/60 p-4 text-sm text-ink">正确答案：<b>{result.correctAnswer}</b></p>
+        <p className="rounded-xl bg-white/60 p-4 text-sm text-ink">Correct answer: <b>{result.correctAnswer}</b></p>
       )}
-      {result.attemptId != null && <p className="text-xs text-muted">记录 ID：{result.attemptId}</p>}
+      {result.attemptId != null && <p className="text-xs text-muted">Record ID: {result.attemptId}</p>}
     </div>
   );
 }

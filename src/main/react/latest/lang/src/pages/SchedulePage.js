@@ -2,9 +2,9 @@ import { useState, useEffect } from "react";
 import { useAsync, Spinner, ErrorState, Toast } from "../ui";
 import { langApi } from "../api";
 
-const DAYS = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const BLOCK_TYPES = ["CLASS", "WORK", "REST", "OTHER"];
-const TYPE_LABELS = { CLASS: "上课", WORK: "工作", REST: "休息", OTHER: "其他" };
+const TYPE_LABELS = { CLASS: "Class", WORK: "Work", REST: "Rest", OTHER: "Other" };
 const TYPE_COLORS = {
   CLASS: "from-brand-400/80 to-coral/70",
   WORK: "from-sky-400/70 to-indigo-400/70",
@@ -66,7 +66,7 @@ export default function SchedulePage() {
         title: b.title
       }));
       await langApi.saveSchedule({ blocks: payload });
-      flash("success", "课表已保存");
+      flash("success", "Schedule saved");
       schedule.reload();
     } catch (e) {
       flash("error", e.message);
@@ -85,15 +85,15 @@ export default function SchedulePage() {
       <Toast toast={toast} />
       <header className="animate-fadeUp flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="eyebrow">每周课表</p>
-          <h1 className="mt-2 text-3xl font-bold text-ink md:text-4xl">标记你的可用时间</h1>
+          <p className="eyebrow">Weekly Schedule</p>
+          <h1 className="mt-2 text-3xl font-bold text-ink md:text-4xl">Mark your available time</h1>
           <p className="mt-2 text-muted">
-            AI 会避开忙碌时段，把学习任务插进空闲时间。本周空闲约{" "}
-            <b className="text-brand-600">{(totalFree / 60).toFixed(1)} 小时</b>。
+            AI avoids your busy times and fits study tasks into free slots. About{" "}
+            <b className="text-brand-600">{(totalFree / 60).toFixed(1)} hours</b> free this week.
           </p>
         </div>
         <button className="btn-primary" disabled={saving} onClick={save}>
-          {saving ? "保存中…" : "保存课表"}
+          {saving ? "Saving…" : "Save schedule"}
         </button>
       </header>
 
@@ -107,7 +107,7 @@ export default function SchedulePage() {
                 <button
                   className="grid h-7 w-7 place-items-center rounded-lg bg-white/70 text-lg text-brand-600 hover:bg-white"
                   onClick={() => addBlock(i + 1)}
-                  title="添加时段"
+                  title="Add block"
                 >
                   +
                 </button>
@@ -115,7 +115,7 @@ export default function SchedulePage() {
 
               {dayBlocks.length === 0 && (
                 <p className="rounded-xl border border-dashed border-white/60 py-6 text-center text-xs text-muted">
-                  暂无安排
+                  No blocks yet
                 </p>
               )}
 
@@ -136,7 +136,7 @@ export default function SchedulePage() {
                     <button
                       className="shrink-0 rounded-md bg-white/25 px-1.5 py-1 text-xs font-bold hover:bg-white/40"
                       onClick={() => removeBlock(b.blockId)}
-                      title="删除"
+                      title="Delete"
                     >
                       ✕
                     </button>
@@ -158,7 +158,7 @@ export default function SchedulePage() {
                   </div>
                   <input
                     className="mt-2 w-full rounded-md border-0 bg-white/25 px-2 py-1 text-xs text-white placeholder:text-white/70 outline-none"
-                    placeholder="备注（可选）"
+                    placeholder="Note (optional)"
                     value={b.title}
                     onChange={(e) => updateBlock(b.blockId, { title: e.target.value })}
                   />

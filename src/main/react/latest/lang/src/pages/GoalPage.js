@@ -2,12 +2,12 @@ import { useState, useEffect } from "react";
 import { useAsync, Spinner, ErrorState, Field, Toast, sectionMapToNames } from "../ui";
 import { langApi } from "../api";
 
-const EXAM_TYPES = ["IELTS", "TOEFL", "CET4", "CET6", "考研英语", "GRE", "其他"];
+const EXAM_TYPES = ["IELTS", "TOEFL", "CET4", "CET6", "POSTGRAD", "GRE", "OTHER"];
 const PART_LABELS = {
-  LISTENING: "听力",
-  READING: "阅读",
-  WRITING: "写作",
-  SPEAKING: "口语"
+  LISTENING: "Listening",
+  READING: "Reading",
+  WRITING: "Writing",
+  SPEAKING: "Speaking"
 };
 
 export default function GoalPage() {
@@ -50,7 +50,7 @@ export default function GoalPage() {
         targetTotal: Number(form.targetTotal),
         targetParts: form.targetParts
       });
-      flash("success", "目标已保存");
+      flash("success", "Goal saved");
       goal.reload();
     } catch (e) {
       flash("error", e.message);
@@ -66,14 +66,14 @@ export default function GoalPage() {
     <div className="mx-auto max-w-3xl space-y-6">
       <Toast toast={toast} />
       <header className="animate-fadeUp">
-        <p className="eyebrow">考试目标</p>
-        <h1 className="mt-2 text-3xl font-bold text-ink md:text-4xl">设定你的目标</h1>
-        <p className="mt-2 text-muted">AI 将基于目标分数与考试日期，为你拆解备考计划。</p>
+        <p className="eyebrow">Exam Goal</p>
+        <h1 className="mt-2 text-3xl font-bold text-ink md:text-4xl">Set your goal</h1>
+        <p className="mt-2 text-muted">AI breaks down your study plan based on your target score and exam date.</p>
       </header>
 
       <section className="glass space-y-5 p-7">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="考试类型">
+          <Field label="Exam type">
             <select
               className="input"
               value={form.examType}
@@ -86,7 +86,7 @@ export default function GoalPage() {
               ))}
             </select>
           </Field>
-          <Field label="考试日期">
+          <Field label="Exam date">
             <input
               type="date"
               className="input"
@@ -94,7 +94,7 @@ export default function GoalPage() {
               onChange={(e) => setForm({ ...form, examDate: e.target.value })}
             />
           </Field>
-          <Field label="目标总分">
+          <Field label="Target total score">
             <input
               type="number"
               step="0.5"
@@ -104,10 +104,10 @@ export default function GoalPage() {
               onChange={(e) => setForm({ ...form, targetTotal: e.target.value })}
             />
           </Field>
-          <Field label="地区（可选）">
+          <Field label="Region (optional)">
             <input
               className="input"
-              placeholder="如：中国大陆 / 香港"
+              placeholder="e.g. Mainland China / Hong Kong"
               value={form.region}
               onChange={(e) => setForm({ ...form, region: e.target.value })}
             />
@@ -115,7 +115,7 @@ export default function GoalPage() {
         </div>
 
         <div>
-          <label className="label">各科目标分</label>
+          <label className="label">Target score per section</label>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             {Object.keys(PART_LABELS).map((key) => (
               <div key={key} className="glass-soft p-3">
@@ -140,7 +140,7 @@ export default function GoalPage() {
 
         <div className="flex justify-end gap-3">
           <button className="btn-primary" disabled={saving} onClick={save}>
-            {saving ? "保存中…" : "保存目标"}
+            {saving ? "Saving…" : "Save goal"}
           </button>
         </div>
       </section>
