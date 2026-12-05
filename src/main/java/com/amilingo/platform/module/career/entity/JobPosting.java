@@ -3,21 +3,8 @@ package com.amilingo.platform.module.career.entity;
 import com.amilingo.platform.common.util.Snowflake;
 import com.amilingo.platform.module.career.enums.JobRegion;
 import com.amilingo.platform.module.career.enums.JobType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.Id;
-import jakarta.persistence.Index;
-import jakarta.persistence.Lob;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
-import jakarta.persistence.Table;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import jakarta.persistence.*;
+import lombok.*;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -59,12 +46,10 @@ public class JobPosting {
     @Column(name = "location", length = 128)
     private String location;
 
-    @Lob
-    @Column(name = "description", nullable = false)
+    @Column(name = "description", nullable = false, columnDefinition = "longtext")
     private String description;
 
-    @Lob
-    @Column(name = "requirements")
+    @Column(name = "requirements", columnDefinition = "longtext")
     private String requirements;
 
     @Column(name = "application_deadline")
