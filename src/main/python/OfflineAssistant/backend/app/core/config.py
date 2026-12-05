@@ -35,6 +35,10 @@ class Settings:
     APP_VERSION: str = "0.1.0"
     DEBUG: bool = os.getenv("DEBUG", "True").lower() == "true"
 
+    # FastAPI 网关监听地址与端口（统一从 .env 读取，端口默认 8000 保持不变）
+    HOST: str = os.getenv("HOST", "0.0.0.0")
+    PORT: int = _get_int_env("PORT", 8000)
+
     # CORS 允许的前端来源
     CORS_ORIGINS: list[str] = [
         "http://localhost:5173",
@@ -58,7 +62,7 @@ class Settings:
     #)
 
     # llama-server 对话服务（Gemma，端口 8081）
-    LLM_BASE_URL: str = os.getenv("LLM_BASE_URL", "http://localhost:8081")
+    LLM_BASE_URL: str = os.getenv("LLM_BASE_URL", "http://127.0.0.1:8081")
     LLM_MODEL: str = os.getenv("LLM_MODEL", "gemma-4-e2b")
 
     # llama.cpp 与模型目录（用于启动 / 校验本地 llama-server）
@@ -66,7 +70,7 @@ class Settings:
     GGUF_MODEL_PATH: Path = MODELS_DIR / "gemma-4-E2B_q4_0-it.gguf"
 
     # llama-server 向量服务（Qwen3-Embedding，端口 8082）
-    EMBEDDING_BASE_URL: str = os.getenv("EMBEDDING_BASE_URL", "http://localhost:8082")
+    EMBEDDING_BASE_URL: str = os.getenv("EMBEDDING_BASE_URL", "http://127.0.0.1:8082")
     EMBEDDING_MODEL: str = os.getenv("EMBEDDING_MODEL", "qwen3-embedding")
     # 实际模型文件名（与 models/ 目录下的文件保持一致）
     EMBEDDING_GGUF_PATH: Path = MODELS_DIR / "Qwen3-Embedding-0.6B-Q8_0.gguf"
