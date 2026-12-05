@@ -12,34 +12,9 @@
  * 认证凭证由服务端通过 Set-Cookie 下发 HttpOnly access_token，前端不触碰。
  */
 
-const API_BASE = process.env.REACT_APP_API_BASE || '';
+import {request} from './client';
+
 const PORTAL = '/api/v1/auth/portal';
-
-async function request(path, { method = 'GET', body } = {}) {
-  let response;
-  try {
-    response = await fetch(`${API_BASE}${path}`, {
-      method,
-      credentials: 'same-origin',
-      headers: body ? { 'Content-Type': 'application/json' } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
-    });
-  } catch (_e) {
-    throw new Error('无法连接到服务器，请检查网络后重试');
-  }
-
-  let payload = null;
-  try {
-    payload = await response.json();
-  } catch (_e) {
-    // 204 NO_CONTENT 等非 JSON 响应
-  }
-
-  if (!response.ok || (payload && payload.success === false)) {
-    throw new Error((payload && payload.message) || `请求失败（${response.status}）`);
-  }
-  return payload ? payload.data : null;
-}
 
 /** 稳定设备指纹：localStorage 持久化，提升登录设备信任判定稳定性（后端约定字段 deviceId）。 */
 export function getDeviceId() {
@@ -111,12 +86,12 @@ export const authApi = {
   },
 };
 
-/** 登录/注册成功后的跳转目标：?redirect= 优先，默认进入 Career 主页。 */
+/** 登录/注册成功后的跳转目标：?redirect= 优先，默认进入主界面。 */
 export function getRedirectTarget() {
   const params = new URLSearchParams(window.location.search);
   const target = params.get('redirect');
   if (target && target.startsWith('/') && !target.startsWith('//')) {
     return target;
   }
-  return '/career/';
+  return '/';
 }

@@ -4,12 +4,7 @@ import com.amilingo.platform.common.annotation.RateLimit;
 import com.amilingo.platform.common.annotation.RequireAuth;
 import com.amilingo.platform.common.dto.ApiResponse;
 import com.amilingo.platform.common.dto.UserDTO;
-import com.amilingo.platform.common.dto.request.ChallengeResendRequest;
-import com.amilingo.platform.common.dto.request.EmailValidateRequest;
-import com.amilingo.platform.common.dto.request.LoginRequest;
-import com.amilingo.platform.common.dto.request.LoginVerifyRequest;
-import com.amilingo.platform.common.dto.request.PhoneCodeSendRequest;
-import com.amilingo.platform.common.dto.request.RegisterRequest;
+import com.amilingo.platform.common.dto.request.*;
 import com.amilingo.platform.common.dto.response.LoginResultDTO;
 import com.amilingo.platform.common.exceptions.ApiException;
 import com.amilingo.platform.common.util.JwtUtil;
@@ -18,6 +13,7 @@ import com.amilingo.platform.component.LoginStrategyFactory;
 import com.amilingo.platform.component.login.LoginSecurityService;
 import com.amilingo.platform.component.services.MailService;
 import com.amilingo.platform.component.services.SmsService;
+import com.amilingo.platform.module.pet.service.PetService;
 import com.amilingo.platform.module.user.entity.user.User;
 import com.amilingo.platform.module.user.service.UserService;
 import jakarta.servlet.http.Cookie;
@@ -45,16 +41,18 @@ public class AuthController {
     private final MailService mailService;
     private final LoginSecurityService loginSecurityService;
     private final SmsService smsService;
+    private final PetService petService;
 
     @Autowired
     public AuthController(JwtUtil jwtUtil, UserService userService, LoginStrategyFactory loginStrategyFactory,
-                          MailService mailService, LoginSecurityService loginSecurityService, SmsService smsService) {
+                          MailService mailService, LoginSecurityService loginSecurityService, SmsService smsService, PetService petService) {
         this.jwtUtil = jwtUtil;
         this.userService = userService;
         this.loginStrategyFactory = loginStrategyFactory;
         this.mailService = mailService;
         this.loginSecurityService = loginSecurityService;
         this.smsService = smsService;
+        this.petService = petService;
     }
 
     /**
@@ -158,6 +156,12 @@ public class AuthController {
             throw new ApiException(HttpStatus.BAD_REQUEST, e.getMessage());
         }
         if (registered != null) {
+            if (payload.getPetName() != null) {
+                petService.createPet(payload.getName(), registered.getId());
+            } else {
+                petService.createPet(registered.getUsername()+"pet", registered.getId());
+            }
+
             String token = jwtUtil.generateToken(registered);
             ResponseCookie auth = JwtUtil.produceCookie(Duration.ofDays(7), token);
             httpResponse.addHeader(HttpHeaders.SET_COOKIE, auth.toString());
