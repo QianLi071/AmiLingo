@@ -6,10 +6,15 @@ import ProfilePage from "./pages/ProfilePage";
 import { FitPage, RiskPage } from "./pages/AssessmentsPage";
 import { DataCenterPage, DeadlinesPage, OffersPage } from "./pages/DecisionPages";
 import { InterviewsPage, WrittenPage } from "./pages/PracticePages";
+import ResumePage from "./pages/ResumePage";
+import BrowserPage from "./pages/BrowserPage";
+import InterviewCheckPage from "./pages/InterviewCheckPage";
+import MockInterviewPage from "./pages/MockInterviewPage";
+import OfferComparePage from "./pages/offer/OfferComparePage";
 
 const nav = [
-  ["jobs","Opportunities"],["applications","Applications"],["profile","Profile"],["offers","Offer Compare"],
-  ["deadlines","Deadlines"],["interviews","Interviews"],["written","Assessments"],["data","Local Data"]
+  ["jobs","Opportunities"],["browser","Browser"],["interview-check","Interview Check"],["applications","Applications"],["profile","Profile"],["resume","AI Resume"],["offer-compare","Offer Compare"],["offers","Offer Scorecard"],
+  ["deadlines","Deadlines"],["mock-interview","Mock Interview"],["interviews","Interviews"],["written","Assessments"],["data","Local Data"]
 ];
 
 export default function App() {
@@ -25,6 +30,11 @@ function Route({route}) {
   switch(route.path){
     case "applications": return <ApplicationsPage/>;
     case "profile": return <ProfilePage/>;
+    case "resume": return <ResumePage query={route.query}/>;
+    case "browser": return <BrowserPage query={route.query}/>;
+    case "interview-check": return <InterviewCheckPage query={route.query}/>;
+    case "mock-interview": return <MockInterviewPage query={route.query}/>;
+    case "offer-compare": return <OfferComparePage query={route.query}/>;
     case "fit": return <FitPage query={route.query}/>;
     case "risk": return <RiskPage query={route.query}/>;
     case "offers": return <OffersPage/>;

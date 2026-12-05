@@ -38,5 +38,28 @@ export const careerApi = {
     return request("/api/v1/career/risk-assessments", {
       method: "POST", body: JSON.stringify(body)
     });
+  },
+  inspectPage(url) {
+    return request(`/api/v1/career/browser/inspect?url=${encodeURIComponent(url)}`);
+  },
+  mockInterviewTurn(body) {
+    return request("/api/v1/career/mock-interviews/turns", {
+      method: "POST", body: JSON.stringify(body)
+    });
+  },
+  extractScreening(images) {
+    return request("/api/v1/career/interview-screenings/extractions", {
+      method: "POST", body: JSON.stringify({ images })
+    });
+  },
+  screenInterview(body) {
+    return request("/api/v1/career/interview-screenings", {
+      method: "POST", body: JSON.stringify(body)
+    });
+  },
+  improveResume(body) {
+    return request("/api/v1/career/resume-improvements", {
+      method: "POST", body: JSON.stringify(body)
+    });
   }
 };
