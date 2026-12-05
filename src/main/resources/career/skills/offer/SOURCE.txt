@@ -1,0 +1,2 @@
+Source: https://github.com/Hisn00w/ASu-skills (skills/offer), MIT License.
+Commit: 5d6592acadcd77385a884c1de042986486cfe2bc 2026-11-17
