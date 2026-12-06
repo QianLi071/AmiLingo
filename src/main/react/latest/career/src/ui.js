@@ -32,4 +32,11 @@ export function PageHeader({ eyebrow, title, description, actions }) {
 }
 
 export const regionLabels = { MAINLAND_CHINA: "Mainland China", HONG_KONG: "Hong Kong", MACAO: "Macao" };
-export const typeLabels = { INTERNSHIP: "Internship", FULL_TIME: "Full-time", GRADUATE_PROGRAM: "Graduate Programme" };
+export const typeLabels = { INTERNSHIP: "Internship", FULL_TIME: "Full-time job", GRADUATE_PROGRAM: "Graduate / management trainee programme" };
+export const internshipLabels = { SUMMER: "Summer internship", WINTER: "Winter internship", REGULAR: "Regular internship" };
+export const recruitBatchLabels = {
+  "Spring campus recruitment": "Spring recruitment",
+  "Autumn campus recruitment": "Autumn recruitment",
+  "Early autumn batch": "Early batch",
+  "Autumn supplementary round": "Supplementary round"
+};
