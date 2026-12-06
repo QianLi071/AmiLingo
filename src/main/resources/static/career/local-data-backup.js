@@ -10,14 +10,20 @@
   const VERSION = 1;
   const MAX_FILE_BYTES = 2 * 1024 * 1024;
   const DEFINITIONS = Object.freeze([
-    { key: "amilingo.career.profile.v1", group: "就业实习", label: "求职资料", limit: 80 * 1024 },
-    { key: "amilingo.career.applications.v1", group: "就业实习", label: "投递记录", limit: 350 * 1024 },
-    { key: "amilingo.career.offers.v1", group: "就业实习", label: "Offer 对比", limit: 150 * 1024 },
-    { key: "amilingo.career.interviews.v1", group: "就业实习", label: "面试复盘", limit: 600 * 1024 },
-    { key: "amilingo.career.written-practice.v1", group: "就业实习", label: "笔试练习", limit: 500 * 1024 },
-    { key: "amilingo.club.profile.v1", group: "校园探索", label: "社团偏好", limit: 40 * 1024 },
-    { key: "amilingo.club.saved.v1", group: "校园探索", label: "收藏内容", limit: 40 * 1024 },
-    { key: "amilingo.club.experiences.v1", group: "校园探索", label: "参与经历", limit: 300 * 1024 }
+    { key: "amilingo.career.profile.v1", group: "Career", label: "Career profile", limit: 80 * 1024 },
+    { key: "amilingo.career.applications.v1", group: "Career", label: "Application records", limit: 350 * 1024 },
+    { key: "amilingo.career.offers.v1", group: "Career", label: "Offer comparison", limit: 150 * 1024 },
+    { key: "amilingo.career.interviews.v1", group: "Career", label: "Interview practice", limit: 600 * 1024 },
+    { key: "amilingo.career.written-practice.v1", group: "Career", label: "Assessment practice", limit: 500 * 1024 },
+    { key: "amilingo.career.offer-compare.workspace.v1", group: "Career", label: "Offer Compare workspace key", limit: 1024, format: "uuid" },
+    { key: "amilingo.career.mock-interview.v1", group: "Career", label: "Mock interview reports", limit: 600 * 1024 },
+    { key: "amilingo.career.browser.favorites.v1", group: "Career", label: "Browser favorites", limit: 80 * 1024 },
+    { key: "amilingo.career.browser.recent.v1", group: "Career", label: "Browser history", limit: 80 * 1024 },
+    { key: "amilingo.career.calendar.v1", group: "Career", label: "Career calendar", limit: 200 * 1024 },
+    { key: "amilingo.career.planner.v1", group: "Career", label: "Career plan and timeline", limit: 400 * 1024 },
+    { key: "amilingo.club.profile.v1", group: "Campus", label: "Campus preferences", limit: 40 * 1024 },
+    { key: "amilingo.club.saved.v1", group: "Campus", label: "Saved campus items", limit: 40 * 1024 },
+    { key: "amilingo.club.experiences.v1", group: "Campus", label: "Campus experiences", limit: 300 * 1024 }
   ]);
   const BY_KEY = new Map(DEFINITIONS.map(item => [item.key, item]));
 
@@ -27,14 +33,26 @@
     return unescape(encodeURIComponent(text)).length;
   }
 
+  const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+  // Most keys hold versioned JSON objects; the Offer Compare workspace key holds a bare UUID string.
   function readPayload(raw, definition) {
-    if (byteLength(raw) > definition.limit) throw new Error(`${definition.label}数据超过允许大小`);
+    if (byteLength(raw) > definition.limit) throw new Error(`${definition.label} exceeds the allowed size.`);
+    if (definition.format === "uuid") {
+      const value = String(raw).trim();
+      if (!UUID_PATTERN.test(value)) throw new Error(`${definition.label} has an invalid format.`);
+      return value;
+    }
     let payload;
-    try { payload = JSON.parse(raw); } catch (_error) { throw new Error(`${definition.label}数据格式不正确`); }
+    try { payload = JSON.parse(raw); } catch (_error) { throw new Error(`${definition.label} has an invalid format.`); }
     if (!payload || typeof payload !== "object" || Array.isArray(payload) || payload.version !== 1) {
-      throw new Error(`${definition.label}版本不受支持`);
+      throw new Error(`${definition.label} uses an unsupported version.`);
     }
     return payload;
+  }
+
+  function toStored(value, definition) {
+    return definition.format === "uuid" ? String(value) : JSON.stringify(value);
   }
 
   function selectedDefinitions(keys) {
@@ -44,7 +62,9 @@
   }
 
   function itemCount(payload) {
+    if (typeof payload === "string") return 1;
     if (Array.isArray(payload.items)) return payload.items.length;
+    if (Array.isArray(payload.reports)) return payload.reports.length + (payload.session ? 1 : 0);
     if (Array.isArray(payload.offers)) return payload.offers.length;
     if (Array.isArray(payload.ids)) return payload.ids.length;
     if (Array.isArray(payload.experiences)) return payload.experiences.length;
@@ -73,7 +93,7 @@
       const raw = storage.getItem(definition.key);
       if (raw) data[definition.key] = readPayload(raw, definition);
     });
-    if (!Object.keys(data).length) throw new Error("没有可导出的本地数据");
+    if (!Object.keys(data).length) throw new Error("There is no local data to export.");
     return {
       format: FORMAT,
       version: VERSION,
@@ -83,38 +103,38 @@
   }
 
   function parseBackup(text) {
-    if (typeof text !== "string" || !text.trim()) throw new Error("请选择有效的备份文件");
-    if (byteLength(text) > MAX_FILE_BYTES) throw new Error("备份文件不能超过 2 MB");
+    if (typeof text !== "string" || !text.trim()) throw new Error("Choose a valid backup file.");
+    if (byteLength(text) > MAX_FILE_BYTES) throw new Error("The backup file cannot exceed 2 MB.");
     let backup;
-    try { backup = JSON.parse(text); } catch (_error) { throw new Error("备份文件不是有效的 JSON"); }
+    try { backup = JSON.parse(text); } catch (_error) { throw new Error("The backup file is not valid JSON."); }
     if (!backup || backup.format !== FORMAT || backup.version !== VERSION || !backup.data || typeof backup.data !== "object" || Array.isArray(backup.data)) {
-      throw new Error("这不是受支持的 AmiLingo 本地备份文件");
+      throw new Error("This is not a supported AmiLingo local backup.");
     }
     const data = {};
     const items = [];
     Object.keys(backup.data).forEach(key => {
       const definition = BY_KEY.get(key);
       if (!definition) return;
-      const raw = JSON.stringify(backup.data[key]);
+      const raw = toStored(backup.data[key], definition);
       const payload = readPayload(raw, definition);
       data[key] = payload;
       items.push({ ...definition, count: itemCount(payload), bytes: byteLength(raw) });
     });
-    if (!items.length) throw new Error("备份文件中没有可导入的数据");
+    if (!items.length) throw new Error("The backup contains no data that can be imported.");
     return { format: FORMAT, version: VERSION, exportedAt: backup.exportedAt || "", data, items };
   }
 
   function restoreBackup(storage, backup, keys) {
-    if (!backup || backup.format !== FORMAT || backup.version !== VERSION || !backup.data) throw new Error("备份内容无效");
+    if (!backup || backup.format !== FORMAT || backup.version !== VERSION || !backup.data) throw new Error("The backup content is invalid.");
     const restored = [];
     selectedDefinitions(keys).forEach(definition => {
       if (!Object.prototype.hasOwnProperty.call(backup.data, definition.key)) return;
-      const raw = JSON.stringify(backup.data[definition.key]);
+      const raw = toStored(backup.data[definition.key], definition);
       readPayload(raw, definition);
       storage.setItem(definition.key, raw);
       restored.push(definition.key);
     });
-    if (!restored.length) throw new Error("请至少选择一项需要恢复的数据");
+    if (!restored.length) throw new Error("Select at least one category to restore.");
     return restored;
   }
 
