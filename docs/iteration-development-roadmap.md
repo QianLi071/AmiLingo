@@ -1130,3 +1130,42 @@ HTTP 层错误不走 ApiResponse（FastAPI 约定）：503/500 → `{"detail": "
 | 校园经历与岗位匹配页主动导入 | Yolanda9085 | ✅ 已完成 |
 | 学校官方社团目录接入 | Yolanda9085 | 📋 待办 |
 | 社团活动发布与报名入口核验 | Yolanda9085 | 📋 待办 |
+
+---
+
+## 二十四、学术起步引导与科研时间管理（2026-12-07）
+
+### 24.1 范围与业务链路
+
+本次迭代仅涉及 `paper`、`patent`、`research` 模块和独立的 `src/main/react/academic` 前端。学生可先填写学术起步问卷，再查看可解释的下一步建议；进入科研阶段后，可规划每周可用时间、安排任务、记录实际用时，并在打开页面时查看到期提醒。原有论文、专利、科研记录及附件接口继续由各模块维护。
+
+```text
+主系统登录会话 → AcademicSecurity.currentUser()
+  → /api/research/exploration/onboarding/* → AcademicOnboardingService → AcademicExploration
+  → /api/research/assistant/* → AcademicAssistantService → 建议与问答
+  → /api/research/guidance/home → AcademicGuideHomeService → 引导首页聚合
+  → /api/research/time/* → ResearchTimeService → 可用时段 / 安排 / 用时 / 提醒
+```
+
+### 24.2 模块边界与数据
+
+1. Controller 位于 `module/research/controller`，业务规则位于 `module/research/service`；复用 `module/paper/service/AcademicSecurity` 获取当前登录用户，不新增公共登录实现。
+2. `ResearchTimeBlock`、`ResearchTimeAllocation`、`ResearchTimeEntry`、`ResearchReminder` 通过各自 Repository 持久化，并按当前用户隔离读写。开发配置使用 H2，默认配置使用项目现有 MySQL 数据源；仓库不包含数据库实例或演示数据文件。
+3. 问卷完成状态保存在现有 `AcademicExploration`，建议由 `AcademicAssistantService` 生成。AI 不可用时使用明确标记的规则建议，不宣称为真实模型推理。
+4. 到期提醒仅在用户打开页面并请求 `/api/research/time/reminders/due` 时展示，当前没有后台推送或邮件任务。
+5. `AcademicDemoLoginController` 只在 `dev` profile 且显式启用 `academic.demo.enabled` 时注册，并限制本机访问。React 的本地演示模式使用标记为样例的数据，不写入后端。
+
+### 24.3 前端与联调入口
+
+`src/main/react/academic` 是独立的 React + TypeScript + Vite 工程。`src/api.ts` 在本地使用 `/api/`，部署到 `/amilingo/` 时使用同源 `/amilingo/api/`，请求携带现有会话 Cookie；`window.academicIntegration` 预留账户中心、用户名称和同源 API 前缀。总入口 `src/main/react/latest` 的 Paper、Patent、Research 卡片目前仍指向占位路由，正式接入需要另行约定入口路径和部署构建流程。
+
+### 24.4 任务状态与验证
+
+| 任务 | 负责人 | 状态 | 构建 | 测试或联调 |
+|---|---|---|---|---|
+| 学术问卷、建议与引导首页后端 | SHENQUE520 | ✅ 已完成 | ✅ 后端编译 | ✅ 学术专项测试；线上联调待办 |
+| 科研时间分配、用时记录与站内到期提醒 | SHENQUE520 | ✅ 已完成 | ✅ 后端编译 | ✅ 学术专项测试；线上联调待办 |
+| 独立学术 React 页面和本地演示模式 | SHENQUE520 | ✅ 已完成 | ✅ Vite 构建 | ✅ 21 项前端测试 |
+| 与主页面路由、共享登录和线上数据库联调 | SHENQUE520 / 主页面负责人 | 📋 待办 | — | — |
+
+学术相关后端专项测试共 130 项通过，包含 H2 集成测试；前端 21 项测试及 Vite 构建通过。线上共享登录和数据库联调尚未验证。
