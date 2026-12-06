@@ -59,12 +59,13 @@ public class JobPosting {
     @Column(name = "location", length = 128)
     private String location;
 
+    // 显式长度：不写 length 时 MySQL 会建成 tinytext（最多 255 字节），岗位描述会被截断导致启动失败。
     @Lob
-    @Column(name = "description", nullable = false)
+    @Column(name = "description", nullable = false, length = 65535)
     private String description;
 
     @Lob
-    @Column(name = "requirements")
+    @Column(name = "requirements", length = 65535)
     private String requirements;
 
     @Column(name = "application_deadline")

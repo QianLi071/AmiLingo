@@ -1,8 +1,9 @@
 import {render, screen} from '@testing-library/react';
 import App from './App';
 
-test('renders learn react link', () => {
+test('renders AmiLingo auth portal', () => {
   render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+  expect(screen.getByText('AmiLingo')).toBeInTheDocument();
+  expect(screen.getByText('登录')).toBeInTheDocument();
+  expect(screen.getByText('注册')).toBeInTheDocument();
 });

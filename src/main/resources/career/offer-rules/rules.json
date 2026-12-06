@@ -1,0 +1,154 @@
+{
+  "comment": "Versioned rule sets for the Offer Compare module. Loaded at startup and upserted by code. Never edit a published version in place: add a new version with a new code and effective date. Values marked toVerify were not confirmed in an official source and are shown to users as 'to verify'.",
+  "versions": [
+    {
+      "code": "CN-IIT-2019",
+      "region": "MAINLAND_CHINA",
+      "kind": "INCOME_TAX",
+      "name": "Mainland individual income tax (comprehensive income, resident)",
+      "effectiveFrom": "2019-01-01",
+      "effectiveTo": null,
+      "params": {
+        "basicDeductionAnnual": 60000,
+        "annualBrackets": [[36000, 0.03, 0], [144000, 0.10, 2520], [300000, 0.20, 16920], [420000, 0.25, 31920], [660000, 0.30, 52920], [960000, 0.35, 85920], [null, 0.45, 181920]],
+        "monthlyBrackets": [[3000, 0.03, 0], [12000, 0.10, 210], [25000, 0.20, 1410], [35000, 0.25, 2660], [55000, 0.30, 4410], [80000, 0.35, 7160], [null, 0.45, 15160]],
+        "bonusSeparateTaxationUntil": "2027-12-31",
+        "statutoryAnnualLeave": 5,
+        "probationMaxMonths": 6,
+        "probationMinPayRate": 0.8
+      },
+      "toVerify": [],
+      "sources": [
+        {"title": "Comprehensive income rate table (3% to 45%) and quick deductions under the IIT Law", "publisher": "PwC Worldwide Tax Summaries", "url": "https://taxsummaries.pwc.com/peoples-republic-of-china/individual/taxes-on-personal-income", "published": "2026"},
+        {"title": "Announcement 2023 No. 30: annual one-off bonus can be taxed separately until 31 Dec 2027", "publisher": "Ministry of Finance / State Taxation Administration (summary by KPMG China)", "url": "https://kpmg.com/cn/zh/insights/2023/09/china-tax-alert-15.html", "published": "2023-08-18"}
+      ]
+    },
+    {
+      "code": "CN-SH-SI-2026",
+      "region": "MAINLAND_CHINA",
+      "kind": "SOCIAL_INSURANCE",
+      "city": "SHANGHAI",
+      "name": "Shanghai social insurance and housing fund (2026-07 to 2027-06)",
+      "effectiveFrom": "2026-07-01",
+      "effectiveTo": "2027-06-30",
+      "params": {
+        "baseMin": 7546, "baseMax": 37731,
+        "employee": {"pension": 0.08, "medical": 0.02, "unemployment": 0.005},
+        "employeeFixedMonthly": 0,
+        "employer": {"pension": 0.16, "medical": 0.09, "unemployment": 0.005, "injury": 0.0026},
+        "housingFundMin": 2740, "housingFundMax": 37731,
+        "housingFundRateDefault": 0.07, "housingFundRateMin": 0.05, "housingFundRateMax": 0.07,
+        "publicHolidays": 13
+      },
+      "toVerify": ["employer", "housingFundMax", "housingFundRateDefault"],
+      "sources": [
+        {"title": "Shanghai 2026 social insurance base: RMB 7,546 to 37,731 per month from 1 July 2026", "publisher": "SMBC (China) News, citing Shanghai HRSS Bureau", "url": "https://www.smbc.co.jp/hojin/international/global_information/resources/pdf/smbccnrep_sum336.pdf", "published": "2026-07"},
+        {"title": "2026 social insurance base increases across China (Shanghai housing fund floor RMB 2,740)", "publisher": "KnitPeople", "url": "https://knitpeople.com/blog/china-eor-alert-2026-social-insurance-base-increase-across-china", "published": "2026-08"},
+        {"title": "13 public holidays per year from 2025", "publisher": "State Council amendment, summarised on Lexology", "url": "https://www.lexology.com/library/detail.aspx?g=59a2a959-b70d-4516-ae96-c72dc0c85c72", "published": "2024-11-12"}
+      ]
+    },
+    {
+      "code": "CN-BJ-SI-2026",
+      "region": "MAINLAND_CHINA",
+      "kind": "SOCIAL_INSURANCE",
+      "city": "BEIJING",
+      "name": "Beijing social insurance and housing fund (2026-07 to 2027-06)",
+      "effectiveFrom": "2026-07-01",
+      "effectiveTo": "2027-06-30",
+      "params": {
+        "baseMin": 7270, "baseMax": 36348,
+        "employee": {"pension": 0.08, "medical": 0.02, "unemployment": 0.005},
+        "employeeFixedMonthly": 3,
+        "employer": {"pension": 0.16, "medical": 0.098, "unemployment": 0.005, "injury": 0.004},
+        "housingFundMin": 2540, "housingFundMax": 36348,
+        "housingFundRateDefault": 0.12, "housingFundRateMin": 0.05, "housingFundRateMax": 0.12,
+        "publicHolidays": 13
+      },
+      "toVerify": ["employer", "housingFundMin", "housingFundMax"],
+      "sources": [
+        {"title": "Beijing 2026 unified social insurance base: RMB 7,270 to 36,348 per month from 1 July 2026", "publisher": "KnitPeople, citing Beijing HRSS Bureau notice of 20 Aug 2026", "url": "https://knitpeople.com/blog/eor-china-costs-2026-beijings-unified-social-insurance-base-increase", "published": "2026-08-20"},
+        {"title": "13 public holidays per year from 2025", "publisher": "State Council amendment, summarised on Lexology", "url": "https://www.lexology.com/library/detail.aspx?g=59a2a959-b70d-4516-ae96-c72dc0c85c72", "published": "2024-11-12"}
+      ]
+    },
+    {
+      "code": "HK-SALARIES-TAX-2026-27",
+      "region": "HONG_KONG",
+      "kind": "INCOME_TAX",
+      "name": "Hong Kong salaries tax, year of assessment 2026/27",
+      "effectiveFrom": "2026-04-01",
+      "effectiveTo": "2027-03-31",
+      "params": {
+        "basicAllowance": 145000,
+        "bands": [[50000, 0.02], [50000, 0.06], [50000, 0.10], [50000, 0.14], [null, 0.17]],
+        "standardRateFirst": 0.15, "standardRateThreshold": 5000000, "standardRateRemainder": 0.16,
+        "mpfDeductionCap": 18000,
+        "oneOffReductionRate": 0, "oneOffReductionCap": 0,
+        "publicHolidays": 15,
+        "statutoryAnnualLeave": 7
+      },
+      "toVerify": ["oneOffReductionRate", "publicHolidays", "statutoryAnnualLeave"],
+      "sources": [
+        {"title": "Salaries tax rates: progressive bands and two-tiered standard rate (15% / 16%)", "publisher": "GovHK", "url": "https://www.gov.hk/en/residents/taxes/taxfiling/taxrates/salariesrates.htm", "published": "2026-05"},
+        {"title": "2026-27 Budget tax measures: basic allowance raised to HK$145,000 from 2026/27", "publisher": "Inland Revenue Department", "url": "https://www.ird.gov.hk/eng/pdf/2026/example2627.pdf", "published": "2026-05-22"},
+        {"title": "2026-27 Budget: one-off reduction applies to 2025/26 only; any 2026/27 reduction is not yet announced", "publisher": "Inland Revenue Department", "url": "https://www.ird.gov.hk/eng/tax/budget.htm", "published": "2026-05-22"}
+      ]
+    },
+    {
+      "code": "HK-MPF-2014",
+      "region": "HONG_KONG",
+      "kind": "SOCIAL_INSURANCE",
+      "name": "Hong Kong MPF mandatory contributions",
+      "effectiveFrom": "2014-06-01",
+      "effectiveTo": null,
+      "params": {"rate": 0.05, "minRelevantIncome": 7100, "maxRelevantIncome": 30000, "monthlyCap": 1500},
+      "toVerify": [],
+      "sources": [
+        {"title": "Mandatory contributions: 5% of relevant income, minimum HK$7,100, maximum HK$30,000", "publisher": "Mandatory Provident Fund Schemes Authority", "url": "https://www.mpfa.org.hk/en/mpf-system/mandatory-contributions/employees", "published": "2014-06-01"}
+      ]
+    },
+    {
+      "code": "MO-PROFESSIONAL-TAX-2026",
+      "region": "MACAO",
+      "kind": "INCOME_TAX",
+      "name": "Macao professional tax (employees), tax year 2026",
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": "2026-12-31",
+      "params": {
+        "standardDeductionRate": 0.25,
+        "brackets": [[144000, 0], [164000, 0.07], [184000, 0.08], [224000, 0.09], [304000, 0.10], [424000, 0.11], [null, 0.12]],
+        "taxReductionRate": 0.30,
+        "publicHolidays": 10,
+        "statutoryAnnualLeave": 6
+      },
+      "toVerify": ["publicHolidays", "statutoryAnnualLeave"],
+      "sources": [
+        {"title": "Professional tax rate table for tax year 2026 (tax-free threshold MOP 144,000, up to 12%)", "publisher": "PwC Worldwide Tax Summaries", "url": "https://taxsummaries.pwc.com/macau-sar/individual/taxes-on-personal-income", "published": "2026-06-02"},
+        {"title": "Standard deduction of 25% for salaried employees; 2026 allowance MOP 144,000", "publisher": "PwC Worldwide Tax Summaries", "url": "https://taxsummaries.pwc.com/macau-sar/individual/deductions", "published": "2026-06-02"},
+        {"title": "30% reduction of 2026 professional tax", "publisher": "PwC Worldwide Tax Summaries", "url": "https://taxsummaries.pwc.com/macau-sar/individual/significant-developments", "published": "2026-06-02"}
+      ]
+    },
+    {
+      "code": "MO-SOCIAL-SECURITY-2026",
+      "region": "MACAO",
+      "kind": "SOCIAL_INSURANCE",
+      "name": "Macao Social Security Fund mandatory scheme",
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null,
+      "params": {"residentMonthlyTotal": 90, "residentEmployeeMonthly": 30, "residentEmployerMonthly": 60, "nonResidentEmployerHiringFeeMonthly": 200},
+      "toVerify": [],
+      "sources": [
+        {"title": "Social security contribution MOP 90 per month for resident employees (employer 60, employee 30); MOP 200 hiring fee per non-resident employee", "publisher": "PwC Worldwide Tax Summaries", "url": "https://taxsummaries.pwc.com/macau-sar/individual/other-taxes", "published": "2026-06-02"},
+        {"title": "Mandatory scheme covers Macao SAR residents employed under the general labour regime", "publisher": "Social Security Fund of Macao", "url": "https://www.fss.gov.mo/zh-hant/social/social-faq", "published": "2026"}
+      ]
+    }
+  ],
+  "fxSnapshots": [
+    {
+      "code": "FX-DEFAULT-2026-12-04",
+      "asOf": "2026-12-04",
+      "valueInCny": {"CNY": 1, "HKD": 0.8509, "MOP": 0.8261},
+      "source": "HKD/CNY: Wise mid-market rate, 4 Dec 2026 (https://wise.com/us/currency-converter/hkd-to-cny-rate/history). MOP: official peg HKD 1 = MOP 1.03 (Monetary Authority of Macao).",
+      "manual": false
+    }
+  ]
+}

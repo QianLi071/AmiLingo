@@ -56,7 +56,7 @@ class JobPostingServiceTest {
 
         ApiException exception = assertThrows(ApiException.class, () -> jobPostingService.get(99L));
 
-        assertEquals("岗位不存在或已下线", exception.getMessage());
+        assertEquals("The opportunity does not exist or is no longer active.", exception.getMessage());
     }
 
     private JobPosting sampleJob() {

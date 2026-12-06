@@ -6,7 +6,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 
 /** 仅处理科研模块抛出的业务和校验异常。 */
-@RestControllerAdvice(basePackageClasses = {ResearchProjectController.class, ResearchWorkflowController.class})
+@RestControllerAdvice(basePackageClasses = {ResearchProjectController.class, ResearchWorkflowController.class, AcademicExplorationController.class, ResearchDiscoveryController.class, AcademicDecisionController.class})
 public class ResearchExceptionHandler {
     @ExceptionHandler({IllegalArgumentException.class, IllegalStateException.class})
     public Result<Void> badRequest(RuntimeException ex) { return Result.fail(400, ex.getMessage()); }

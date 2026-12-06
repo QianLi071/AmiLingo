@@ -27,7 +27,7 @@ public class JobDatasetMetadataService {
             return read(input);
         } catch (IOException exception) {
             return new JobDatasetMetadataView(null, null, 0,
-                    "岗位数据时间暂不可用，请在企业官网核对最新信息。", List.of("metadata unavailable"));
+                    "Job data update time is unavailable. Please verify the latest details on the employer website.", List.of("metadata unavailable"));
         }
     }
 

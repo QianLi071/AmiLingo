@@ -1,0 +1,16 @@
+# 本地开发 profile（--spring.profiles.active=dev）
+# 使用 H2 内存库，无需安装 MySQL/Redis 即可启动；默认/生产仍走 application.yml 的 MySQL。
+spring:
+  jpa:
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+  datasource:
+    url: jdbc:h2:mem:amilingo;MODE=MySQL;DB_CLOSE_DELAY=-1;NON_KEYWORDS=VALUE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+
+# 开发用 JWT 密钥（仅本地 dev；生产必须通过环境变量 JWT_SECRET 注入，勿提交真实密钥）
+jwt:
+  secret: dev-only-jwt-secret-0123456789abcdef0123456789abcdef

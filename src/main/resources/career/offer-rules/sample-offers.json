@@ -1,0 +1,84 @@
+[
+  {
+    "company": "Sample Co. A (fictional)",
+    "title": "Backend Engineer, Graduate",
+    "industry": "Fintech",
+    "region": "MAINLAND_CHINA",
+    "city": "Shanghai",
+    "currency": "CNY",
+    "contractType": "PERMANENT",
+    "source": "SAMPLE",
+    "verificationStatus": "VERIFIED",
+    "probationMonths": 3,
+    "probationPayRate": 0.8,
+    "noticeMonths": 1,
+    "nonCompeteMonths": 0,
+    "notes": "Sample data for the demo. Replace it with your real offer.",
+    "ratings": {"GROWTH": 4, "BRAND": 3, "INDUSTRY": 4, "FAMILY": 3, "ROLE_FIT": 4},
+    "payItems": [
+      {"kind": "BASE", "label": "Base salary", "unit": "MONTHLY", "guaranteedAmount": 22000, "monthsPerYear": 13, "guaranteed": true, "taxable": true, "cash": true, "status": "CONFIRMED", "evidence": "Offer letter: RMB 22,000 x 13 months"},
+      {"kind": "PERFORMANCE_BONUS", "label": "Year-end performance bonus", "unit": "MONTHS_OF_BASE", "targetAmount": 2, "maxAmount": 4, "guaranteed": false, "taxable": true, "cash": true, "status": "CONFIRMED", "evidence": "Offer letter: 0 to 4 months, target 2"},
+      {"kind": "SIGN_ON", "label": "Sign-on bonus", "unit": "ONE_TIME", "guaranteedAmount": 20000, "guaranteed": true, "recurring": false, "taxable": true, "cash": true, "status": "CONFIRMED"},
+      {"kind": "ALLOWANCE", "label": "Meal allowance", "unit": "MONTHLY", "guaranteedAmount": 600, "monthsPerYear": 12, "guaranteed": true, "taxable": true, "cash": true, "status": "CONFIRMED"}
+    ],
+    "benefits": [
+      {"type": "MEDICAL", "label": "Supplementary medical insurance", "annualValue": 3000, "status": "CONFIRMED"}
+    ],
+    "work": {"weeklyHours": 50, "daysPerWeek": 5, "schedule": "STANDARD", "overtimePaid": false, "nightShift": false, "remoteDaysPerWeek": 0, "commuteMinutesOneWay": 45, "crossBorder": false, "annualLeaveDays": 10},
+    "regionProfile": {"ruleCity": "SHANGHAI", "housingFundRate": 0.07, "specialDeductionsAnnual": 18000, "workPermitType": "NONE", "workPermitStatus": "NOT_REQUIRED"}
+  },
+  {
+    "company": "Sample Co. B (fictional)",
+    "title": "Graduate Analyst",
+    "industry": "Banking",
+    "region": "HONG_KONG",
+    "city": "Hong Kong",
+    "currency": "HKD",
+    "contractType": "PERMANENT",
+    "source": "SAMPLE",
+    "verificationStatus": "VERIFIED",
+    "probationMonths": 3,
+    "probationPayRate": 1,
+    "noticeMonths": 1,
+    "nonCompeteMonths": 6,
+    "nonCompetePaid": false,
+    "notes": "Sample data for the demo. Replace it with your real offer.",
+    "ratings": {"GROWTH": 5, "BRAND": 5, "INDUSTRY": 4, "FAMILY": 2, "ROLE_FIT": 3},
+    "payItems": [
+      {"kind": "BASE", "label": "Base salary", "unit": "MONTHLY", "guaranteedAmount": 32000, "monthsPerYear": 13, "guaranteed": true, "taxable": true, "cash": true, "status": "CONFIRMED", "evidence": "Offer letter: HK$32,000 per month plus double pay"},
+      {"kind": "PERFORMANCE_BONUS", "label": "Discretionary bonus", "unit": "MONTHS_OF_BASE", "targetAmount": 1.5, "maxAmount": 3, "guaranteed": false, "taxable": true, "cash": true, "status": "TO_CONFIRM", "evidence": "HR said 'usually 1 to 3 months'"}
+    ],
+    "benefits": [
+      {"type": "MEDICAL", "label": "Group medical and dental", "annualValue": 8000, "status": "CONFIRMED"}
+    ],
+    "work": {"weeklyHours": 50, "daysPerWeek": 5, "schedule": "STANDARD", "overtimePaid": false, "nightShift": false, "remoteDaysPerWeek": 1, "commuteMinutesOneWay": 80, "crossBorder": true, "annualLeaveDays": 15},
+    "regionProfile": {"workPermitType": "IANG", "workPermitStatus": "APPLICATION_PENDING", "permitNotes": "IANG visa application submitted by the candidate"}
+  },
+  {
+    "company": "Sample Co. C (fictional)",
+    "title": "Guest Services Management Trainee",
+    "industry": "Integrated resort",
+    "region": "MACAO",
+    "city": "Macao",
+    "currency": "MOP",
+    "contractType": "FIXED_TERM",
+    "source": "SAMPLE",
+    "verificationStatus": "VERIFIED",
+    "probationMonths": 3,
+    "probationPayRate": 1,
+    "noticeMonths": 1,
+    "notes": "Sample data for the demo. Replace it with your real offer.",
+    "ratings": {"GROWTH": 3, "BRAND": 4, "INDUSTRY": 3, "FAMILY": 4, "ROLE_FIT": 3},
+    "payItems": [
+      {"kind": "BASE", "label": "Base salary", "unit": "MONTHLY", "guaranteedAmount": 20000, "monthsPerYear": 13, "guaranteed": true, "taxable": true, "cash": true, "status": "CONFIRMED"},
+      {"kind": "SERVICE_CHARGE", "label": "Service charge", "unit": "MONTHLY", "targetAmount": 1500, "maxAmount": 2500, "guaranteed": false, "taxable": true, "cash": true, "status": "TO_CONFIRM"},
+      {"kind": "PERFORMANCE_BONUS", "label": "Annual bonus", "unit": "MONTHS_OF_BASE", "targetAmount": 1, "guaranteed": false, "taxable": true, "cash": true, "status": "TO_CONFIRM"}
+    ],
+    "benefits": [
+      {"type": "MEALS", "label": "Staff meals on shift", "annualValue": 12000, "status": "CONFIRMED"},
+      {"type": "TRANSPORT", "label": "Shuttle bus", "annualValue": null, "status": "TO_CONFIRM"}
+    ],
+    "work": {"weeklyHours": 48, "daysPerWeek": 6, "schedule": "SHIFT", "overtimePaid": true, "nightShift": true, "remoteDaysPerWeek": 0, "commuteMinutesOneWay": 25, "crossBorder": false, "annualLeaveDays": 12},
+    "regionProfile": {"residency": "NON_RESIDENT", "workPermitType": "BLUE_CARD", "workPermitStatus": "EMPLOYER_SPONSORING", "employerQuotaConfirmed": false, "permitNotes": "Employer says it will apply for the blue card after you accept"}
+  }
+]

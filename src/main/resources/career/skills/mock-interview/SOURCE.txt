@@ -1,0 +1,2 @@
+Source: https://github.com/georgesmomo/mock-interview (skills/mock-interview), MIT License.
+Commit: aa6b3a8aead88135440c1e8c266254238fa1a327 2026-11-09
