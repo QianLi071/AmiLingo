@@ -138,7 +138,10 @@ public class OfferExtractionService {
                 raw = vision.readImages(PROMPT, "Read this offer screenshot and return the JSON object.", List.of(req.fileDataUrl()));
             } else if (DOC_TYPES.contains(mime)) {
                 file.setKind(mime.equals("application/pdf") ? "PDF" : "WORD");
-                raw = vision.readDocument(PROMPT, "Read this offer document and return the JSON object.", file.getFileName(), bytes);
+                String documentText = vision.readDocumentText(file.getFileName(), bytes);
+                String material = documentText.length() > 30_000 ? documentText.substring(0, 30_000) : documentText;
+                file.setTextExcerpt(material.length() > 4000 ? material.substring(0, 4000) : material);
+                raw = json.writeValueAsString(ai.chatJson(PROMPT, "Offer material:\n\n" + material, Map.class));
             } else {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "Unsupported file type. Upload a PDF, Word document, PNG, JPEG, WebP or GIF.");
             }

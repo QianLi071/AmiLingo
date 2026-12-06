@@ -68,6 +68,56 @@ public class CareerVisionClient {
         }
     }
 
+    /**
+     * Extracts document text with DeepSeek's stateless OCR endpoint. This is more reliable for offer
+     * extraction than asking the chat model to infer whether an uploaded document contains text.
+     */
+    public String readDocumentText(String fileName, byte[] bytes) {
+        requireKey();
+        String boundary = "----AmiLingo" + java.util.UUID.randomUUID();
+        String safeName = fileName == null ? "document" : fileName.replaceAll("[\\r\\n\"]", "_");
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        java.util.function.Consumer<String> text = s -> out.writeBytes(s.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        text.accept("--" + boundary + "\r\nContent-Disposition: form-data; name=\"purpose\"\r\n\r\ntext_recognition\r\n");
+        text.accept("--" + boundary + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"" + safeName
+                + "\"\r\nContent-Type: application/octet-stream\r\n\r\n");
+        out.writeBytes(bytes);
+        text.accept("\r\n--" + boundary + "--\r\n");
+        try {
+            HttpResponse<String> response = client.send(HttpRequest.newBuilder(URI.create(baseUrl + "/v1/tools/ocr"))
+                    .timeout(Duration.ofSeconds(150))
+                    .header("Authorization", "Bearer " + apiKey)
+                    .header("Content-Type", "multipart/form-data; boundary=" + boundary)
+                    .POST(HttpRequest.BodyPublishers.ofByteArray(out.toByteArray()))
+                    .build(), HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() != 200) {
+                throw new ApiException(HttpStatus.BAD_GATEWAY,
+                        "The document could not be read (HTTP " + response.statusCode() + "). Paste the text instead.");
+            }
+            StringBuilder result = new StringBuilder();
+            for (JsonNode page : objectMapper.readTree(response.body()).path("pages")) {
+                String pageText = page.path("text").asString().trim();
+                if (!pageText.isBlank()) {
+                    if (!result.isEmpty()) result.append("\n\n");
+                    result.append(pageText);
+                }
+            }
+            if (result.isEmpty()) {
+                throw new ApiException(HttpStatus.BAD_GATEWAY,
+                        "The document contains no readable text. Upload a clearer file or paste the text instead.");
+            }
+            return result.toString();
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "Reading the document was interrupted. Please try again.");
+        } catch (ApiException exception) {
+            throw exception;
+        } catch (IOException | RuntimeException exception) {
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "The document reader is unavailable right now. Paste the text instead.");
+        }
+    }
+
     private void requireKey() {
         if (apiKey == null || apiKey.isBlank()) {
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE,
