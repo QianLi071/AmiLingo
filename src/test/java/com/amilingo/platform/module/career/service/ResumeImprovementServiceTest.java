@@ -51,7 +51,7 @@ class ResumeImprovementServiceTest {
     }
 
     @Test
-    void usesFullSkillAsSystemPromptAndMasksContactDetails() {
+    void usesCompactSkillPromptAndMasksContactDetails() {
         when(aiGateway.chatJson(anyString(), anyString(), eq(ResumeImprovementView.class)))
                 .thenReturn(aiResult("负责后端接口", "主导后端接口开发，接口响应提升 30%，联系 [EMAIL_1]"));
 
@@ -63,10 +63,9 @@ class ResumeImprovementServiceTest {
         verify(aiGateway).chatJson(system.capture(), user.capture(), eq(ResumeImprovementView.class));
 
         assertTrue(system.getValue().contains("# /great-resume：简历提升"));
-        assertTrue(system.getValue().contains("# 主张—证据账本"));
-        assertTrue(system.getValue().contains("# 商业分析经历证据工作流"));
         assertTrue(system.getValue().contains("Return exactly one JSON object"));
         assertTrue(system.getValue().contains("write the ENTIRE output in English"));
+        assertTrue(system.getValue().contains("at most 3 rewrites"));
 
         assertFalse(user.getValue().contains("13812345678"));
         assertFalse(user.getValue().contains("zhangsan@example.com"));

@@ -1,13 +1,13 @@
 {
   "files": {
-    "main.css": "/career-app/static/css/main.2c65c5f9.css",
-    "main.js": "/career-app/static/js/main.6ee8a725.js",
+    "main.css": "/career-app/static/css/main.43e86c37.css",
+    "main.js": "/career-app/static/js/main.a7d3c01f.js",
     "index.html": "/career-app/index.html",
-    "main.2c65c5f9.css.map": "/career-app/static/css/main.2c65c5f9.css.map",
-    "main.6ee8a725.js.map": "/career-app/static/js/main.6ee8a725.js.map"
+    "main.43e86c37.css.map": "/career-app/static/css/main.43e86c37.css.map",
+    "main.a7d3c01f.js.map": "/career-app/static/js/main.a7d3c01f.js.map"
   },
   "entrypoints": [
-    "static/css/main.2c65c5f9.css",
-    "static/js/main.6ee8a725.js"
+    "static/css/main.43e86c37.css",
+    "static/js/main.a7d3c01f.js"
   ]
 }
