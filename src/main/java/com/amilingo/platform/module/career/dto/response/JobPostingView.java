@@ -1,6 +1,7 @@
 package com.amilingo.platform.module.career.dto.response;
 
 import com.amilingo.platform.module.career.entity.JobPosting;
+import com.amilingo.platform.module.career.enums.InternshipKind;
 import com.amilingo.platform.module.career.enums.JobRegion;
 import com.amilingo.platform.module.career.enums.JobType;
 
@@ -13,6 +14,8 @@ public record JobPostingView(
         String positionTitle,
         JobRegion region,
         JobType jobType,
+        InternshipKind internshipKind,
+        String recruitBatch,
         String industry,
         String location,
         String description,
@@ -29,6 +32,8 @@ public record JobPostingView(
                 job.getPositionTitle(),
                 job.getRegion(),
                 job.getJobType(),
+                job.getInternshipKind(),
+                job.getRecruitBatch(),
                 job.getIndustry(),
                 job.getLocation(),
                 job.getDescription(),

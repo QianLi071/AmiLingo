@@ -89,7 +89,19 @@ public class OfferAdviceService {
 
     public Advice advise(Comparison c) {
         String facts = facts(c);
-        Advice raw = ai.chatJson(skill() + "\n\n" + CONTRACT, facts, Advice.class);
+        Advice raw;
+        try {
+            raw = ai.chatJson(skill() + "\n\n" + CONTRACT, facts, Advice.class);
+        } catch (RuntimeException firstFailure) {
+            try {
+                raw = ai.chatJson(skill() + "\n\n" + CONTRACT
+                                + "\n\nYour previous response was not valid JSON. Return only the JSON object, with every array and object closed correctly.",
+                        facts, Advice.class);
+            } catch (RuntimeException retryFailure) {
+                throw new ApiException(HttpStatus.BAD_GATEWAY,
+                        "The AI advice could not be read. Please try again in a moment.");
+            }
+        }
         if (raw == null) throw new ApiException(HttpStatus.BAD_GATEWAY, "The AI did not return advice. Please try again.");
         Set<String> known = numbers(facts);
         Set<String> unknown = new LinkedHashSet<>();

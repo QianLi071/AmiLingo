@@ -3,6 +3,7 @@ package com.amilingo.platform.module.career.controller;
 import com.amilingo.platform.common.dto.ApiResponse;
 import com.amilingo.platform.module.career.dto.response.JobDatasetMetadataView;
 import com.amilingo.platform.module.career.dto.response.JobPostingView;
+import com.amilingo.platform.module.career.enums.InternshipKind;
 import com.amilingo.platform.module.career.enums.JobRegion;
 import com.amilingo.platform.module.career.enums.JobType;
 import com.amilingo.platform.module.career.service.JobDatasetMetadataService;
@@ -32,8 +33,11 @@ public class JobPostingController {
     public ApiResponse<List<JobPostingView>> list(
             @RequestParam(required = false) JobRegion region,
             @RequestParam(required = false) JobType jobType,
+            @RequestParam(required = false) InternshipKind internshipKind,
+            @RequestParam(required = false) String recruitBatch,
+            @RequestParam(required = false) String sourceKey,
             @RequestParam(required = false) String keyword) {
-        return ApiResponse.ok(jobPostingService.list(region, jobType, keyword));
+        return ApiResponse.ok(jobPostingService.list(region, jobType, internshipKind, recruitBatch, sourceKey, keyword));
     }
 
     @GetMapping("/{id}")
