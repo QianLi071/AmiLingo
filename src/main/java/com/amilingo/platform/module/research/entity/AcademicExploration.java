@@ -14,4 +14,6 @@ public class AcademicExploration {
     @Column(nullable=false, length=20) private String experience;
     @Column(nullable=false, length=20) private String weeklyTime;
     @Column(nullable=false) private LocalDateTime updatedAt;
+    /** Null until the student explicitly finishes the first academic check-in. */
+    private LocalDateTime completedAt;
 }
