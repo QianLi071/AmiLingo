@@ -1,0 +1,38 @@
+import type {Domain} from './models';
+
+type DemoSection={heading:string;summary:string;items:string[];note:string};
+export const demoSections:Record<Domain,Record<string,DemoSection>>={
+ paper:{
+  outline:{heading:'Topic and manuscript outline',summary:'A confirmed question anchors the working draft.',items:['Question · Can compact vision-language policies improve simulated tabletop manipulation?','Introduction · Motivation and task definition','Related work · Imitation learning and visual-language representations','Method · Simulator, baseline and compact policy','Experiments · Success rate and failure analysis'],note:'The discussion section will follow the held-out evaluation.'},
+  versions:{heading:'Draft history',summary:'The manuscript is being written; no submission has been made.',items:['v1 · Research question and chapter outline','v2 · Related work and baseline plan','v3 · Method and preliminary results · current'],note:'Draft v3 is the current working version.'},
+  authors:{heading:'Authorship planning',summary:'Contribution and author order are still under discussion.',items:['Student · experiment design, implementation and working draft','Supervisor review · pending'],note:'The final author list has not been approved.'},
+  collaborators:{heading:'Access and collaborators',summary:'The working manuscript remains private during preparation.',items:['Student owner · edit access','Supervisor access · to be confirmed'],note:'No external collaborator access is asserted in this demo.'},
+  submissions:{heading:'Submission preparation',summary:'The paper is in writing and has not been submitted.',items:['Complete held-out evaluation','Review claims and limitations with supervisor','Choose a suitable venue after the manuscript is ready'],note:'No journal or conference submission is claimed.'},
+  reviews:{heading:'Review status',summary:'Formal peer review begins after submission.',items:[],note:'No review rounds yet.'},
+  feedback:{heading:'Feedback to address',summary:'Use feedback to plan the next revision.',items:['Check baseline comparison and reproducibility','Clarify failure cases in the discussion','Review the preliminary results with a supervisor'],note:'These are demo preparation notes, not editorial decisions.'},
+  venues:{heading:'Venue research',summary:'A venue has not been selected.',items:['Check scope and paper format','Verify deadlines on official venue websites','Discuss fit with a supervisor'],note:'No venue acceptance or submission is implied.'},
+  attachments:{heading:'Manuscript materials',summary:'Organize evidence before sharing a draft.',items:['Experiment log · summary available in the research workspace','Figures and model checkpoints · not attached in this visual demo'],note:'File upload and download require the live backend.'},
+  'status-history':{heading:'Paper status',summary:'The topic is confirmed and the manuscript is in writing.',items:['Topic confirmed','Draft v1 · question and outline','Draft v2 · related work','Draft v3 · preliminary results · current'],note:'Publication stages have not started.'}
+ },
+ patent:{
+  disclosure:{heading:'Technical disclosure',summary:'An early concept for adaptive feedback in simulated robot tasks.',items:['Problem · robot policies can fail silently when tasks change','Idea · use task feedback to flag uncertain actions','Evidence · simulation observations only'],note:'Discuss novelty and ownership before any public disclosure.'},
+  'material-cards':{heading:'Preparation materials',summary:'Keep the concept and supporting notes organized.',items:['Concept note · technical problem and possible approach','Simulation observations · preliminary','Supervisor consultation · pending'],note:'These are demo material descriptions, not uploaded documents.'},
+  claims:{heading:'Claims preparation',summary:'Claims require professional review and a clear technical contribution.',items:['Draft the independent technical idea','Identify possible dependent features','Check novelty with the university office'],note:'No formal claims have been filed.'},
+  inventors:{heading:'Inventor confirmation',summary:'Inventorship depends on technical contributions.',items:['Student contribution · concept and simulation exploration','Supervisor or teammate contributions · to confirm'],note:'No inventor order has been approved.'},
+  'office-actions':{heading:'Examination',summary:'Patent examination starts only after a formal application.',items:[],note:'No office actions or responses yet.'},
+  deadlines:{heading:'Patent deadlines',summary:'There is no filed application with a statutory deadline.',items:['Arrange an internal consultation before public presentation'],note:'Verify actual dates with a qualified university office.'},
+  fees:{heading:'Fees',summary:'No application fees have been recorded.',items:[],note:'Cost estimates should come from the responsible office.'},
+  documents:{heading:'Documents',summary:'An internal concept note is planned.',items:['Technical description · in preparation','Application and receipt · none'],note:'No patent application document has been uploaded.'},
+  'project-links':{heading:'Related research project',summary:'The concept arose during the embodied agent benchmark.',items:['Embodied agent tabletop benchmark · 65% complete','Simulation observations may inform the technical description'],note:'A project link does not establish patent ownership.'},
+  'status-history':{heading:'Patent status',summary:'The concept remains at an internal preparation stage.',items:['Idea recorded','Simulation exploration underway','University office consultation pending'],note:'No filing, examination or grant is claimed.'}
+ },
+ research:{
+  opportunities:{heading:'Research opportunities',summary:'The demo student already participates in a project.',items:['Embodied agent tabletop benchmark · active','Lightweight image classification study · completed'],note:'These are the student’s sample projects, not open recruitment listings.'},
+  members:{heading:'Project team',summary:'Roles and access should reflect real project participation.',items:['Demo student · student researcher','Supervisor role · not assigned in this visual demo'],note:'No other member account is simulated.'},
+  'join-applications':{heading:'Join requests',summary:'Requests are reviewed before adding a new member.',items:[],note:'No pending join requests in the demo.'},
+  milestones:{heading:'Six-month project timeline',summary:'The active embodied AI benchmark is 65% complete.',items:['Literature and simulator setup · complete','Vision baseline experiments · complete','Vision-language policy evaluation · 60%','Analysis and write-up · upcoming'],note:'The next checkpoint is the held-out evaluation.'},
+  tasks:{heading:'Research tasks',summary:'Work is organized into manageable next steps.',items:['Evaluate vision-language policy baseline · in progress','Summarize failure cases · next','Review results with supervisor · planned'],note:'Time for the current evaluation is reserved in Guidance → Time calendar.'},
+  'advisor-records':{heading:'Guidance and follow-up',summary:'Keep research questions ready for a supervisor meeting.',items:['Discuss held-out evaluation protocol','Check interpretation of baseline comparisons','Agree on limitations for the working paper'],note:'These are demo discussion prompts, not recorded supervisor statements.'},
+  deliverables:{heading:'Project outputs',summary:'Research outputs are tracked separately from formal publication.',items:['Reproducible experiment log · completed','Baseline comparison · completed','Working paper draft · in progress'],note:'No publication or patent grant is claimed.'}
+ }
+};
