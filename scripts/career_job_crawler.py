@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import html as html_module
 import json
+import os
 import re
 import time
 from dataclasses import dataclass
@@ -110,8 +111,8 @@ def make_posting(
         "jobType": job_type or infer_job_type(title, detail),
         "industry": industry,
         "location": location,
-        "description": detail or "岗位说明请以企业官方招聘页面为准。",
-        "requirements": "申请条件及资格要求请以企业官方招聘页面为准。",
+        "description": detail or "See the employer's official career page for role details.",
+        "requirements": "See the employer's official career page for eligibility and application requirements.",
         "applicationDeadline": application_deadline,
         "officialUrl": official_url,
         "sourceName": source,
@@ -133,10 +134,10 @@ def parse_bytedance_detail(page_html: str, url: str) -> list[dict[str, object]]:
             title=title,
             region="MAINLAND_CHINA",
             industry="Internet / Technology",
-            location="中国内地（以官网为准）",
+            location="Mainland China (see official website)",
             official_url=url,
             source="ByteDance Campus Careers",
-            detail="字节跳动校园招聘公开职位，具体职责、城市与要求请查看官方页面。",
+            detail="Public ByteDance campus recruitment role. See the official page for duties, work locations, and requirements.",
         )
     ]
 
@@ -165,7 +166,7 @@ def parse_wynn_listing(page_html: str, base_url: str = WYNN_LISTING_URL) -> list
                 location=location or "Macao",
                 official_url=urljoin(base_url, link_match.group(1)),
                 source="Wynn Careers Macau",
-                detail=f"Wynn Careers Macau 公开职位，类别：{category or '未注明'}。",
+                detail=f"Public Wynn Careers Macau role. Category: {category or 'See official website'}.",
             )
         )
     return postings
@@ -214,7 +215,7 @@ def parse_hkjc_listing(page_html: str, base_url: str = HKJC_LISTING_URL) -> list
                 location=location or "Hong Kong",
                 official_url=urljoin(base_url, html_module.unescape(title_match.group(1))),
                 source="HKJC Careers",
-                detail=f"香港赛马会公开职位；工作性质：{shift_type or '以官网为准'}。",
+                detail=f"Public role at The Hong Kong Jockey Club. Work arrangement: {shift_type or 'See official website'}.",
             )
         )
     return postings
@@ -280,7 +281,7 @@ def parse_mtr_listing(page_html: str, base_url: str = MTR_LISTING_URL) -> list[d
                 location=clean_text(location) or "Hong Kong",
                 official_url=detail_url,
                 source="MTR Careers",
-                detail=f"港铁官方公开职位；工作安排：{clean_text(schedule) or '以官网为准'}。",
+                detail=f"Public role at MTR Corporation. Work schedule: {clean_text(schedule) or 'See official website'}.",
                 application_deadline=deadline,
             )
         )
@@ -326,8 +327,8 @@ def parse_sands_china_listing(
                 official_url=document_url,
                 source="Sands China Careers",
                 detail=(
-                    f"金沙中国官网当前 {department} 招聘方向：{roles[:500]}。"
-                    "具体职责和申请方式请查看官方职位说明。"
+                    f"Current {department} openings on Sands China's official career page: {roles[:500]}. "
+                    "See the official job poster for duties and how to apply."
                 ),
             )
         )
@@ -380,16 +381,16 @@ def parse_baidu_listing(
         if not title or not re.fullmatch(r"[0-9a-fA-F-]{36}", post_id):
             continue
         category = str(record.get("postType") or "Technology").strip()
-        location = str(record.get("workPlace") or "中国内地（以官网为准）").strip()
+        location = str(record.get("workPlace") or "Mainland China (see official website)").strip()
         duties = str(record.get("workContent") or "").strip()
         requirements = str(record.get("serviceCondition") or "").strip()
-        default_project = "实习生招聘" if recruit_type == "INTERN" else "校园招聘"
+        default_project = "Internship Program" if recruit_type == "INTERN" else "Campus Recruitment"
         project = str(record.get("projectType") or default_project).strip()
-        detail_parts = [f"百度官方{project}；职位类别：{category}。"]
+        detail_parts = [f"Official Baidu {project}; Category: {category}."]
         if duties:
-            detail_parts.append(f"工作内容：{duties[:600]}")
+            detail_parts.append(f"Responsibilities: {duties[:600]}")
         if requirements:
-            detail_parts.append(f"申请条件：{requirements[:600]}")
+            detail_parts.append(f"Requirements: {requirements[:600]}")
         postings.append(
             make_posting(
                 company="Baidu",
@@ -576,6 +577,87 @@ def crawl_detailed(
     return list(unique.values()), warnings, results
 
 
+CHINESE_RE = re.compile(r"[\u4e00-\u9fff]")
+TRANSLATABLE_FIELDS = ("positionTitle", "industry", "location", "description", "requirements")
+
+
+def _has_chinese(text: object) -> bool:
+    return isinstance(text, str) and bool(CHINESE_RE.search(text))
+
+
+def _deepseek_translate_fields(fields: dict[str, str], api_key: str) -> dict[str, str]:
+    body = json.dumps(
+        {
+            "model": "deepseek-chat",
+            "temperature": 0.1,
+            "response_format": {"type": "json_object"},
+            "messages": [
+                {
+                    "role": "system",
+                    "content": (
+                        "Translate every string value in the provided JSON object from Chinese to clear, "
+                        "natural English for a job board. Preserve job codes (e.g. J106535), numbers, "
+                        "company names, and English technical terms. Return ONLY a JSON object with the exact same keys."
+                    ),
+                },
+                {"role": "user", "content": json.dumps(fields, ensure_ascii=False)},
+            ],
+        },
+        ensure_ascii=False,
+    ).encode("utf-8")
+    request = Request(
+        "https://api.deepseek.com/chat/completions",
+        data=body,
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+            "User-Agent": USER_AGENT,
+        },
+        method="POST",
+    )
+    with urlopen(request, timeout=60) as response:
+        payload = json.loads(response.read(500_000).decode("utf-8"))
+    content = payload["choices"][0]["message"]["content"]
+    translated = json.loads(content)
+    return {k: str(translated[k]).strip() for k in fields if isinstance(translated.get(k), str) and translated[k].strip()}
+
+
+def translate_chinese_postings(
+    postings: list[dict[str, object]],
+    *,
+    api_key: str | None = None,
+    translator: Callable[[dict[str, str], str], dict[str, str]] = _deepseek_translate_fields,
+) -> list[str]:
+    """Translate Chinese fields to English while preserving the original text in `originalFields`."""
+    key = api_key if api_key is not None else os.environ.get("DEEPSEEK_API_KEY", "").strip()
+    warnings: list[str] = []
+    for posting in postings:
+        chinese_fields = {
+            field: str(posting[field])
+            for field in TRANSLATABLE_FIELDS
+            if _has_chinese(posting.get(field))
+        }
+        if not chinese_fields:
+            continue
+        if not key:
+            warnings.append(
+                f"Skipped English translation for {posting.get('officialUrl')} because DEEPSEEK_API_KEY is not set."
+            )
+            continue
+        try:
+            translated = translator(chinese_fields, key)
+            original = dict(posting.get("originalFields") or {}) if isinstance(posting.get("originalFields"), dict) else {}
+            for field, raw_value in chinese_fields.items():
+                if field in translated and translated[field]:
+                    original.setdefault(field, raw_value)
+                    posting[field] = translated[field]
+            if original:
+                posting["originalFields"] = original
+        except Exception as exc:
+            warnings.append(f"English translation failed for {posting.get('officialUrl')}: {exc}")
+    return warnings
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--limit-per-source", type=int, default=2)
@@ -586,6 +668,7 @@ def main() -> int:
         help="Only crawl this registered source. Repeat to select multiple sources.",
     )
     parser.add_argument("--list-sources", action="store_true", help="List registered sources and exit.")
+    parser.add_argument("--skip-translate", action="store_true", help="Do not translate Chinese employer text to English.")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     if args.list_sources:
@@ -601,6 +684,8 @@ def main() -> int:
     postings, warnings, source_results = crawl_detailed(
         args.limit_per_source, [source.key for source in selected]
     )
+    if not args.skip_translate:
+        warnings.extend(translate_chinese_postings(postings))
     payload = {
         "crawledAt": datetime.now(timezone.utc).isoformat(),
         "notice": "Public career-page data for demonstration. Verify availability on the official page before applying.",
