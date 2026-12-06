@@ -15,6 +15,7 @@ import java.util.List;
 public class JobDatasetMetadataService {
 
     private static final String DATASET_RESOURCE = "career/job-postings.crawled.json";
+    private static final String IMPORTED_RESOURCE = "career/job-postings.imported.json";
     private final ObjectMapper objectMapper;
 
     public JobDatasetMetadataService(ObjectMapper objectMapper) {
@@ -24,10 +25,24 @@ public class JobDatasetMetadataService {
     public JobDatasetMetadataView get() {
         ClassPathResource resource = new ClassPathResource(DATASET_RESOURCE);
         try (InputStream input = resource.getInputStream()) {
-            return read(input);
+            JobDatasetMetadataView crawled = read(input);
+            return new JobDatasetMetadataView(crawled.crawledAt(), crawled.auditedAt(),
+                    crawled.sourcePostingCount() + importedCount(), crawled.notice(), crawled.warnings());
         } catch (IOException exception) {
             return new JobDatasetMetadataView(null, null, 0,
-                    "岗位数据时间暂不可用，请在企业官网核对最新信息。", List.of("metadata unavailable"));
+                    "Job data update time is unavailable. Please verify the latest details on the employer website.", List.of("metadata unavailable"));
+        }
+    }
+
+    /** Postings from the spreadsheet import file, counted by their real array length. */
+    private int importedCount() {
+        ClassPathResource imported = new ClassPathResource(IMPORTED_RESOURCE);
+        if (!imported.exists()) return 0;
+        try (InputStream input = imported.getInputStream()) {
+            JsonNode postings = objectMapper.readTree(input).path("postings");
+            return postings.isArray() ? postings.size() : 0;
+        } catch (IOException exception) {
+            return 0;
         }
     }
 

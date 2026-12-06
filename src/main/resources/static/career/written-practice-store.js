@@ -7,32 +7,60 @@
   "use strict";
   const STORAGE_KEY = "amilingo.career.written-practice.v1";
   const VERSION = 1;
-  const TRACKS = Object.freeze(["GENERAL", "SOFTWARE", "DATA", "PRODUCT", "HARDWARE"]);
+  const TRACKS = Object.freeze(["GENERAL", "NUMERICAL", "VERBAL", "LOGICAL", "SITUATIONAL", "SOFTWARE", "DATA", "PRODUCT", "HARDWARE"]);
   const BANK = Object.freeze({
     GENERAL: [
-      ["信息判断", "你收到三份相互矛盾的项目数据，距离汇报还有两小时。请说明核实顺序与汇报方式。", ["区分事实、假设和未知项", "给出核实优先级", "说明如何披露不确定性"]],
-      ["书面表达", "请用不超过 150 字向非专业同学解释：为什么一个相关关系不能直接证明因果关系？", ["定义准确", "包含一个易懂例子", "控制篇幅并给出结论"]],
-      ["任务规划", "面对一个从未做过、三天后交付的小任务，请写出第一天的行动计划。", ["先澄清交付标准", "拆分可验证的小步骤", "设置风险检查点"]]
+      ["Information judgement", "You receive three conflicting project datasets two hours before a briefing. Explain the order in which you would verify them and how you would report the situation.", ["Separate facts, assumptions, and unknowns", "Set a clear verification priority", "Explain how uncertainty will be disclosed"]],
+      ["Written communication", "In no more than 150 words, explain to a non-specialist why correlation alone does not prove causation.", ["Use an accurate definition", "Include one accessible example", "Stay concise and reach a conclusion"]],
+      ["Task planning", "You receive a small task you have never done before, due in three days. Write your action plan for day one.", ["Clarify the delivery standard first", "Break work into testable steps", "Set risk checkpoints"]]
+    ],
+    NUMERICAL: [
+      ["Percentage change", "A team processed 480 applications in April and 612 in May. Calculate the percentage increase and explain each step.", ["Use April as the baseline", "Show the absolute change", "Give a correctly rounded percentage"]],
+      ["Weighted average", "A service has 320 users on a basic plan paying 40 per month and 80 users on a premium plan paying 110. Calculate the average monthly revenue per user.", ["Calculate total revenue by group", "Use the total user count as denominator", "State the unit"]],
+      ["Rate and time", "Two reviewers work at constant rates. Reviewer A checks 18 files per hour and Reviewer B checks 12. How long will they need to check 225 files together?", ["Combine the hourly rates", "Divide workload by the combined rate", "Express the result in hours and minutes"]],
+      ["Ratio reasoning", "A budget is divided among research, delivery and support in the ratio 5:3:2. If support receives 84,000, calculate the total budget.", ["Identify the value of one ratio part", "Calculate all ten parts", "Check the support amount"]],
+      ["Break-even", "A workshop has fixed costs of 18,000 and costs 120 per attendee. Tickets sell for 300. Calculate the minimum number of attendees needed to break even.", ["Find contribution per attendee", "Divide fixed cost by contribution", "Round up to a whole attendee"]]
+    ],
+    VERBAL: [
+      ["Inference", "Statement: All pilot teams submitted weekly reports. Some teams that submitted weekly reports missed their final target. Which conclusions are certain, and which are only possible?", ["Do not reverse an implication", "Separate certainty from possibility", "Explain the logical boundary"]],
+      ["Argument evaluation", "A manager says remote work caused productivity to rise because output increased after a remote-work policy began. Identify two alternative explanations and one piece of evidence needed.", ["Identify correlation versus causation", "Offer plausible competing explanations", "Request evidence that can distinguish them"]],
+      ["Concise summary", "Summarise this idea in one sentence: a deadline may be visible, accurate and official, but still not useful if students discover it after applications close.", ["Preserve all essential conditions", "Avoid adding a new claim", "Use one clear sentence"]],
+      ["Assumption", "Claim: Extending an assessment from 30 to 45 minutes will improve candidate quality. State two assumptions that must be true for this claim to hold.", ["Identify missing links in the claim", "Avoid merely restating the conclusion", "Make each assumption testable"]],
+      ["Written response", "Write a professional 100-word message asking a recruiter to clarify an inconsistent application deadline shown on two official pages.", ["State the inconsistency precisely", "Use a neutral and respectful tone", "Ask for a concrete confirmation"]]
+    ],
+    LOGICAL: [
+      ["Ordering", "Five interviews—A, B, C, D and E—are scheduled in five consecutive slots. A is before C, D is immediately after B, and E is not first. Give one valid order and explain it.", ["Satisfy every constraint", "Show how the immediate pair is placed", "Verify the final order"]],
+      ["Set relationships", "Every analyst in Team X knows SQL. No contractor belongs to Team X. Mia is a contractor who knows SQL. What can and cannot be concluded about Mia?", ["Distinguish necessary and sufficient conditions", "Do not infer team membership from SQL knowledge", "State the valid conclusion"]],
+      ["Conditional logic", "If a report is urgent, it is reviewed today. If it is reviewed today, the owner receives a message. The owner received no message. What follows?", ["Apply the contrapositive correctly", "Trace the condition chain", "State whether urgency is possible"]],
+      ["Pattern rule", "A sequence is 3, 8, 15, 24, 35. Give the next two terms and describe the rule.", ["Identify the changing differences", "Calculate both terms", "Explain the rule unambiguously"]],
+      ["Constraint diagnosis", "A schedule is impossible under four stated rules. Explain a systematic method for finding the smallest conflicting set of rules.", ["Translate rules into explicit constraints", "Test constraints incrementally", "Describe how to prove minimality"]]
+    ],
+    SITUATIONAL: [
+      ["Competing deadlines", "A colleague asks for urgent help while your own client deliverable is due in two hours. Describe your first three actions.", ["Clarify urgency and impact", "Communicate capacity early", "Protect both delivery standards where possible"]],
+      ["Quality concern", "You notice a material error in a presentation ten minutes before a senior meeting, and the owner is unavailable. What do you do?", ["Prevent misleading information", "Escalate through an appropriate channel", "Document the correction after the meeting"]],
+      ["Confidentiality", "A friend applying to your company asks you to send an internal assessment question you remember. Draft your response.", ["Protect confidential material", "Set a clear boundary", "Offer a legitimate alternative way to prepare"]],
+      ["Team disagreement", "Two teammates strongly disagree about how to interpret a customer complaint. Explain how you would help the team decide.", ["Return to evidence and the customer outcome", "Give both views a fair test", "Define a decision and follow-up"]],
+      ["Unclear instruction", "Your manager gives a vague task and then becomes unavailable for the day. Explain how you would make progress without creating avoidable rework.", ["Use available context and examples", "Record assumptions", "Choose reversible first steps"]]
     ],
     SOFTWARE: [
-      ["接口设计", "设计一个收藏岗位的接口，说明请求字段、返回结果、去重方式和失败情况。", ["字段和状态清晰", "考虑重复请求", "覆盖校验与错误响应"]],
-      ["故障排查", "页面偶发显示旧数据。请列出至少三种可能原因，并说明验证顺序。", ["从浏览器到服务端分层排查", "每个假设有验证办法", "优先低成本高概率项"]],
-      ["代码质量", "一个函数同时读取数据库、计算结果并发送通知。你会如何重构，为什么？", ["识别职责混杂", "说明拆分边界", "考虑测试与失败处理"]]
+      ["API design", "Design an API for saving a job. Describe the request fields, response, deduplication strategy, and failure cases.", ["Fields and states are clear", "Repeated requests are considered", "Validation and error responses are covered"]],
+      ["Debugging", "A page occasionally displays stale data. List at least three possible causes and explain the order in which you would test them.", ["Investigate layer by layer from browser to server", "Provide a test for each hypothesis", "Prioritise low-cost, high-probability checks"]],
+      ["Code quality", "One function reads the database, calculates a result, and sends a notification. How would you refactor it, and why?", ["Identify mixed responsibilities", "Explain the new boundaries", "Consider testing and failure handling"]]
     ],
     DATA: [
-      ["指标定义", "要评估校园招聘页面是否有帮助，你会选择哪些指标？请说明分子、分母和时间窗口。", ["区分过程与结果指标", "定义可计算口径", "说明偏差或限制"]],
-      ["异常分析", "某周岗位点击量上涨 80%，但投递入口点击率下降。请给出分析步骤。", ["先核对数据质量", "提出多个竞争假设", "设计分组或对照分析"]],
-      ["结果沟通", "分析没有发现明显差异，但负责人期待一个确定结论。你会怎样汇报？", ["如实表达不确定性", "说明样本和方法限制", "提出下一步验证方案"]]
+      ["Metric definition", "Which metrics would you use to assess whether a campus recruitment page is useful? Define the numerator, denominator, and time window.", ["Separate process and outcome metrics", "Define a computable measure", "State potential bias or limitations"]],
+      ["Anomaly analysis", "Job-card clicks rise by 80% in one week, but the click-through rate to application pages falls. Outline your analysis.", ["Check data quality first", "Propose multiple competing hypotheses", "Design segmented or comparative analysis"]],
+      ["Communicating results", "Your analysis finds no meaningful difference, but the stakeholder expects a definite conclusion. How would you report it?", ["Communicate uncertainty honestly", "Explain sample and method limitations", "Propose the next validation step"]]
     ],
     PRODUCT: [
-      ["需求判断", "学生提出“自动替我投递所有岗位”。请分析真实需求、风险与可接受替代方案。", ["识别用户目标而非照单实现", "覆盖隐私与误投风险", "给出可验证的替代方案"]],
-      ["流程设计", "设计从发现岗位到完成官网投递的流程，指出三个容易流失的节点。", ["流程阶段完整", "流失点有依据", "改进措施可验证"]],
-      ["优先级", "团队只有一周，可做岗位筛选、简历复制板或社区讨论中的一个。你如何决定？", ["明确评价标准", "结合用户价值与成本", "说明取舍和验证方式"]]
+      ["Need assessment", "A student asks the product to apply automatically to every job. Analyse the real need, risks, and acceptable alternatives.", ["Identify the goal rather than implementing the request literally", "Cover privacy and misapplication risks", "Offer a testable alternative"]],
+      ["Journey design", "Design the journey from discovering a role to completing an application on the employer website. Identify three likely drop-off points.", ["Cover the complete journey", "Support each drop-off point with reasoning", "Make improvements testable"]],
+      ["Prioritisation", "The team has one week and can build only one of these: job filters, a profile copy board, or community discussions. How would you decide?", ["Define evaluation criteria", "Balance user value and cost", "Explain trade-offs and validation"]]
     ],
     HARDWARE: [
-      ["系统排查", "机器人运行十分钟后开始偏航。请写出从现象到定位原因的排查步骤。", ["区分机械、电气与软件因素", "一次只改变一个变量", "记录可复现条件"]],
-      ["方案权衡", "为低功耗传感设备选择通信方式时，你会比较哪些因素？", ["覆盖距离、功耗与可靠性", "考虑成本和环境", "给出场景化结论"]],
-      ["测试设计", "请为一个温度采集模块设计最小测试方案。", ["包含正常与边界条件", "说明基准或校准方法", "定义通过标准"]]
+      ["System diagnosis", "A robot begins to drift after running for ten minutes. Describe how you would move from the symptom to the root cause.", ["Separate mechanical, electrical, and software factors", "Change one variable at a time", "Record reproducible conditions"]],
+      ["Design trade-offs", "Which factors would you compare when choosing a communication method for a low-power sensor device?", ["Cover range, power, and reliability", "Consider cost and environment", "Reach a scenario-specific conclusion"]],
+      ["Test design", "Design a minimum test plan for a temperature-sensing module.", ["Include normal and boundary conditions", "Explain the reference or calibration method", "Define pass criteria"]]
     ]
   });
   function text(value, limit) { return typeof value === "string" ? value.trim().slice(0, limit) : ""; }
@@ -54,15 +82,16 @@
     const selected=TRACKS.includes(track)?track:"GENERAL";
     return BANK[selected].map(([category,prompt,rubric])=>normalizeQuestion({id:id(),category,prompt,rubric}));
   }
+  function questionCount(track) { return track && BANK[track] ? BANK[track].length : Object.values(BANK).reduce((sum, items) => sum + items.length, 0); }
   function normalizeSession(value) {
     const source=value&&typeof value==="object"?value:{}; const track=TRACKS.includes(source.track)?source.track:"GENERAL";
     return {id:text(source.id,100)||id(),sourceJobId:text(source.sourceJobId,100),companyName:text(source.companyName,128),positionTitle:text(source.positionTitle,128),track,questions:(Array.isArray(source.questions)?source.questions:[]).map(normalizeQuestion).filter(item=>item.prompt).slice(0,12),createdAt:text(source.createdAt,40),updatedAt:text(source.updatedAt,40)};
   }
   function load(storage){try{const payload=JSON.parse(storage.getItem(STORAGE_KEY));if(!payload||payload.version!==VERSION||!Array.isArray(payload.items))return[];return payload.items.map(normalizeSession).filter(item=>item.positionTitle).slice(0,30);}catch(_error){return[];}}
   function persist(storage,items){const normalized=items.map(normalizeSession).filter(item=>item.positionTitle).slice(0,30);storage.setItem(STORAGE_KEY,JSON.stringify({version:VERSION,items:normalized}));return normalized;}
-  function createSession(storage,job,requestedTrack){const items=load(storage);const sourceJobId=text(job&&job.id,100);const existing=sourceJobId?items.find(item=>item.sourceJobId===sourceJobId):null;if(existing)return existing;const track=TRACKS.includes(requestedTrack)?requestedTrack:inferTrack(job);const now=new Date().toISOString();const session=normalizeSession({id:id(),sourceJobId,companyName:job&&job.companyName,positionTitle:job&&job.positionTitle,track,questions:generateQuestions(track),createdAt:now,updatedAt:now});if(!session.positionTitle)throw new Error("岗位名称不能为空");persist(storage,[session,...items]);return session;}
-  function saveSession(storage,value){const session=normalizeSession(value);if(!session.positionTitle)throw new Error("岗位名称不能为空");const items=load(storage);const index=items.findIndex(item=>item.id===session.id);const now=new Date().toISOString();const saved={...session,createdAt:session.createdAt||now,updatedAt:now};if(index>=0)items[index]=saved;else items.unshift(saved);persist(storage,items);return saved;}
+  function createSession(storage,job,requestedTrack){const items=load(storage);const sourceJobId=text(job&&job.id,100);const existing=sourceJobId?items.find(item=>item.sourceJobId===sourceJobId):null;if(existing)return existing;const track=TRACKS.includes(requestedTrack)?requestedTrack:inferTrack(job);const now=new Date().toISOString();const session=normalizeSession({id:id(),sourceJobId,companyName:job&&job.companyName,positionTitle:job&&job.positionTitle,track,questions:generateQuestions(track),createdAt:now,updatedAt:now});if(!session.positionTitle)throw new Error("Role title is required.");persist(storage,[session,...items]);return session;}
+  function saveSession(storage,value){const session=normalizeSession(value);if(!session.positionTitle)throw new Error("Role title is required.");const items=load(storage);const index=items.findIndex(item=>item.id===session.id);const now=new Date().toISOString();const saved={...session,createdAt:session.createdAt||now,updatedAt:now};if(index>=0)items[index]=saved;else items.unshift(saved);persist(storage,items);return saved;}
   function removeSession(storage,sessionId){return persist(storage,load(storage).filter(item=>item.id!==sessionId));}
   function progress(value){const session=normalizeSession(value);const answered=session.questions.filter(item=>item.answer).length;const checked=session.questions.reduce((sum,item)=>sum+item.checks.filter(Boolean).length,0);const totalChecks=session.questions.reduce((sum,item)=>sum+item.rubric.length,0);const gaps=[];session.questions.forEach(item=>item.rubric.forEach((criterion,index)=>{if(item.answer&&!item.checks[index])gaps.push(`${item.category}：${criterion}`);}));return{answered,totalQuestions:session.questions.length,checked,totalChecks,gaps};}
-  return Object.freeze({STORAGE_KEY,TRACKS,inferTrack,generateQuestions,normalizeSession,load,createSession,saveSession,removeSession,progress});
+  return Object.freeze({STORAGE_KEY,TRACKS,inferTrack,generateQuestions,questionCount,normalizeSession,load,createSession,saveSession,removeSession,progress});
 });

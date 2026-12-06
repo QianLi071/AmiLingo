@@ -21,7 +21,8 @@ export const careerApi = {
   jobs(filters = {}) {
     const query = new URLSearchParams();
     Object.entries(filters).forEach(([key, value]) => value && query.set(key, value));
-    return request(`/api/v1/career/jobs${query.size ? `?${query}` : ""}`);
+    const queryString = query.toString();
+    return request(`/api/v1/career/jobs${queryString ? `?${queryString}` : ""}`);
   },
   job(id) {
     return request(`/api/v1/career/jobs/${encodeURIComponent(id)}`);
@@ -34,8 +35,26 @@ export const careerApi = {
       method: "POST", body: JSON.stringify(body)
     });
   },
-  risk(body) {
-    return request("/api/v1/career/risk-assessments", {
+  inspectPage(url) {
+    return request(`/api/v1/career/browser/inspect?url=${encodeURIComponent(url)}`);
+  },
+  mockInterviewTurn(body) {
+    return request("/api/v1/career/mock-interviews/turns", {
+      method: "POST", body: JSON.stringify(body)
+    });
+  },
+  extractScreening(images) {
+    return request("/api/v1/career/interview-screenings/extractions", {
+      method: "POST", body: JSON.stringify({ images })
+    });
+  },
+  screenInterview(body) {
+    return request("/api/v1/career/interview-screenings", {
+      method: "POST", body: JSON.stringify(body)
+    });
+  },
+  improveResume(body) {
+    return request("/api/v1/career/resume-improvements", {
       method: "POST", body: JSON.stringify(body)
     });
   }

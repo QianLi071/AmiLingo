@@ -1,6 +1,7 @@
 package com.amilingo.platform.module.career.bootstrap;
 
 import com.amilingo.platform.module.career.entity.JobPosting;
+import com.amilingo.platform.module.career.enums.InternshipKind;
 import com.amilingo.platform.module.career.enums.JobRegion;
 import com.amilingo.platform.module.career.enums.JobType;
 import com.amilingo.platform.module.career.repository.JobPostingRepository;
@@ -19,6 +20,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -49,9 +51,50 @@ class JobPostingSeedLoaderTest {
         assertEquals("Software Engineering Intern", saved.getFirst().getPositionTitle());
         assertEquals(JobRegion.HONG_KONG, saved.getFirst().getRegion());
         assertEquals(JobType.INTERNSHIP, saved.getFirst().getJobType());
+        assertEquals("example", saved.getFirst().getSourceKey());
         assertEquals(10L, saved.get(1).getId());
         assertEquals("Graduate Engineer", saved.get(1).getPositionTitle());
         assertEquals(JobRegion.MACAO, saved.get(1).getRegion());
+    }
+
+    @Test
+    void deactivatesPostingRemovedFromTheSameSourceOnly() throws Exception {
+        JobPosting removed = JobPosting.builder().officialUrl("https://example.com/jobs/old").sourceKey("example").active(true).build();
+        JobPosting otherSource = JobPosting.builder().officialUrl("https://other.example/jobs/1").sourceKey("other").active(true).build();
+        when(repository.findByOfficialUrl(anyString())).thenReturn(Optional.empty());
+        when(repository.findAllBySourceKey("example")).thenReturn(List.of(removed));
+
+        new JobPostingSeedLoader(repository, new ObjectMapper()).importFrom(
+                new ByteArrayInputStream(json().getBytes(StandardCharsets.UTF_8)));
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<JobPosting>> captor = ArgumentCaptor.forClass(List.class);
+        verify(repository, times(2)).saveAll(captor.capture());
+        assertEquals(List.of(removed), captor.getAllValues().get(1));
+        assertEquals(false, removed.isActive());
+        assertEquals(true, otherSource.isActive());
+    }
+
+    @Test
+    void readsInternshipKindAndRecruitBatchWhenPresent() throws Exception {
+        when(repository.findByOfficialUrl(anyString())).thenReturn(Optional.empty());
+        String json = """
+                {"postings": [{
+                  "companyName": "Example Bank", "positionTitle": "Analyst Intern", "region": "MAINLAND_CHINA",
+                  "jobType": "INTERNSHIP", "internshipKind": "SUMMER", "recruitBatch": "Summer internship",
+                  "description": "Summer programme", "officialUrl": "https://example.com/jobs/3",
+                  "sourceKey": "example", "sourceName": "Spreadsheet", "active": true}]}
+                """;
+
+        new JobPostingSeedLoader(repository, new ObjectMapper()).importFrom(
+                new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)));
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<JobPosting>> captor = ArgumentCaptor.forClass(List.class);
+        verify(repository).saveAll(captor.capture());
+        JobPosting saved = captor.getValue().getFirst();
+        assertEquals(InternshipKind.SUMMER, saved.getInternshipKind());
+        assertEquals("Summer internship", saved.getRecruitBatch());
     }
 
     private String json() {
@@ -69,6 +112,7 @@ class JobPostingSeedLoaderTest {
                       "requirements": "Students",
                       "applicationDeadline": null,
                       "officialUrl": "https://example.com/jobs/1",
+                      "sourceKey": "example",
                       "sourceName": "Official careers site",
                       "active": true
                     },
@@ -79,6 +123,7 @@ class JobPostingSeedLoaderTest {
                       "jobType": "GRADUATE_PROGRAM",
                       "description": "Build systems",
                       "officialUrl": "https://example.com/jobs/2",
+                      "sourceKey": "example",
                       "sourceName": "Official careers site",
                       "active": true
                     }

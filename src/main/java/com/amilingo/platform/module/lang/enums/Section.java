@@ -27,8 +27,9 @@ public enum Section {
         if (code == null) {
             throw new IllegalArgumentException("分科代码不能为空");
         }
+        String v = code.trim();
         for (Section s : values()) {
-            if (s.code.equalsIgnoreCase(code.trim())) {
+            if (s.code.equalsIgnoreCase(v) || s.name().equalsIgnoreCase(v)) {
                 return s;
             }
         }

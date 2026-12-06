@@ -20,5 +20,6 @@ export function useHashRoute() {
 export function go(path, params = {}) {
   const query = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => value && query.set(key, value));
-  window.location.hash = `/${path}${query.size ? `?${query}` : ""}`;
+  const queryString = query.toString();
+  window.location.hash = `/${path}${queryString ? `?${queryString}` : ""}`;
 }

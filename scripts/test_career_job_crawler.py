@@ -187,6 +187,33 @@ class CareerJobCrawlerParserTest(unittest.TestCase):
         self.assertEqual(1, len(warnings))
         self.assertIn("HKJC Careers", warnings[0])
 
+    def test_translate_chinese_postings_preserves_original_fields(self):
+        postings = [
+            {
+                "officialUrl": "https://example.com/1",
+                "positionTitle": "算法实习生（J100001）",
+                "industry": "技术",
+                "location": "北京市",
+                "description": "负责模型研发",
+                "requirements": "See the employer's official career page for eligibility and application requirements.",
+            }
+        ]
+        warnings = crawler.translate_chinese_postings(
+            postings,
+            api_key="test-key",
+            translator=lambda fields, _key: {
+                "positionTitle": "Algorithm Intern (J100001)",
+                "industry": "Technology",
+                "location": "Beijing",
+                "description": "Work on model development",
+            },
+        )
+        self.assertEqual([], warnings)
+        self.assertEqual("Algorithm Intern (J100001)", postings[0]["positionTitle"])
+        self.assertEqual("Beijing", postings[0]["location"])
+        self.assertEqual("算法实习生（J100001）", postings[0]["originalFields"]["positionTitle"])
+        self.assertEqual("北京市", postings[0]["originalFields"]["location"])
+
 
 if __name__ == "__main__":
     unittest.main()

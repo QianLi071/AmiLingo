@@ -1,6 +1,7 @@
 package com.amilingo.platform.module.career.entity;
 
 import com.amilingo.platform.common.util.Snowflake;
+import com.amilingo.platform.module.career.enums.InternshipKind;
 import com.amilingo.platform.module.career.enums.JobRegion;
 import com.amilingo.platform.module.career.enums.JobType;
 import jakarta.persistence.Column;
@@ -31,7 +32,8 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Table(name = "job_postings", indexes = {
         @Index(name = "idx_job_region_type", columnList = "region,job_type"),
-        @Index(name = "idx_job_deadline", columnList = "application_deadline")
+        @Index(name = "idx_job_deadline", columnList = "application_deadline"),
+        @Index(name = "idx_job_source_key", columnList = "source_key")
 })
 public class JobPosting {
 
@@ -53,25 +55,37 @@ public class JobPosting {
     @Column(name = "job_type", nullable = false, length = 32)
     private JobType jobType;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "internship_kind", length = 16)
+    private InternshipKind internshipKind;
+
+    /** Recruitment round label shown to users, for example "Autumn campus recruitment". */
+    @Column(name = "recruit_batch", length = 64)
+    private String recruitBatch;
+
     @Column(name = "industry", length = 64)
     private String industry;
 
     @Column(name = "location", length = 128)
     private String location;
 
+    // 显式长度：不写 length 时 MySQL 会建成 tinytext（最多 255 字节），岗位描述会被截断导致启动失败。
     @Lob
-    @Column(name = "description", nullable = false)
+    @Column(name = "description", nullable = false, length = 65535)
     private String description;
 
     @Lob
-    @Column(name = "requirements")
+    @Column(name = "requirements", length = 65535)
     private String requirements;
 
     @Column(name = "application_deadline")
     private LocalDate applicationDeadline;
 
-    @Column(name = "official_url", nullable = false, length = 1000)
+    @Column(name = "official_url", nullable = false, length = 750, unique = true)
     private String officialUrl;
+
+    @Column(name = "source_key", length = 64)
+    private String sourceKey;
 
     @Column(name = "source_name", nullable = false, length = 128)
     private String sourceName;

@@ -3,6 +3,7 @@ package com.amilingo.platform.module.career.service;
 import com.amilingo.platform.common.exceptions.ApiException;
 import com.amilingo.platform.module.career.dto.response.JobPostingView;
 import com.amilingo.platform.module.career.entity.JobPosting;
+import com.amilingo.platform.module.career.enums.InternshipKind;
 import com.amilingo.platform.module.career.enums.JobRegion;
 import com.amilingo.platform.module.career.enums.JobType;
 import com.amilingo.platform.module.career.repository.JobPostingRepository;
@@ -36,12 +37,15 @@ class JobPostingServiceTest {
     @Test
     void listNormalizesBlankKeywordAndMapsResults() {
         JobPosting job = sampleJob();
-        when(jobPostingRepository.searchActive(JobRegion.HONG_KONG, JobType.INTERNSHIP, null))
+        when(jobPostingRepository.searchActive(JobRegion.HONG_KONG, JobType.INTERNSHIP, InternshipKind.SUMMER, null, null, null))
                 .thenReturn(List.of(job));
 
         List<JobPostingView> result = jobPostingService.list(
                 JobRegion.HONG_KONG,
                 JobType.INTERNSHIP,
+                InternshipKind.SUMMER,
+                "   ",
+                "   ",
                 "   "
         );
 
@@ -51,12 +55,54 @@ class JobPostingServiceTest {
     }
 
     @Test
+    void internshipKindImpliesInternshipJobType() {
+        when(jobPostingRepository.searchActive(null, JobType.INTERNSHIP, InternshipKind.WINTER, null, null, "bank"))
+                .thenReturn(List.of(sampleJob()));
+
+        List<JobPostingView> result = jobPostingService.list(null, null, InternshipKind.WINTER, null, null, " bank ");
+
+        assertEquals(1, result.size());
+    }
+
+    @Test
+    void translatesCommonChineseMajorForSearch() {
+        when(jobPostingRepository.searchActive(null, null, null, null, null, "computer science"))
+                .thenReturn(List.of(sampleJob()));
+
+        List<JobPostingView> result = jobPostingService.list(null, null, null, null, null, " 计算机科学 ");
+
+        assertEquals(1, result.size());
+    }
+
+    @Test
+    void listFiltersByNormalizedRecruitmentRound() {
+        when(jobPostingRepository.searchActive(JobRegion.MAINLAND_CHINA, null, null,
+                "Autumn campus recruitment", null, null)).thenReturn(List.of(sampleJob()));
+
+        List<JobPostingView> result = jobPostingService.list(JobRegion.MAINLAND_CHINA, null, null,
+                "  Autumn campus recruitment  ", null, null);
+
+        assertEquals(1, result.size());
+    }
+
+    @Test
+    void listFiltersByNormalizedOpportunitySource() {
+        when(jobPostingRepository.searchActive(null, JobType.INTERNSHIP, null, null,
+                "import-zhaojiren-internships-2026-12", null)).thenReturn(List.of(sampleJob()));
+
+        List<JobPostingView> result = jobPostingService.list(null, JobType.INTERNSHIP, null, null,
+                "  import-zhaojiren-internships-2026-12  ", null);
+
+        assertEquals(1, result.size());
+    }
+
+    @Test
     void getRejectsInactiveOrMissingJob() {
         when(jobPostingRepository.findByIdAndActiveTrue(99L)).thenReturn(Optional.empty());
 
         ApiException exception = assertThrows(ApiException.class, () -> jobPostingService.get(99L));
 
-        assertEquals("岗位不存在或已下线", exception.getMessage());
+        assertEquals("The opportunity does not exist or is no longer active.", exception.getMessage());
     }
 
     private JobPosting sampleJob() {

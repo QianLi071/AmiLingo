@@ -53,7 +53,11 @@ public class GoalService {
         Map<String, Double> parts = request.targetParts();
         if (parts != null) {
             for (Section section : Section.values()) {
+                // 兼容前端全名（LISTENING…）与代码（L/R/W/S）两种键
                 Double value = parts.get(section.getCode());
+                if (value == null) {
+                    value = parts.get(section.name());
+                }
                 if (value != null) {
                     scoreTargetRepository.save(ScoreTarget.builder()
                             .userId(userId)

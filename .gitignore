@@ -91,3 +91,6 @@ src/main/python/OfflineAssistant/backend/data/vector_store/
 src/main/python/OfflineAssistant/backend/data/essays/
 src/main/python/OfflineAssistant/backend/data/__pycache__/
 src/main/python/OfflineAssistant/backend/data/cache/
+
+# ===== 前端构建产物（由 maven copy-ielts-frontend 复制生成，不入库） =====
+src/main/resources/static/lang-app/
