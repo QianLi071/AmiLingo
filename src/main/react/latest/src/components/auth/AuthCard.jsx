@@ -73,7 +73,7 @@ export default function AuthCard() {
     clearAlerts();
     try {
       await authApi.sendPhoneCode(loginForm.phone.trim());
-      setNotice('验证码已发送，请注意查收短信');
+      setNotice('Verification code sent, please check your SMS');
       setCountdown(CODE_COOLDOWN);
     } catch (e) {
       fail(e.message);
@@ -94,7 +94,7 @@ export default function AuthCard() {
       payload = { phone, code };
     } else {
       const email = loginForm.email.trim();
-      const invalid = validateEmail(email) || (loginForm.password ? null : '请输入密码');
+      const invalid = validateEmail(email) || (loginForm.password ? null : 'Please enter password');
       if (invalid) return fail(invalid);
       payload = { email, password: loginForm.password };
     }
@@ -146,7 +146,7 @@ export default function AuthCard() {
     clearAlerts();
     try {
       await authApi.resendLoginCode(challenge.challengeId);
-      setNotice('验证码已重新发送');
+      setNotice('Verification code has been resent');
       setCooldown(CODE_COOLDOWN);
     } catch (err) {
       fail(err.message);
@@ -160,10 +160,10 @@ export default function AuthCard() {
     const name = registerForm.name.trim();
     const email = registerForm.email.trim();
     const invalid =
-      (!name ? '请输入用户名' : null) ||
+      (!name ? 'Please enter username' : null) ||
       validateEmail(email) ||
       validatePassword(registerForm.password) ||
-      (registerForm.password !== registerForm.confirm ? '两次输入的密码不一致' : null);
+      (registerForm.password !== registerForm.confirm ? 'The passwords entered twice are inconsistent' : null);
     if (invalid) return fail(invalid);
 
     setLoading(true);
@@ -211,9 +211,9 @@ export default function AuthCard() {
             <span className="absolute inset-0 -z-10 animate-ping rounded-full bg-orbit-400/20" aria-hidden="true" />
           </div>
           <div>
-            <p className="text-lg font-bold text-ink-900 dark:text-white">认证成功</p>
+            <p className="text-lg font-bold text-ink-900 dark:text-white">Authentication successful</p>
             <p className="mt-1 text-sm text-ink-500 dark:text-white/50">
-              {welcomeName}，正在跃迁至金色轨道…
+              {welcomeName}, is leaping to the golden orbit...
             </p>
           </div>
           <span className="h-1 w-40 overflow-hidden rounded-full bg-ink-900/10 dark:bg-white/10">
@@ -238,7 +238,7 @@ export default function AuthCard() {
             <div>
               <h1 className="sr-only">AmiLingo</h1>
               <p className="text-xs tracking-wide text-ink-400 dark:text-white/40">
-                登入金色轨道，启程语言星海
+                Enter the golden track and set off to the sea of ​​​​languages
               </p>
             </div>
           </div>
@@ -271,14 +271,14 @@ export default function AuthCard() {
                   onClick={() => switchView('login')}
                   className={`chip-tab ${view === 'login' ? 'text-ink-900 dark:text-white' : 'text-ink-400 hover:text-ink-700 dark:text-white/40 dark:hover:text-white/75'}`}
                 >
-                  登录
+                  Login
                 </button>
                 <button
                   type="button"
                   onClick={() => switchView('register')}
                   className={`chip-tab ${view === 'register' ? 'text-ink-900 dark:text-white' : 'text-ink-400 hover:text-ink-700 dark:text-white/40 dark:hover:text-white/75'}`}
                 >
-                  注册
+                  Register
                 </button>
               </div>
 
