@@ -101,7 +101,7 @@
       "effectiveFrom": "2014-06-01",
       "effectiveTo": null,
       "params": {"rate": 0.05, "minRelevantIncome": 7100, "maxRelevantIncome": 30000, "monthlyCap": 1500},
-      "toVerify": [],
+      "toVerify": ["publicHolidays", "statutoryAnnualLeave"],
       "sources": [
         {"title": "Mandatory contributions: 5% of relevant income, minimum HK$7,100, maximum HK$30,000", "publisher": "Mandatory Provident Fund Schemes Authority", "url": "https://www.mpfa.org.hk/en/mpf-system/mandatory-contributions/employees", "published": "2014-06-01"}
       ]
@@ -120,11 +120,84 @@
         "publicHolidays": 10,
         "statutoryAnnualLeave": 6
       },
-      "toVerify": ["publicHolidays", "statutoryAnnualLeave"],
+      "toVerify": [],
       "sources": [
         {"title": "Professional tax rate table for tax year 2026 (tax-free threshold MOP 144,000, up to 12%)", "publisher": "PwC Worldwide Tax Summaries", "url": "https://taxsummaries.pwc.com/macau-sar/individual/taxes-on-personal-income", "published": "2026-06-02"},
         {"title": "Standard deduction of 25% for salaried employees; 2026 allowance MOP 144,000", "publisher": "PwC Worldwide Tax Summaries", "url": "https://taxsummaries.pwc.com/macau-sar/individual/deductions", "published": "2026-06-02"},
         {"title": "30% reduction of 2026 professional tax", "publisher": "PwC Worldwide Tax Summaries", "url": "https://taxsummaries.pwc.com/macau-sar/individual/significant-developments", "published": "2026-06-02"}
+      ]
+    },
+    {
+      "code": "CN-SH-SI-2026-VERIFIED-20261205",
+      "region": "MAINLAND_CHINA", "kind": "SOCIAL_INSURANCE", "city": "SHANGHAI",
+      "name": "Shanghai social insurance and housing fund (official-source review 2026-12-05)",
+      "effectiveFrom": "2026-12-05", "effectiveTo": "2027-06-30",
+      "params": {
+        "baseMin": 7546, "baseMax": 37731,
+        "employee": {"pension": 0.08, "medical": 0.02, "unemployment": 0.005}, "employeeFixedMonthly": 0,
+        "employer": {"pension": 0.16, "medical": 0.09, "unemployment": 0.005, "injury": 0.0026},
+        "housingFundMin": 2740, "housingFundMax": 37731,
+        "housingFundRateDefault": 0.07, "housingFundRateMin": 0.05, "housingFundRateMax": 0.07, "publicHolidays": 13
+      },
+      "toVerify": ["employer.injuryIndustryRate"],
+      "sources": [
+        {"title": "Employer rates: pension 16%, medical 9%, unemployment 0.5%; work-injury rate varies from 0.2% to 1.9%", "publisher": "Shanghai Municipal Human Resources and Social Security Bureau", "url": "https://rsj.sh.gov.cn/tdjjf_17554/20250120/t0035_1430072.html", "published": "2025-01-20"},
+        {"title": "2026 housing-fund base RMB 2,740 to 37,731; employer and employee rates each 5% to 7%", "publisher": "Shanghai Municipal Government / Housing Provident Fund Management Committee", "url": "https://www.shanghai.gov.cn/gwk/affairs/content/0064%40f3d788ec72e9404ebcbf3d27fda98435", "published": "2026-08-21"}
+      ]
+    },
+    {
+      "code": "CN-BJ-SI-2026-VERIFIED-20261205",
+      "region": "MAINLAND_CHINA", "kind": "SOCIAL_INSURANCE", "city": "BEIJING",
+      "name": "Beijing social insurance and housing fund (official-source review 2026-12-05)",
+      "effectiveFrom": "2026-12-05", "effectiveTo": "2027-06-30",
+      "params": {
+        "baseMin": 7270, "baseMax": 36348,
+        "employee": {"pension": 0.08, "medical": 0.02, "unemployment": 0.005}, "employeeFixedMonthly": 3,
+        "employer": {"pension": 0.16, "medical": 0.098, "unemployment": 0.005, "injury": 0.004},
+        "housingFundMin": 2540, "housingFundMax": 36348,
+        "housingFundRateDefault": 0.12, "housingFundRateMin": 0.05, "housingFundRateMax": 0.12, "publicHolidays": 13
+      },
+      "toVerify": ["employer.injuryIndustryRate"],
+      "sources": [
+        {"title": "2026 social-insurance base RMB 7,270 to 36,348", "publisher": "Beijing Municipal Human Resources and Social Security Bureau / Medical Insurance Bureau / Tax Service", "url": "https://rsj.beijing.gov.cn/xxgk/2024zcwj/202608/t20260821_4831461.html", "published": "2026-08-21"},
+        {"title": "2026 housing-fund base RMB 2,540 to 36,348; contribution rate 5% to 12%", "publisher": "Beijing Housing Provident Fund Management Center", "url": "https://gjj.beijing.gov.cn/web/zwgk61/2024zcjd/744103386/index.html", "published": "2026-08-24"},
+        {"title": "Employer medical-insurance rate 9.8% including maternity insurance", "publisher": "Beijing Municipal Medical Insurance Bureau", "url": "https://ybj.beijing.gov.cn/zwgk/2024zcjd/202406/t20240617_3717056.html", "published": "2021-01-13"},
+        {"title": "Employer pension rate 16%; unemployment total rate 1%; work-injury rate varies by risk class", "publisher": "Beijing Municipal Human Resources and Social Security Bureau", "url": "https://rsj.beijing.gov.cn/bm/ywml/202611/t20261106_4935571.html", "published": "2026-11-06"}
+      ]
+    },
+    {
+      "code": "HK-SALARIES-TAX-2026-27-VERIFIED-20261205",
+      "region": "HONG_KONG", "kind": "INCOME_TAX",
+      "name": "Hong Kong salaries tax 2026/27 (official-source review 2026-12-05)",
+      "effectiveFrom": "2026-12-05", "effectiveTo": "2027-03-31",
+      "params": {
+        "basicAllowance": 145000,
+        "bands": [[50000, 0.02], [50000, 0.06], [50000, 0.10], [50000, 0.14], [null, 0.17]],
+        "standardRateFirst": 0.15, "standardRateThreshold": 5000000, "standardRateRemainder": 0.16,
+        "mpfDeductionCap": 18000, "oneOffReductionRate": 0, "oneOffReductionCap": 0,
+        "publicHolidays": 15, "statutoryAnnualLeave": 7
+      },
+      "toVerify": [],
+      "sources": [
+        {"title": "2026/27 allowances and confirmation that the one-off reduction applies to 2025/26", "publisher": "Inland Revenue Department", "url": "https://www.ird.gov.hk/eng/faq/budget2026_27.htm", "published": "2026-05-22"},
+        {"title": "The 15 statutory holidays for 2026", "publisher": "Hong Kong Labour Department", "url": "https://www.labour.gov.hk/eng/news/latest_holidays2026.htm", "published": "2026"},
+        {"title": "Paid annual leave starts at 7 days and rises to 14 days", "publisher": "Hong Kong Labour Department", "url": "https://www.labour.gov.hk/eng/faq/cap57i_whole.htm", "published": "2026"}
+      ]
+    },
+    {
+      "code": "MO-PROFESSIONAL-TAX-2026-VERIFIED-20261205",
+      "region": "MACAO", "kind": "INCOME_TAX",
+      "name": "Macao professional tax 2026 (official-source review 2026-12-05)",
+      "effectiveFrom": "2026-12-05", "effectiveTo": "2026-12-31",
+      "params": {
+        "standardDeductionRate": 0.25,
+        "brackets": [[144000, 0], [164000, 0.07], [184000, 0.08], [224000, 0.09], [304000, 0.10], [424000, 0.11], [null, 0.12]],
+        "taxReductionRate": 0.30, "publicHolidays": 10, "statutoryAnnualLeave": 6
+      },
+      "toVerify": [],
+      "sources": [
+        {"title": "Professional tax rate table, standard deduction and 2026 reduction", "publisher": "PwC Worldwide Tax Summaries", "url": "https://taxsummaries.pwc.com/macau-sar/individual/taxes-on-personal-income", "published": "2026-06-02"},
+        {"title": "Employees receive 10 mandatory holidays and at least 6 working days of annual leave after one year", "publisher": "Macao Labour Affairs Bureau", "url": "https://www.dsal.gov.mo/en/standard/labor_problem_problem_set_staff.html", "published": "2026"}
       ]
     },
     {
