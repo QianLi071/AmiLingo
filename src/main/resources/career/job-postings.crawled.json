@@ -1,5 +1,5 @@
 {
-  "crawledAt": "2026-12-05T17:10:01.167838+00:00",
+  "crawledAt": "2026-12-06T12:45:00+00:00",
   "notice": "Public career-page data for demonstration. Verify availability on the official page before applying.",
   "selectedSources": [
     {
@@ -36,6 +36,11 @@
       "key": "baidu-campus",
       "name": "Baidu Campus Careers",
       "region": "MAINLAND_CHINA"
+    },
+    {
+      "key": "ekimetrics",
+      "name": "Ekimetrics Careers",
+      "region": "HONG_KONG"
     }
   ],
   "sourceResults": [
@@ -89,13 +94,35 @@
       "status": "SUCCESS",
       "count": 2,
       "warnings": []
+    },
+    {
+      "key": "ekimetrics",
+      "name": "Ekimetrics Careers",
+      "status": "SUCCESS",
+      "count": 1,
+      "warnings": []
     }
   ],
-  "count": 14,
+  "count": 15,
   "warnings": [
     "MTR Careers returned no parseable postings; previous data should be kept."
   ],
   "postings": [
+    {
+      "companyName": "Ekimetrics",
+      "positionTitle": "Junior Software Engineer (6-month)",
+      "region": "HONG_KONG",
+      "jobType": "FULL_TIME",
+      "industry": "Software Engineering / AI and Data",
+      "location": "Hong Kong (on-site)",
+      "description": "Junior software engineering role supporting software, AI and data projects. Work includes modern web application development, Python, Azure, Databricks, APIs, machine-learning pipelines, AI-enabled features and application deployment.",
+      "requirements": "Based in Hong Kong or able to work in Hong Kong. Fluent Cantonese, Mandarin and English. Preferably 2 to 4 years of software development experience. React, TypeScript, Node, Python, cloud, data engineering and practical AI experience are useful. Verify current availability and work-authorisation requirements on the official page.",
+      "applicationDeadline": null,
+      "officialUrl": "https://jobs.lever.co/ekimetrics/d741727e-f25f-452a-8e40-e6d04c3395ea",
+      "sourceName": "Ekimetrics Careers",
+      "sourceKey": "ekimetrics",
+      "active": true
+    },
     {
       "companyName": "ByteDance",
       "positionTitle": "System Software Intern - Server",
