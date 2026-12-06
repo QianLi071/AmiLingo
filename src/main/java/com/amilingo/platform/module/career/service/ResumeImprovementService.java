@@ -34,11 +34,7 @@ import java.util.regex.Pattern;
 public class ResumeImprovementService {
 
     static final String SKILL_ROOT = "career/skills/great-resume/";
-    private static final List<String> SKILL_FILES = List.of(
-            "SKILL.md",
-            "references/claim-evidence-ledger.md",
-            "references/business-analysis-evidence.md"
-    );
+    private static final List<String> SKILL_FILES = List.of("SKILL.md");
 
     private static final Pattern EMAIL = Pattern.compile("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}");
     /** 内地手机号、港澳 8 位号码（可带 +852/+853/+86 前缀）。 */
@@ -91,7 +87,9 @@ public class ResumeImprovementService {
 
             Language: write the ENTIRE output in English, even when the resume, the job or these rules are in Chinese.
             Translate quoted original wording into English in `original`. "稳妥版" means the Safe version and "进取版" the Ambitious version.
-            The HR opener is a short message for a recruiter chat (around 50–90 English words).
+            Keep the answer concise so it can be generated quickly. Preserve facts and never invent metrics.
+            The summary is at most 60 words. The recruiter opener is at most 45 words.
+            The self-introduction is at most 90 words. Each list has at most 3 items.
 
             Return exactly one JSON object and nothing else:
             {
@@ -109,7 +107,7 @@ public class ResumeImprovementService {
               "evidenceGaps": [ "up to 5 key items to add" ],
               "likelyQuestions": [ "likely interviewer follow-up questions" ]
             }
-            Return 1–3 positioning items and 2–4 rewrites.
+            Return exactly 1 positioning item and at most 3 rewrites.
             """;
 
     private String buildUserPrompt(ResumeImprovementRequest request, JobPosting job, String maskedResume) {
