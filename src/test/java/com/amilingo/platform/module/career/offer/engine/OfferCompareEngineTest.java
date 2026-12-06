@@ -202,7 +202,7 @@ public class OfferCompareEngineTest {
         assertEquals(10.0, best.score());
         assertEquals(100 * 0.8509, OfferCompareEngine.convert(100, "HKD", "CNY", FX), 1e-9);
         assertEquals(103 * 0.8261 / 0.8509, OfferCompareEngine.convert(103, "MOP", "HKD", FX), 1e-9);
-        assertTrue(c.ruleCodes().containsAll(List.of("CN-SH-SI-2026", "HK-SALARIES-TAX-2026-27", "MO-PROFESSIONAL-TAX-2026")));
+        assertTrue(c.ruleCodes().containsAll(List.of("CN-SH-SI-2026-VERIFIED-20261205", "HK-SALARIES-TAX-2026-27-VERIFIED-20261205", "MO-PROFESSIONAL-TAX-2026-VERIFIED-20261205")));
     }
 
     @Test
@@ -221,7 +221,7 @@ public class OfferCompareEngineTest {
 
         OfferResult now = engine.evaluate(rich, null, extended, DATE);
         OfferResult later = engine.evaluate(rich, null, extended, LocalDate.of(2027, 8, 1));
-        assertTrue(now.ruleCodes().contains("CN-SH-SI-2026"));
+        assertTrue(now.ruleCodes().contains("CN-SH-SI-2026-VERIFIED-20261205"));
         assertTrue(later.ruleCodes().contains("CN-SH-SI-2027"));
         OfferResult replay = engine.evaluate(rich, null, extended.only(now.ruleCodes()), DATE);
         assertEquals(now.periods().get("TARGET_LONG_TERM").netCash(), replay.periods().get("TARGET_LONG_TERM").netCash());
