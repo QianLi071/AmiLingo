@@ -39,14 +39,14 @@ export default function LoginForm({
           onClick={() => onMethodChange('phone')}
           className={`chip-tab ${method === 'phone' ? 'text-ink-900 dark:text-white' : 'text-ink-400 hover:text-ink-700 dark:text-white/40 dark:hover:text-white/75'}`}
         >
-          手机验证码
+          Mobile Phone
         </button>
         <button
           type="button"
           onClick={() => onMethodChange('email')}
           className={`chip-tab ${method === 'email' ? 'text-ink-900 dark:text-white' : 'text-ink-400 hover:text-ink-700 dark:text-white/40 dark:hover:text-white/75'}`}
         >
-          邮箱密码
+          Email
         </button>
       </div>
 
@@ -59,7 +59,7 @@ export default function LoginForm({
               inputMode="numeric"
               autoComplete="tel"
               maxLength={11}
-              placeholder="手机号"
+              placeholder="Phone number"
               value={form.phone}
               onChange={set('phone')}
             />
@@ -73,7 +73,7 @@ export default function LoginForm({
                 disabled={countdown > 0 || loading}
                 className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-moss-600 transition-all hover:bg-moss-600/10 disabled:cursor-not-allowed disabled:text-ink-400 dark:text-orbit-400 dark:hover:bg-orbit-400/10 dark:disabled:text-white/30"
               >
-                {countdown > 0 ? `${countdown}s 后重发` : '获取验证码'}
+                {countdown > 0 ? `Resending after ${countdown}s ` : 'Get code'}
               </button>
             }
           >
@@ -83,7 +83,7 @@ export default function LoginForm({
               inputMode="numeric"
               autoComplete="one-time-code"
               maxLength={8}
-              placeholder="短信验证码"
+              placeholder="Verification code"
               value={form.code}
               onChange={set('code')}
             />
@@ -96,7 +96,7 @@ export default function LoginForm({
               className={inputCls}
               type="email"
               autoComplete="email"
-              placeholder="邮箱"
+              placeholder="Email address"
               value={form.email}
               onChange={set('email')}
             />
@@ -107,7 +107,7 @@ export default function LoginForm({
               <button
                 type="button"
                 onClick={() => setShowPwd((v) => !v)}
-                aria-label={showPwd ? '隐藏密码' : '显示密码'}
+                aria-label={showPwd ? 'Hide password' : 'Show password'}
                 className="rounded-lg p-1.5 text-ink-400 transition-colors hover:text-ink-700 dark:text-white/35 dark:hover:text-white/80"
               >
                 {showPwd ? Icons.eyeOff : Icons.eye}
@@ -118,7 +118,7 @@ export default function LoginForm({
               className={inputClsWithRight}
               type={showPwd ? 'text' : 'password'}
               autoComplete="current-password"
-              placeholder="密码"
+              placeholder="Password"
               value={form.password}
               onChange={set('password')}
             />
@@ -130,13 +130,13 @@ export default function LoginForm({
       {notice && !error && <Banner type="ok">{notice}</Banner>}
 
       <SubmitButton loading={loading}>
-        {loading ? '验证中' : '进入金色轨道'}
+        {loading ? 'Verifying' : 'Enter the golden track'}
       </SubmitButton>
 
       <p className="text-center text-[11px] leading-relaxed text-ink-400 dark:text-white/30">
         {method === 'phone'
-          ? '未注册的手机号验证通过后将自动创建账号'
-          : '检测到新设备或新位置时，需要邮箱验证码二次验证'}
+          ? 'An account will be automatically created after the unregistered mobile phone number is verified.'
+          : 'When a new device or location is detected, a secondary verification via email verification code is required.'}
       </p>
     </form>
   );

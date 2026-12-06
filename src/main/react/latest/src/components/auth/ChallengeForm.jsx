@@ -23,9 +23,9 @@ export default function ChallengeForm({
       <div className="flex items-start gap-3 rounded-2xl border border-amber-500/25 bg-amber-400/[0.08] px-4 py-3 dark:border-orbit-400/25 dark:bg-orbit-400/[0.07]">
         <span className="mt-0.5 text-amber-500 dark:text-orbit-400">{Icons.shield}</span>
         <div className="text-xs leading-relaxed text-amber-700 dark:text-orbit-300">
-          <p className="font-semibold">检测到新的登录环境</p>
+          <p className="font-semibold">New login environment detected</p>
           <p className="mt-0.5 opacity-80">
-            验证码已发送至 <span className="font-mono font-semibold">{maskedEmail}</span>，输入后即可信任此设备并完成登录。
+            Verification code sent to <span className="font-mono font-semibold">{maskedEmail}</span>, enter to trust this device and complete the login.
           </p>
         </div>
       </div>
@@ -39,7 +39,7 @@ export default function ChallengeForm({
             disabled={cooldown > 0 || loading}
             className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-moss-600 transition-all hover:bg-moss-600/10 disabled:cursor-not-allowed disabled:text-ink-400 dark:text-orbit-400 dark:hover:bg-orbit-400/10 dark:disabled:text-white/30"
           >
-            {cooldown > 0 ? `${cooldown}s 后重发` : '重新发送'}
+            {cooldown > 0 ? `Resend after ${cooldown}s` : 'Resend'}
           </button>
         }
       >
@@ -59,7 +59,7 @@ export default function ChallengeForm({
       {notice && !error && <Banner type="ok">{notice}</Banner>}
 
       <SubmitButton loading={loading}>
-        {loading ? '校验中' : '验证并登录'}
+        {loading ? 'Verifying' : 'Verify and login'}
       </SubmitButton>
 
       <button
@@ -67,7 +67,7 @@ export default function ChallengeForm({
         onClick={onBack}
         className="text-center text-xs text-ink-400 transition-colors hover:text-ink-700 dark:text-white/35 dark:hover:text-white/75"
       >
-        ← 返回重新登录
+        ← Return to re-login
       </button>
     </form>
   );
