@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { careerApi } from "../api";
 import { Field, Notice, PageHeader } from "../ui";
+import { campusTitle, formatCampusExperience, loadCampusExperiences, rankCampusExperiences } from "../campusResumeMatcher";
 
 const CONSENT_KEY = "amilingo.career.resume-ai-consent.v1";
 const emptyForm = { resumeText: "", targetJobId: "", targetRole: "", channel: "", focus: "", targetJobDescription: "" };
@@ -12,6 +13,8 @@ export default function ResumePage({ query }) {
   const [result, setResult] = useState(null);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [campusMatches, setCampusMatches] = useState([]);
+  const [selectedCampus, setSelectedCampus] = useState([]);
 
   useEffect(() => { careerApi.jobs().then(data => setJobs(data || [])).catch(() => {}); }, []);
   const update = event => setForm(value => ({ ...value, [event.target.name]: event.target.value }));
@@ -28,6 +31,29 @@ export default function ResumePage({ query }) {
     if (!lines.length) { setMessage("Your career profile is empty. Fill it in on the Profile page, or paste your resume."); return; }
     setForm(value => ({ ...value, resumeText: lines.join("\n\n") }));
     setMessage("Imported from your local career profile. Please review it before submitting.");
+  };
+
+  const matchCampusExperience = () => {
+    const experiences = loadCampusExperiences(localStorage);
+    if (!experiences.length) { setCampusMatches([]); setSelectedCampus([]); setMessage("No campus experiences are saved in this browser yet."); return; }
+    const job = jobs.find(item => String(item.id) === String(form.targetJobId));
+    const target = [job?.companyName,job?.positionTitle,job?.industry,job?.description,job?.requirements,form.targetRole,form.focus,form.targetJobDescription].filter(Boolean).join(" ");
+    if (!target.trim()) { setMessage("Select a target job, enter a target role, or paste a job description before matching campus experience."); return; }
+    const ranked = rankCampusExperiences(experiences,target);
+    setCampusMatches(ranked);
+    setSelectedCampus(ranked.filter(item => item.matchScore > 0).slice(0,3).map(item => item.id));
+    setMessage(`Ranked ${ranked.length} saved campus ${ranked.length === 1 ? "experience" : "experiences"}. Review the evidence before importing it.`);
+  };
+  const toggleCampus = id => setSelectedCampus(value => value.includes(id) ? value.filter(item => item !== id) : [...value,id]);
+  const importCampusExperience = () => {
+    const selected = campusMatches.filter(item => selectedCampus.includes(item.id));
+    if (!selected.length) { setMessage("Select at least one campus experience to import."); return; }
+    setForm(value => {
+      const additions = selected.map(formatCampusExperience).filter(text => text && !value.resumeText.includes(text.split("\n")[0]));
+      const block = additions.length ? `Campus experience\n\n${additions.join("\n\n")}` : "";
+      return { ...value, resumeText: [value.resumeText.trim(),block].filter(Boolean).join("\n\n").slice(0,12000) };
+    });
+    setMessage("Selected campus experience was added to your resume draft. Review every fact before AI improvement.");
   };
 
   const submit = async event => {
@@ -68,6 +94,9 @@ export default function ResumePage({ query }) {
         <Field label="Job description (optional)" wide hint="For jobs outside AmiLingo, paste the job description here">
           <textarea name="targetJobDescription" rows="5" maxLength={10000} value={form.targetJobDescription} onChange={update} />
         </Field>
+        <section className="field-wide campus-resume-match"><div className="section-title"><div><span className="eyebrow">CAMPUS EXPERIENCE MATCH</span><h2>Find evidence relevant to this role</h2></div><button type="button" className="button secondary small" onClick={matchCampusExperience}>Match saved experiences</button></div>
+          {campusMatches.length > 0 && <><div className="campus-match-list">{campusMatches.map(item => <label key={item.id} className={selectedCampus.includes(item.id)?"selected":""}><input type="checkbox" checked={selectedCampus.includes(item.id)} onChange={()=>toggleCampus(item.id)}/><span><b>{campusTitle(item)}</b><small>{item.relevance}{item.matchedKeywords.length ? ` · Matched: ${item.matchedKeywords.join(", ")}` : " · No direct keyword match"}</small>{item.outcome && <em>{item.outcome}</em>}</span></label>)}</div><button type="button" className="button ghost small" onClick={importCampusExperience}>Add selected experience to resume</button></>}
+        </section>
         <label className="field-wide"><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} /> I understand my resume will be sent to an AI service</label>
         <button className="button field-wide" type="submit" disabled={loading}>{loading ? "Improving…" : "Improve my resume"}</button>
         <Notice tone={message && !loading && !result ? "danger" : "info"}>{message}</Notice>
