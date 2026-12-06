@@ -20,6 +20,8 @@ export default function BrowserPage({ query }) {
   const [toast, setToast] = useState("");
   const addressRef = useRef(null);
   const active = tabs.find(tab => tab.id === activeId) || tabs[0];
+  const linkedJobId = query.get("job") || "";
+  const linkedCompany = query.get("company") || "";
 
   const patchTab = useCallback((id, changes) => {
     setTabs(list => list.map(tab => tab.id === id ? { ...tab, ...(typeof changes === "function" ? changes(tab) : changes) } : tab));
@@ -94,6 +96,11 @@ export default function BrowserPage({ query }) {
     });
   };
   const openExternal = () => active.url && window.open(active.url, "_blank", "noopener,noreferrer");
+  const checkCompany = () => {
+    if (!active.url && !linkedJobId && !linkedCompany) { flash("Open a company or job page first."); return; }
+    const guessed = guessJobFromTitle(active.title, active.url);
+    go("interview-check", { job: linkedJobId, company: linkedCompany || guessed.companyName });
+  };
   const favorite = () => {
     if (!active.url) { flash("Open a page before adding it to favorites."); return; }
     const wasFavorite = isFavorite(active.url);
@@ -141,6 +148,7 @@ export default function BrowserPage({ query }) {
       <button type="button" className="button secondary small" onClick={() => startCapture("SAVED")}>Add to "To apply"</button>
       <button type="button" className="button secondary small" onClick={() => startCapture("APPLIED")}>Add to "Applied"</button>
       <button type="button" className={`button ghost small ${starred ? "starred" : ""}`} onClick={favorite}>{starred ? "★ Favorited" : "☆ Favorite"}</button>
+      <button type="button" className="button ghost small" disabled={!active.url && !linkedJobId} onClick={checkCompany}>Interview check</button>
       <button type="button" className="button ghost small" disabled={!active.url} onClick={openExternal}>Open in new tab ↗</button>
     </div>
 

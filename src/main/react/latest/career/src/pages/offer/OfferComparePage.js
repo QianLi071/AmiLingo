@@ -39,7 +39,8 @@ export default function OfferComparePage({ query }) {
 
     {tab === "offers" && (editing ? <OfferEditor initial={editing} onSave={save} onCancel={() => setEditing(null)} />
       : <OfferList offers={offers} selected={selected} onToggle={toggle} onEdit={setEditing} onDelete={remove} onSamples={samples}
-          onNew={region => setEditing(emptyOffer(region))} onCompare={() => setTab("compare")} onImported={async o => { await load(); setEditing(o); }} setMessage={setMessage} />)}
+          onNew={region => setEditing(emptyOffer(region))} onCompare={() => setTab("compare")}
+          onImported={async o => { await load(); setEditing(o); }} onReload={load} setMessage={setMessage} />)}
     {tab === "import" && <ImportView onSaved={async o => { await load(); setSelected(s => s.length < 5 ? [...s, o.id] : s); setTab("offers"); setMessage(`Saved ${o.company} from the AI extraction.`); }} />}
     {tab === "compare" && (selected.length >= 2
       ? <CompareView offers={offers} selectedIds={selected} />
@@ -50,12 +51,82 @@ export default function OfferComparePage({ query }) {
   </>;
 }
 
-function OfferList({ offers, selected, onToggle, onEdit, onDelete, onSamples, onNew, onCompare, onImported, setMessage }) {
+export function convertLegacyOffer(legacy) {
+  const combined = `${legacy.companyName || ""} ${legacy.positionTitle || ""} ${legacy.notes || ""}`;
+  let region = "MAINLAND_CHINA";
+  if (/\b(macao|macau|mop)\b/i.test(combined)) region = "MACAO";
+  else if (/\b(hong\s*kong|hkd)\b/i.test(combined)) region = "HONG_KONG";
+
+  const ratings = {};
+  if (legacy.scores?.growth) ratings.GROWTH = legacy.scores.growth;
+  if (legacy.scores?.roleFit) ratings.ROLE_FIT = legacy.scores.roleFit;
+
+  const extra = [];
+  if (legacy.deadline) extra.push(`Decision deadline: ${legacy.deadline}`);
+  const unmapped = [
+    ["compensation", "Compensation"],
+    ["location", "Location & commute"],
+    ["workLife", "Work-life balance"],
+    ["stability", "Stability"]
+  ].filter(([k]) => legacy.scores?.[k]).map(([k, l]) => `${l} ${legacy.scores[k]}/5`);
+  if (unmapped.length) extra.push(`Previous Offer Scorecard ratings: ${unmapped.join(", ")}`);
+
+  const notes = [legacy.notes, extra.join(". "), "Imported from the old Offer Scorecard. Confirm region, currency, pay items and terms."]
+    .filter(Boolean).join("\n").slice(0, 3000);
+
+  return {
+    ...emptyOffer(region),
+    company: legacy.companyName,
+    title: legacy.positionTitle,
+    contractType: "UNKNOWN",
+    source: "LOCAL",
+    sourceRef: `legacy:${legacy.id}`.slice(0, 200),
+    verificationStatus: "UNVERIFIED",
+    ratings,
+    payItems: [],
+    notes
+  };
+}
+
+function OfferList({ offers, selected, onToggle, onEdit, onDelete, onSamples, onNew, onCompare, onImported, onReload, setMessage }) {
   const [jobs, setJobs] = useState([]);
   const [jobId, setJobId] = useState("");
+  const [importingLegacy, setImportingLegacy] = useState(false);
   useEffect(() => { careerApi.jobs().then(setJobs).catch(() => {}); }, []);
+
+  const legacyOffers = window.CareerOfferStore ? window.CareerOfferStore.load(localStorage).offers : [];
+  const pendingLegacy = legacyOffers.filter(item => !offers.some(o => o.source === "LOCAL" && o.sourceRef === `legacy:${item.id}`));
+
   const importJob = async () => {
     try { const o = await offerApi.fromJob(jobId); setJobId(""); setMessage(`Created a draft for ${o.company}. Add the pay and terms from your written offer.`); onImported(o); } catch (e) { setMessage(e.message); }
+  };
+  const importLegacy = async () => {
+    if (!legacyOffers.length) {
+      setMessage("No local offers are saved in the old Offer Scorecard on this browser.");
+      return;
+    }
+    if (!pendingLegacy.length) {
+      setMessage("All local offers from the old Offer Scorecard have already been imported.");
+      return;
+    }
+    setImportingLegacy(true);
+    try {
+      const created = [];
+      for (const item of pendingLegacy) {
+        created.push(await offerApi.create(convertLegacyOffer(item)));
+      }
+      if (created.length === 1) {
+        setMessage(`Imported ${created[0].company} from the old Offer Scorecard. Confirm region, currency and pay details.`);
+        onImported(created[0]);
+      } else {
+        await onReload();
+        setMessage(`Imported ${created.length} local offers from the old Offer Scorecard. Open each offer to confirm region, currency and pay details.`);
+      }
+    } catch (e) {
+      setMessage(e.message);
+    } finally {
+      setImportingLegacy(false);
+    }
   };
   return <section className="panel">
     <div className="form-actions">
@@ -65,6 +136,9 @@ function OfferList({ offers, selected, onToggle, onEdit, onDelete, onSamples, on
       <select aria-label="Import from job library" value={jobId} onChange={e => setJobId(e.target.value)}><option value="">Start from a job in Opportunities…</option>
         {jobs.map(j => <option key={j.id} value={j.id}>{j.companyName} · {j.positionTitle}</option>)}</select>
       <button className="button secondary small" type="button" disabled={!jobId} onClick={importJob}>Import</button>
+      <button className="button secondary small" type="button" disabled={importingLegacy} onClick={importLegacy}>
+        {importingLegacy ? "Importing…" : pendingLegacy.length ? `Import old local offers (${pendingLegacy.length})` : "Import old local offers"}
+      </button>
       <button className="button ghost small" type="button" onClick={onSamples}>Load sample offers</button>
     </div>
     {!offers.length ? <Empty title="No offers yet">Add an offer by hand, from a document, from the job library, or load the samples.</Empty>
@@ -72,7 +146,7 @@ function OfferList({ offers, selected, onToggle, onEdit, onDelete, onSamples, on
         const base = o.payItems.find(p => p.kind === "BASE");
         return <article key={o.id} className={`offer-row ${selected.includes(o.id) ? "selected" : ""}`}>
           <label className="check"><input type="checkbox" checked={selected.includes(o.id)} onChange={() => onToggle(o.id)} aria-label={`Select ${o.company}`} /></label>
-          <div><b>{o.company}</b><span>{o.title}</span><small className="muted">{REGION_LABELS[o.region]}{o.city ? ` · ${o.city}` : ""} · {o.source === "AI" ? "from AI extraction" : o.source === "SAMPLE" ? "sample" : o.source === "JOB" ? "from job library" : "entered by you"} · {o.verificationStatus === "VERIFIED" ? "checked" : "not yet checked"}</small></div>
+          <div><b>{o.company}</b><span>{o.title}</span><small className="muted">{REGION_LABELS[o.region]}{o.city ? ` · ${o.city}` : ""} · {o.source === "AI" ? "from AI extraction" : o.source === "SAMPLE" ? "sample" : o.source === "JOB" ? "from job library" : o.source === "LOCAL" ? "from Offer Scorecard" : "entered by you"} · {o.verificationStatus === "VERIFIED" ? "checked" : "not yet checked"}</small></div>
           <div className="muted">{base ? `${money(base.guaranteedAmount ?? base.targetAmount, o.currency)} ${base.unit === "HOURLY" ? "/ hour" : base.unit === "ANNUAL" ? "/ year" : `/ month${base.monthsPerYear && base.monthsPerYear !== 12 ? ` × ${base.monthsPerYear}` : ""}`}` : "Base pay to confirm"}</div>
           <div>{o.missingFields?.length ? <span className="pill low" title={o.missingFields.join(", ")}>{o.missingFields.length} to confirm</span> : <span className="pill high">complete</span>}</div>
           <div className="row-actions"><button type="button" className="button ghost small" onClick={() => onEdit(o)}>Edit</button><button type="button" className="icon-button" aria-label="Delete offer" onClick={() => onDelete(o)}>×</button></div>
