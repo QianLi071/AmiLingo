@@ -19,6 +19,7 @@ public class PatentOperationsController{
  @PostMapping("/deadlines/{deadlineId}/status")public Result<PatentDeadline>deadlineStatus(@PathVariable Long deadlineId,@Valid@RequestBody DeadlineStatusRequest r){return Result.ok(service.updateDeadlineStatus(deadlineId,r));}
  @GetMapping("/{patentId}/fees")public Result<List<PatentFee>>fees(@PathVariable Long patentId,@RequestParam Long actorUserId){return Result.ok(service.fees(patentId,actorUserId));}
  @GetMapping("/{patentId}/fees/summary")public Result<FeeSummary>feeSummary(@PathVariable Long patentId,@RequestParam Long actorUserId){return Result.ok(service.feeSummary(patentId,actorUserId));}
+ @GetMapping("/{patentId}/fees/summary-by-currency")public Result<java.util.Map<String,FeeSummary>>feeSummaries(@PathVariable Long patentId,@RequestParam Long actorUserId){return Result.ok(service.feeSummaries(patentId,actorUserId));}
  @PostMapping("/{patentId}/fees")public Result<PatentFee>createFee(@PathVariable Long patentId,@Valid@RequestBody FeeRequest r){return Result.ok(service.createFee(patentId,r));}
  @PostMapping("/fees/{feeId}/payment")public Result<PatentFee>payFee(@PathVariable Long feeId,@Valid@RequestBody FeePaymentRequest r){return Result.ok(service.payFee(feeId,r));}
  @DeleteMapping("/fees/{feeId}")public Result<Void>deleteFee(@PathVariable Long feeId,@RequestParam Long actorUserId){service.deleteFee(feeId,actorUserId);return Result.ok();}

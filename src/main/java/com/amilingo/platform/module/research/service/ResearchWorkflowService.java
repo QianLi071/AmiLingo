@@ -53,7 +53,10 @@ public class ResearchWorkflowService {
 
     @Transactional
     public ProjectJoinApplication applyToJoin(Long projectId, JoinApplicationRequest request) {
-        project(projectId);
+        ResearchProject p = project(projectId);
+        requireState(p.getApplicationStatus(), "APPROVED");
+        requireState(p.getStatus(), "ONGOING");
+        if(p.getUserId().equals(request.applicantUserId()))throw new IllegalArgumentException("负责人不能申请加入自己的项目");
         if (isActiveMember(projectId, request.applicantUserId())) {
             throw new IllegalArgumentException("用户已是项目成员");
         }
@@ -71,16 +74,20 @@ public class ResearchWorkflowService {
                 .orElseThrow(() -> new IllegalArgumentException("加入申请不存在"));
         requireManager(application.getProjectId(), request.reviewerUserId());
         requireState(application.getStatus(), "PENDING");
+        if(application.getApplicantUserId().equals(request.reviewerUserId()))throw new SecurityException("不能审批自己的加入申请");
+        if("APPROVED".equals(request.decision())){
+            requireState(project(application.getProjectId()).getApplicationStatus(), "APPROVED");
+            requireState(project(application.getProjectId()).getStatus(), "ONGOING");
+            validateMemberRole(application.getProjectId(), request.reviewerUserId(), request.memberRole());
+        }
         application.setStatus(request.decision());
         application.setReviewOpinion(request.opinion());
         application.setReviewedBy(request.reviewerUserId());
         application.setReviewedAt(LocalDateTime.now());
         if ("APPROVED".equals(request.decision()) && !isActiveMember(application.getProjectId(), application.getApplicantUserId())) {
-            memberRepo.save(ProjectMember.builder()
-                    .projectId(application.getProjectId())
-                    .userId(application.getApplicantUserId())
-                    .role(blankDefault(request.memberRole(), "MEMBER"))
-                    .status("ACTIVE").build());
+            ProjectMember member=memberRepo.findByProjectIdAndUserId(application.getProjectId(),application.getApplicantUserId())
+                    .orElseGet(()->ProjectMember.builder().projectId(application.getProjectId()).userId(application.getApplicantUserId()).build());
+            member.setRole(blankDefault(request.memberRole(),"MEMBER"));member.setStatus("ACTIVE");memberRepo.save(member);
         }
         return joinRepo.save(application);
     }
@@ -109,6 +116,8 @@ public class ResearchWorkflowService {
     @Transactional
     public ProjectMember addMember(Long projectId, MemberRequest request) {
         requireManager(projectId, request.actorUserId());
+        validateMemberRole(projectId, request.actorUserId(), request.role());
+        if(project(projectId).getUserId().equals(request.userId()))throw new IllegalArgumentException("不能重复添加项目负责人");
         if (memberRepo.findByProjectIdAndUserId(projectId, request.userId()).isPresent()) {
             throw new IllegalArgumentException("项目成员已存在");
         }
@@ -121,7 +130,8 @@ public class ResearchWorkflowService {
         ProjectMember member = memberRepo.findById(memberId)
                 .orElseThrow(() -> new IllegalArgumentException("项目成员不存在"));
         requireManager(member.getProjectId(), request.actorUserId());
-        if ("OWNER".equals(member.getRole())) throw new IllegalArgumentException("项目负责人不能被停用或降级");
+        protectMember(member,request.actorUserId());
+        validateMemberRole(member.getProjectId(),request.actorUserId(),request.role());
         if (request.role() != null) member.setRole(request.role());
         if (request.status() != null) member.setStatus(request.status());
         return memberRepo.save(member);
@@ -132,7 +142,7 @@ public class ResearchWorkflowService {
         ProjectMember member = memberRepo.findById(memberId)
                 .orElseThrow(() -> new IllegalArgumentException("项目成员不存在"));
         requireManager(member.getProjectId(), actorUserId);
-        if ("OWNER".equals(member.getRole())) throw new IllegalArgumentException("不能移除项目负责人");
+        protectMember(member,actorUserId);
         memberRepo.delete(member);
     }
 
@@ -164,11 +174,13 @@ public class ResearchWorkflowService {
         if (request.plannedEndDate() != null) m.setPlannedEndDate(request.plannedEndDate());
         if (request.status() != null) m.setStatus(request.status());
         if (request.progress() != null) m.setProgress(request.progress());
+        if(request.progress()!=null && request.progress()<100 && request.status()==null && "COMPLETED".equals(m.getStatus()))m.setStatus(request.progress()==0?"PENDING":"IN_PROGRESS");
+        if(request.status()!=null && !"COMPLETED".equals(request.status()) && m.getProgress()==100)throw new IllegalArgumentException("重新打开里程碑时请同时更新进度");
         if (request.sortOrder() != null) m.setSortOrder(request.sortOrder());
         if (m.getProgress() == 100 || "COMPLETED".equals(m.getStatus())) {
             m.setProgress(100); m.setStatus("COMPLETED");
             if (m.getCompletedDate() == null) m.setCompletedDate(LocalDate.now());
-        }
+        } else m.setCompletedDate(null);
         ProjectMilestone saved = milestoneRepo.save(m);
         refreshProjectProgress(m.getProjectId());
         return saved;
@@ -196,15 +208,19 @@ public class ResearchWorkflowService {
         validateDates(request.plannedStartDate(), request.dueDate());
         validateMilestone(projectId, request.milestoneId());
         validateAssignee(projectId, request.assigneeUserId());
-        return taskRepo.save(ProjectTask.builder().projectId(projectId).milestoneId(request.milestoneId())
+        ProjectTask saved = taskRepo.save(ProjectTask.builder().projectId(projectId).milestoneId(request.milestoneId())
                 .title(request.title()).description(request.description()).assigneeUserId(request.assigneeUserId())
                 .createdBy(request.actorUserId()).plannedStartDate(request.plannedStartDate()).dueDate(request.dueDate())
                 .priority(blankDefault(request.priority(), "MEDIUM")).status("TODO").progress(0).build());
+        refreshMilestoneProgress(request.milestoneId());
+        refreshProjectProgress(projectId);
+        return saved;
     }
 
     @Transactional
     public ProjectTask updateTask(Long taskId, UpdateTaskRequest request) {
         ProjectTask task = task(taskId);
+        Long oldMilestoneId=task.getMilestoneId();
         requireManager(task.getProjectId(), request.actorUserId());
         validateMilestone(task.getProjectId(), request.milestoneId());
         validateAssignee(task.getProjectId(), request.assigneeUserId());
@@ -218,7 +234,11 @@ public class ResearchWorkflowService {
         if (request.plannedStartDate() != null) task.setPlannedStartDate(request.plannedStartDate());
         if (request.dueDate() != null) task.setDueDate(request.dueDate());
         if (request.priority() != null) task.setPriority(request.priority());
-        return taskRepo.save(task);
+        ProjectTask saved=taskRepo.save(task);
+        refreshMilestoneProgress(oldMilestoneId);
+        if(!java.util.Objects.equals(oldMilestoneId,task.getMilestoneId()))refreshMilestoneProgress(task.getMilestoneId());
+        refreshProjectProgress(task.getProjectId());
+        return saved;
     }
 
     @Transactional
@@ -228,6 +248,8 @@ public class ResearchWorkflowService {
                 !request.actorUserId().equals(task.getAssigneeUserId())) {
             throw new SecurityException("只有项目管理者或任务负责人可更新进度");
         }
+        requireParticipant(task.getProjectId(), request.actorUserId());
+        if(request.status()!=null && ((request.progress()==100 && !"COMPLETED".equals(request.status())) || ("TODO".equals(request.status())&&request.progress()!=0)))throw new IllegalArgumentException("任务状态与进度不一致");
         int previousProgress = task.getProgress();
         String previousStatus = task.getStatus();
         String status = request.status() == null
@@ -262,7 +284,8 @@ public class ResearchWorkflowService {
     }
 
     public List<ProjectTask> listAssignedTasks(Long userId) {
-        return taskRepo.findByAssigneeUserIdOrderByDueDateAscIdAsc(userId);
+        return taskRepo.findByAssigneeUserIdOrderByDueDateAscIdAsc(userId).stream()
+                .filter(t->project(t.getProjectId()).getUserId().equals(userId)||isActiveMember(t.getProjectId(),userId)).toList();
     }
 
     public List<TaskProgressLog> taskProgressHistory(Long taskId, Long actorUserId) {
@@ -285,6 +308,7 @@ public class ResearchWorkflowService {
     public AdvisorRecord updateAdvisorRecord(Long recordId, AdvisorRecordRequest request) {
         AdvisorRecord record = advisorRepo.findById(recordId)
                 .orElseThrow(() -> new IllegalArgumentException("指导记录不存在"));
+        requireParticipant(record.getProjectId(),request.recorderUserId());
         if (!record.getRecorderUserId().equals(request.recorderUserId()) &&
                 !isManager(record.getProjectId(), request.recorderUserId())) {
             throw new SecurityException("无权修改该指导记录");
@@ -303,6 +327,7 @@ public class ResearchWorkflowService {
     public void deleteAdvisorRecord(Long recordId, Long actorUserId) {
         AdvisorRecord record = advisorRepo.findById(recordId)
                 .orElseThrow(() -> new IllegalArgumentException("指导记录不存在"));
+        requireParticipant(record.getProjectId(),actorUserId);
         if (!record.getRecorderUserId().equals(actorUserId) && !isManager(record.getProjectId(), actorUserId)) {
             throw new SecurityException("无权删除该指导记录");
         }
@@ -329,6 +354,7 @@ public class ResearchWorkflowService {
     @Transactional
     public ProjectDeliverable updateDeliverable(Long deliverableId, DeliverableRequest request) {
         ProjectDeliverable d = deliverable(deliverableId);
+        requireParticipant(d.getProjectId(),request.creatorUserId());
         if (!d.getCreatorUserId().equals(request.creatorUserId()) &&
                 !isManager(d.getProjectId(), request.creatorUserId())) {
             throw new SecurityException("无权修改该成果");
@@ -349,6 +375,7 @@ public class ResearchWorkflowService {
         if (!"PATENT_DISCLOSURE".equals(deliverable.getType())) {
             throw new IllegalArgumentException("只有专利交底成果可以关联专利");
         }
+        if(deliverable.getLinkedPatentId()!=null)throw new IllegalStateException("成果已关联专利，不能重复关联或覆盖");
         deliverable.setLinkedPatentId(request.patentId());
         deliverable.setStatus("ARCHIVED");
         return deliverableRepo.save(deliverable);
@@ -357,6 +384,7 @@ public class ResearchWorkflowService {
     @Transactional
     public void deleteDeliverable(Long deliverableId, Long actorUserId) {
         ProjectDeliverable d = deliverable(deliverableId);
+        requireParticipant(d.getProjectId(),actorUserId);
         if (!d.getCreatorUserId().equals(actorUserId) && !isManager(d.getProjectId(), actorUserId)) {
             throw new SecurityException("无权删除该成果");
         }
@@ -393,6 +421,15 @@ public class ResearchWorkflowService {
                 .filter(m -> "ACTIVE".equals(m.getStatus()))
                 .map(m -> "OWNER".equals(m.getRole()) || "MANAGER".equals(m.getRole())).orElse(false);
     }
+    private void validateMemberRole(Long projectId,Long actor,String role){
+        if(role!=null&&!java.util.Set.of("MANAGER","MEMBER","ADVISOR").contains(role))throw new IllegalArgumentException("无效成员角色，不能授予 OWNER");
+        if("MANAGER".equals(role)&&!project(projectId).getUserId().equals(actor))throw new SecurityException("只有项目创建人可以授予管理权限");
+    }
+    private void protectMember(ProjectMember member,Long actor){
+        ResearchProject p=project(member.getProjectId());
+        if(p.getUserId().equals(member.getUserId())||"OWNER".equals(member.getRole()))throw new IllegalArgumentException("不能修改或移除项目负责人");
+        if("MANAGER".equals(member.getRole())&&!p.getUserId().equals(actor))throw new SecurityException("只有项目创建人可以管理管理员");
+    }
     private void requireOwner(ResearchProject p, Long userId) {
         if (!p.getUserId().equals(userId)) throw new SecurityException("只有项目创建人可以执行此操作");
     }
@@ -426,7 +463,7 @@ public class ResearchWorkflowService {
         if (milestoneId == null) return;
         ProjectMilestone m = milestone(milestoneId);
         List<ProjectTask> tasks = taskRepo.findByMilestoneIdOrderByDueDateAscIdAsc(milestoneId);
-        if (!tasks.isEmpty()) {
+        {
             int progress = (int) Math.round(tasks.stream().mapToInt(ProjectTask::getProgress).average().orElse(0));
             m.setProgress(progress);
             m.setStatus(progress == 100 ? "COMPLETED" : progress > 0 ? "IN_PROGRESS" : "PENDING");
@@ -443,7 +480,7 @@ public class ResearchWorkflowService {
         else if (!milestones.isEmpty()) progress = (int) Math.round(milestones.stream().mapToInt(ProjectMilestone::getProgress).average().orElse(0));
         else progress = 0;
         p.setProgress(progress);
-        if (progress == 100) p.setStatus("COMPLETED");
+        if(!"SUSPENDED".equals(p.getStatus()))p.setStatus(progress==100?"COMPLETED":"ONGOING");
         projectRepo.save(p);
     }
     private String blankDefault(String value, String fallback) {
