@@ -21,7 +21,8 @@ export const careerApi = {
   jobs(filters = {}) {
     const query = new URLSearchParams();
     Object.entries(filters).forEach(([key, value]) => value && query.set(key, value));
-    return request(`/api/v1/career/jobs${query.size ? `?${query}` : ""}`);
+    const queryString = query.toString();
+    return request(`/api/v1/career/jobs${queryString ? `?${queryString}` : ""}`);
   },
   job(id) {
     return request(`/api/v1/career/jobs/${encodeURIComponent(id)}`);
@@ -31,11 +32,6 @@ export const careerApi = {
   },
   fit(id, body) {
     return request(`/api/v1/career/jobs/${encodeURIComponent(id)}/fit-assessments`, {
-      method: "POST", body: JSON.stringify(body)
-    });
-  },
-  risk(body) {
-    return request("/api/v1/career/risk-assessments", {
       method: "POST", body: JSON.stringify(body)
     });
   },
