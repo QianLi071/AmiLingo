@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import App from "./App";
 import { convertLegacyOffer } from "./pages/offer/OfferComparePage";
 import demoQuestionBank from "./demoQuestionBank";
@@ -23,8 +23,39 @@ afterEach(() => jest.restoreAllMocks());
 test("renders the React career workspace", async () => {
   render(<App />);
   expect(screen.getByText("AmiLingo")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Discover" })).toHaveClass("active");
+  expect(screen.queryByRole("navigation", { name: "Discover tools" })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Discover" }));
+  expect(screen.getByRole("navigation", { name: "Discover tools" })).toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "AI Resume" })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Prepare" }));
+  expect(screen.getByRole("button", { name: "Prepare" })).toHaveClass("active");
+  expect(screen.getByRole("button", { name: "Discover" })).not.toHaveClass("active");
+  expect(screen.getByRole("navigation", { name: "Prepare tools" })).toBeInTheDocument();
   expect(screen.getByRole("heading", { name: "Find opportunities worth preparing for" })).toBeInTheDocument();
   expect(await screen.findByText("No matching opportunities yet")).toBeInTheDocument();
+});
+
+test("shows only the active journey group's tools", async () => {
+  window.location.hash = "#/resume";
+  await act(async () => { render(<App />); });
+  expect(screen.getByRole("button", { name: "Prepare" })).toHaveClass("active");
+  expect(screen.queryByRole("navigation", { name: "Prepare tools" })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Prepare" }));
+  expect(screen.getByRole("navigation", { name: "Prepare tools" })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "AI Resume" })).toHaveClass("active");
+  expect(screen.queryByRole("link", { name: "Opportunities" })).not.toBeInTheDocument();
+});
+
+test("accepts any pasted job description without loading the full opportunity list", async () => {
+  window.location.hash = "#/resume";
+  await act(async () => { render(<App />); });
+
+  expect(screen.getByRole("heading", { name: "Paste any job description" })).toBeInTheDocument();
+  expect(screen.getByPlaceholderText("Paste the full job description here…")).toBeRequired();
+  expect(screen.getByRole("button", { name: "Read job description" })).toBeDisabled();
+  expect(screen.queryByLabelText("Target job on AmiLingo (optional)")).not.toBeInTheDocument();
+  expect(global.fetch).not.toHaveBeenCalled();
 });
 
 test("uses source metadata fields without displaying collection warnings", async () => {

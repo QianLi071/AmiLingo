@@ -57,5 +57,10 @@ export const careerApi = {
     return request("/api/v1/career/resume-improvements", {
       method: "POST", body: JSON.stringify(body)
     });
+  },
+  extractJobDescription(images) {
+    return request("/api/v1/career/resume-improvements/job-description-extractions", {
+      method: "POST", body: JSON.stringify({ images })
+    });
   }
 };
