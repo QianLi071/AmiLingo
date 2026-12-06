@@ -5,19 +5,80 @@ import { campusTitle, formatCampusExperience, loadCampusExperiences, rankCampusE
 
 const CONSENT_KEY = "amilingo.career.resume-ai-consent.v1";
 const emptyForm = { resumeText: "", targetJobId: "", targetRole: "", channel: "", focus: "", targetJobDescription: "" };
+const MAX_IMAGES = 4;
+const MAX_EDGE = 1600;
+
+function toDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) { reject(new Error(`${file.name} is not a PNG, JPEG, WebP or GIF image.`)); return; }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error(`${file.name} could not be read.`));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error(`${file.name} could not be opened.`));
+      img.onload = () => {
+        const scale = Math.min(1, MAX_EDGE / Math.max(img.width, img.height));
+        if (scale === 1 && file.size < 3_000_000) { resolve(reader.result); return; }
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.85));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 export default function ResumePage({ query }) {
   const [form, setForm] = useState(() => ({ ...emptyForm, targetJobId: query.get("job") || "" }));
-  const [jobs, setJobs] = useState([]);
   const [consent, setConsent] = useState(() => localStorage.getItem(CONSENT_KEY) === "yes");
   const [result, setResult] = useState(null);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [campusMatches, setCampusMatches] = useState([]);
   const [selectedCampus, setSelectedCampus] = useState([]);
+  const [images, setImages] = useState([]);
+  const [reading, setReading] = useState(false);
 
-  useEffect(() => { careerApi.jobs().then(data => setJobs(data || [])).catch(() => {}); }, []);
+  useEffect(() => {
+    const id = query.get("job");
+    if (!id) return;
+    careerApi.job(id).then(job => setForm(value => ({
+      ...value,
+      targetJobId: id,
+      targetRole: value.targetRole || job.positionTitle || "",
+      targetJobDescription: value.targetJobDescription || [job.description, job.requirements].filter(Boolean).join("\n\n")
+    }))).catch(() => setMessage("That AmiLingo job could not be loaded. Paste its job description below."));
+  }, [query]);
   const update = event => setForm(value => ({ ...value, [event.target.name]: event.target.value }));
+
+  const addImages = async fileList => {
+    const files = [...fileList].slice(0, MAX_IMAGES - images.length);
+    if (!files.length) { setMessage(`You can add up to ${MAX_IMAGES} screenshots.`); return; }
+    try {
+      const urls = await Promise.all(files.map(toDataUrl));
+      setImages(list => [...list, ...urls.map((url, i) => ({ url, name: files[i].name }))].slice(0, MAX_IMAGES));
+      setMessage("");
+    } catch (error) { setMessage(error.message); }
+  };
+
+  const readJobImages = async () => {
+    if (!images.length) return;
+    if (!consent) { setMessage("Please confirm below that the screenshots may be sent to an AI service."); return; }
+    localStorage.setItem(CONSENT_KEY, "yes");
+    setReading(true); setMessage("Reading the job screenshots…");
+    try {
+      const data = await careerApi.extractJobDescription(images.map(image => image.url));
+      setForm(value => ({
+        ...value,
+        targetRole: data.jobTitle || value.targetRole,
+        targetJobDescription: data.jobDescription || value.targetJobDescription
+      }));
+      setMessage("Job details were extracted. Check the text before improving your resume.");
+    } catch (error) { setMessage(error.message); }
+    finally { setReading(false); }
+  };
 
   const importProfile = () => {
     const p = window.CareerProfileStore.load(localStorage);
@@ -36,8 +97,7 @@ export default function ResumePage({ query }) {
   const matchCampusExperience = () => {
     const experiences = loadCampusExperiences(localStorage);
     if (!experiences.length) { setCampusMatches([]); setSelectedCampus([]); setMessage("No campus experiences are saved in this browser yet."); return; }
-    const job = jobs.find(item => String(item.id) === String(form.targetJobId));
-    const target = [job?.companyName,job?.positionTitle,job?.industry,job?.description,job?.requirements,form.targetRole,form.focus,form.targetJobDescription].filter(Boolean).join(" ");
+    const target = [form.targetRole,form.focus,form.targetJobDescription].filter(Boolean).join(" ");
     if (!target.trim()) { setMessage("Select a target job, enter a target role, or paste a job description before matching campus experience."); return; }
     const ranked = rankCampusExperiences(experiences,target);
     setCampusMatches(ranked);
@@ -58,9 +118,10 @@ export default function ResumePage({ query }) {
 
   const submit = async event => {
     event.preventDefault();
+    if (!form.targetJobDescription.trim()) { setMessage("Paste a job description or read it from screenshots first."); return; }
     if (!consent) { setMessage("Please confirm that your resume will be sent to an AI service."); return; }
     localStorage.setItem(CONSENT_KEY, "yes");
-    setLoading(true); setResult(null); setMessage("Improving your resume with the great-resume rules. This usually takes 20–60 seconds…");
+    setLoading(true); setResult(null); setMessage("Matching your resume to the job description. The compact AI analysis is running…");
     try {
       const body = Object.fromEntries(Object.entries(form).map(([k, v]) => [k, v.trim() ? v.trim() : null]));
       setResult(await careerApi.improveResume(body));
@@ -78,22 +139,34 @@ export default function ResumePage({ query }) {
     <div className="privacy-banner">Your resume is sent to an AI service. Email addresses and phone numbers are replaced with placeholders first, and nothing is stored on the server. Do not paste ID numbers, bank details or other sensitive data.</div>
     <div className="split-layout">
       <form className="panel form-grid" onSubmit={submit}>
+        <section className="field-wide resume-target-intro">
+          <span className="eyebrow">STEP 1 · TARGET JOB</span>
+          <h2>Paste any job description</h2>
+          <p className="muted">The role does not need to come from Opportunities. Paste the full posting, or upload screenshots and let AI read it.</p>
+        </section>
+        <Field label="Target role"><input name="targetRole" maxLength={128} value={form.targetRole} onChange={update} placeholder="e.g. Backend Engineering Intern" /></Field>
+        <Field label="Application channel (optional)"><input name="channel" maxLength={64} value={form.channel} onChange={update} placeholder="Company website / LinkedIn" /></Field>
+        <Field label="Job description" wide hint="Required. Include duties, skills and qualifications.">
+          <textarea name="targetJobDescription" rows="8" required maxLength={10000} value={form.targetJobDescription} onChange={update} placeholder="Paste the full job description here…" />
+        </Field>
+        <section className="field-wide shot-drop" onDragOver={e => e.preventDefault()}
+          onDrop={e => { e.preventDefault(); addImages(e.dataTransfer.files); }}
+          onPaste={e => { const files = [...e.clipboardData.items].filter(i => i.kind === "file").map(i => i.getAsFile()); if (files.length) addImages(files); }} tabIndex={0}>
+          <h3>Or read job screenshots</h3>
+          <p className="muted">Paste with Ctrl + V, drag images here, or choose up to {MAX_IMAGES} files.</p>
+          <div className="shot-list">
+            {images.map((image, index) => <figure key={index} className="shot"><img src={image.url} alt={image.name} />
+              <button type="button" aria-label="Remove screenshot" onClick={() => setImages(list => list.filter((_, i) => i !== index))}>×</button></figure>)}
+            {images.length < MAX_IMAGES && <label className="shot shot-add">+<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden onChange={e => { addImages(e.target.files); e.target.value = ""; }} /></label>}
+          </div>
+          <button type="button" className="button secondary" disabled={!images.length || reading} onClick={readJobImages}>{reading ? "Reading…" : "Read job description"}</button>
+        </section>
+        <h3 className="field-wide resume-step-title">Step 2 · Your resume</h3>
         <Field label="Resume or experience" wide hint="Paste your full resume, or just your projects and experience">
           <textarea name="resumeText" rows="12" required maxLength={12000} value={form.resumeText} onChange={update} />
         </Field>
         <div className="field-wide form-actions"><button type="button" className="button secondary small" onClick={importProfile}>Import from profile</button></div>
-        <Field label="Target job on AmiLingo (optional)" wide>
-          <select name="targetJobId" value={form.targetJobId} onChange={update}>
-            <option value="">None</option>
-            {jobs.map(job => <option key={job.id} value={job.id}>{job.companyName} · {job.positionTitle}</option>)}
-          </select>
-        </Field>
-        <Field label="Target role (optional)"><input name="targetRole" maxLength={128} value={form.targetRole} onChange={update} placeholder="e.g. Backend Engineering Intern" /></Field>
-        <Field label="Application channel (optional)"><input name="channel" maxLength={64} value={form.channel} onChange={update} placeholder="Campus recruiting / company website / LinkedIn" /></Field>
         <Field label="What to highlight (optional)" wide><input name="focus" maxLength={500} value={form.focus} onChange={update} placeholder="e.g. backend engineering, data analysis" /></Field>
-        <Field label="Job description (optional)" wide hint="For jobs outside AmiLingo, paste the job description here">
-          <textarea name="targetJobDescription" rows="5" maxLength={10000} value={form.targetJobDescription} onChange={update} />
-        </Field>
         <section className="field-wide campus-resume-match"><div className="section-title"><div><span className="eyebrow">CAMPUS EXPERIENCE MATCH</span><h2>Find evidence relevant to this role</h2></div><button type="button" className="button secondary small" onClick={matchCampusExperience}>Match saved experiences</button></div>
           {campusMatches.length > 0 && <><div className="campus-match-list">{campusMatches.map(item => <label key={item.id} className={selectedCampus.includes(item.id)?"selected":""}><input type="checkbox" checked={selectedCampus.includes(item.id)} onChange={()=>toggleCampus(item.id)}/><span><b>{campusTitle(item)}</b><small>{item.relevance}{item.matchedKeywords.length ? ` · Matched: ${item.matchedKeywords.join(", ")}` : " · No direct keyword match"}</small>{item.outcome && <em>{item.outcome}</em>}</span></label>)}</div><button type="button" className="button ghost small" onClick={importCampusExperience}>Add selected experience to resume</button></>}
         </section>

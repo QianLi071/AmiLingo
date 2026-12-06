@@ -1,4 +1,5 @@
 import "./App.css";
+import { useEffect, useState } from "react";
 import { useHashRoute } from "./router";
 import JobsPage from "./pages/JobsPage";
 import ApplicationsPage from "./pages/ApplicationsPage";
@@ -16,15 +17,42 @@ import CareerPlannerPage from "./pages/CareerPlannerPage";
 import RecruitmentTimelinePage from "./pages/RecruitmentTimelinePage";
 import AutofillPage from "./pages/AutofillPage";
 
-const nav = [
-  ["jobs","Opportunities"],["browser","Browser"],["interview-check","Interview Check"],["applications","Applications"],["profile","Profile"],["resume","AI Resume"],["offer-compare","Offer Compare"],["offers","Offer Scorecard"],
-  ["planner","Career Planner"],["timeline","Recruitment Timeline"],["calendar","Calendar"],["deadlines","Deadlines"],["autofill","Application Autofill"],["mock-interview","Mock Interview"],["interviews","Interviews"],["written","Assessments"],["data","Local Data"]
+const navigationGroups = [
+  { label: "Discover", items: [["jobs", "Opportunities", ["fit"]], ["planner", "Career Planner"], ["browser", "Browser"]] },
+  { label: "Prepare", items: [["profile", "Profile"], ["resume", "AI Resume"], ["interview-check", "Interview Check", ["risk"]], ["autofill", "Application Autofill"], ["mock-interview", "Mock Interview"], ["interviews", "Interview Practice"], ["written", "Assessments"]] },
+  { label: "Track", items: [["applications", "Applications"], ["timeline", "Recruitment Timeline"], ["calendar", "Calendar"], ["deadlines", "Deadlines"]] },
+  { label: "Decide", items: [["offer-compare", "Offer Compare"], ["offers", "Offer Scorecard"]] }
 ];
+
+const itemIsActive = ([path, _label, aliases = []], currentPath) => path === currentPath || aliases.includes(currentPath);
 
 export default function App() {
   const route=useHashRoute();
+  const [openGroup, setOpenGroup] = useState(null);
+  const activeGroup = navigationGroups.find(group => group.items.some(item => itemIsActive(item, route.path)));
+  const expandedGroup = navigationGroups.find(group => group.label === openGroup);
+  useEffect(() => setOpenGroup(null), [route.path]);
+  const moveGlow = event => {
+    const bounds = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty("--nav-x", `${event.clientX - bounds.left}px`);
+    event.currentTarget.style.setProperty("--nav-y", `${event.clientY - bounds.top}px`);
+  };
   return <div className="app-shell">
-    <header className="topbar"><a className="brand" href="#/jobs"><span>A</span><b>AmiLingo</b><em>Career</em></a><nav>{nav.map(([path,label])=><a key={path} className={route.path===path?"active":""} href={`#/${path}`}>{label}</a>)}</nav><a className="club-link" href="/club/">Campus Explorer ↗</a></header>
+    <header className="topbar" onPointerMove={moveGlow}>
+      <div className="topbar-main">
+        <a className="brand" href="#/jobs"><span>A</span><b>AmiLingo</b><em>Career</em></a>
+        <nav className="primary-nav" aria-label="Career journey">
+          {navigationGroups.map(group => <button type="button" key={group.label} className={(openGroup || activeGroup?.label)===group.label?"active":""} aria-expanded={openGroup === group.label} onClick={() => setOpenGroup(value => value === group.label ? null : group.label)}>{group.label}</button>)}
+        </nav>
+        <details className={`more-nav ${route.path === "data" ? "active" : ""}`}>
+          <summary>More</summary>
+          <div><a className={route.path === "data" ? "active" : ""} href="#/data">Local Data</a><a href="/club/">Campus Explorer ↗</a></div>
+        </details>
+      </div>
+      {expandedGroup && <nav className="nav-popover" aria-label={`${expandedGroup.label} tools`}>
+        {expandedGroup.items.map(item => <a key={item[0]} className={itemIsActive(item, route.path)?"active":""} href={`#/${item[0]}`} onClick={() => setOpenGroup(null)}>{item[1]}</a>)}
+      </nav>}
+    </header>
     <main className="page"><Route route={route}/></main>
     <footer><span>AmiLingo Career & Internship Assistant</span><span>Always verify job details and deadlines on the employer's official website.</span></footer>
   </div>;
