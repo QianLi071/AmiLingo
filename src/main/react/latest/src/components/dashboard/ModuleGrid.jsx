@@ -25,6 +25,9 @@ const MODULES = [
     desc: 'Competitions, rankings & glory',
     icon: <IconContest />,
     tile: 'from-amber-500/90 to-orange-400/90 dark:from-amber-400/80 dark:to-orange-300/80',
+    href: '/contest-app/',
+    external: true,
+    status: 'Live',
   },
   {
     key: 'interest',

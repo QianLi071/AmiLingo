@@ -1,0 +1,83 @@
+package com.amilingo.platform.module.contest.controller;
+
+import com.amilingo.platform.common.config.security.SecurityUtil;
+import com.amilingo.platform.common.dto.ApiResponse;
+import com.amilingo.platform.module.contest.dto.ContestDtos.CompetitionRequest;
+import com.amilingo.platform.module.contest.dto.ContestDtos.CompetitionView;
+import com.amilingo.platform.module.contest.dto.ContestDtos.ContestantView;
+import com.amilingo.platform.module.contest.dto.ContestDtos.ProfileView;
+import com.amilingo.platform.module.contest.dto.ContestDtos.RegistrationView;
+import com.amilingo.platform.module.contest.dto.ContestDtos.UpdateProfileRequest;
+import com.amilingo.platform.module.contest.service.CompetitionService;
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+/** 竞赛区：身份切换、比赛发布与报名接口。 */
+@RestController
+@RequestMapping("/api/v1/contest")
+public class CompetitionController {
+
+    private final CompetitionService competitionService;
+
+    public CompetitionController(CompetitionService competitionService) {
+        this.competitionService = competitionService;
+    }
+
+    @GetMapping("/profile")
+    public ApiResponse<ProfileView> profile() {
+        return ApiResponse.ok(competitionService.profile(SecurityUtil.getCurrentUserId()));
+    }
+
+    @PutMapping("/profile")
+    public ApiResponse<ProfileView> updateProfile(@Valid @RequestBody UpdateProfileRequest request) {
+        return ApiResponse.ok("Role updated",
+                competitionService.updateProfile(SecurityUtil.getCurrentUserId(), request.role()));
+    }
+
+    @GetMapping("/competitions")
+    public ApiResponse<List<CompetitionView>> listCompetitions() {
+        return ApiResponse.ok(competitionService.listCompetitions(SecurityUtil.getCurrentUserId()));
+    }
+
+    @PostMapping("/competitions")
+    public ApiResponse<CompetitionView> createCompetition(@Valid @RequestBody CompetitionRequest request) {
+        return ApiResponse.ok("Competition published",
+                competitionService.createCompetition(SecurityUtil.getCurrentUserId(), request));
+    }
+
+    @GetMapping("/competitions/mine")
+    public ApiResponse<List<CompetitionView>> myCompetitions() {
+        return ApiResponse.ok(competitionService.myCompetitions(SecurityUtil.getCurrentUserId()));
+    }
+
+    @GetMapping("/competitions/{id}/registrations")
+    public ApiResponse<List<ContestantView>> contestants(@PathVariable("id") Long contestId) {
+        return ApiResponse.ok(competitionService.contestants(SecurityUtil.getCurrentUserId(), contestId));
+    }
+
+    @PostMapping("/competitions/{id}/register")
+    public ApiResponse<RegistrationView> register(@PathVariable("id") Long contestId) {
+        return ApiResponse.ok("Registered successfully",
+                competitionService.register(SecurityUtil.getCurrentUserId(), contestId));
+    }
+
+    @DeleteMapping("/competitions/{id}/registration")
+    public ApiResponse<RegistrationView> cancelRegistration(@PathVariable("id") Long contestId) {
+        return ApiResponse.ok("Registration cancelled",
+                competitionService.cancelRegistration(SecurityUtil.getCurrentUserId(), contestId));
+    }
+
+    @GetMapping("/registrations")
+    public ApiResponse<List<RegistrationView>> myRegistrations() {
+        return ApiResponse.ok(competitionService.myRegistrations(SecurityUtil.getCurrentUserId()));
+    }
+}

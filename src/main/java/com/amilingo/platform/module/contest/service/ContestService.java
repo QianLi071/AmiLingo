@@ -43,7 +43,7 @@ public class ContestService {
     @Transactional
     public SeatSubscription subscribe(Long userId, Long eventId) {
         if (eventId == null || examEventRepository.findById(eventId).isEmpty()) {
-            throw new IllegalArgumentException("考试场次不存在: " + eventId);
+            throw new IllegalArgumentException("Exam event not found: " + eventId);
         }
         SeatSubscription subscription = seatSubscriptionRepository
                 .findByUserIdAndEventId(userId, eventId)
@@ -63,9 +63,9 @@ public class ContestService {
     @Transactional
     public void unsubscribe(Long userId, Long subscriptionId) {
         SeatSubscription subscription = seatSubscriptionRepository.findById(subscriptionId)
-                .orElseThrow(() -> new IllegalArgumentException("订阅不存在: " + subscriptionId));
+                .orElseThrow(() -> new IllegalArgumentException("Subscription not found: " + subscriptionId));
         if (!userId.equals(subscription.getUserId())) {
-            throw new IllegalArgumentException("订阅不属于当前用户");
+            throw new IllegalArgumentException("This subscription does not belong to the current user.");
         }
         subscription.setActive(false);
         seatSubscriptionRepository.save(subscription);
@@ -92,9 +92,9 @@ public class ContestService {
             boolean lowSeats = seatsLeft <= 5
                     || (event.getSeatsTotal() != null && seatsLeft <= event.getSeatsTotal() * 0.1);
             if (lowSeats) {
-                reminders.add("【考位紧张提醒】考试「" + event.getName() + "」（考区："
-                        + event.getRegion() + "）当前仅剩 " + seatsLeft + " 个座位，报名截止日期："
-                        + event.getRegistrationDeadline() + "，请尽快报名。");
+                reminders.add("[Low seats] " + event.getName() + " (" + event.getRegion()
+                        + ") has only " + seatsLeft + " seats left. Registration deadline: "
+                        + event.getRegistrationDeadline() + ". Please register soon.");
             }
         }
         return reminders;

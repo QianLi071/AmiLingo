@@ -25,6 +25,9 @@ import java.util.Optional;
 @Slf4j
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
+    private static final String UNAUTHORIZED_BODY =
+            "{\"success\":false,\"message\":\"登录状态已失效，请重新登录\",\"data\":null}";
+
     private final JwtUtil jwtUtil;
     private final UserRepository userRepository;
     @Autowired
@@ -66,13 +69,33 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     }
                 }
             } catch (Exception e) {
-                log.error("JWT token processing failed", e);
+                log.warn("JWT token processing failed: {}", e.getMessage());
+                // 仅 API 请求返回 401；页面/静态资源继续放行，否则过期 Cookie 会让站点打不开。
+                // 登录相关端点必须放行，避免过期 token 阻断重新登录。
+                if (isProtectedApi(request)) {
+                    writeUnauthorized(response);
+                    return;
+                }
             }
         }
 
         if (filterChain != null) {
             filterChain.doFilter(request, response);
         }
+    }
+
+    private boolean isProtectedApi(HttpServletRequest request) {
+        String uri = request.getRequestURI();
+        return uri.startsWith("/api/") && !uri.startsWith("/api/v1/auth/");
+    }
+
+    private void writeUnauthorized(@Nullable HttpServletResponse response) throws IOException {
+        if (response == null || response.isCommitted()) {
+            return;
+        }
+        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        response.setContentType("application/json;charset=UTF-8");
+        response.getWriter().write(UNAUTHORIZED_BODY);
     }
 
     /**

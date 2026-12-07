@@ -44,6 +44,11 @@ jwt:
   secret: ${JWT_SECRET:huiwdoqixsohwudaskjdnqisjdnlaskjeoqakssjdopsakdnm}
   expiration: ${JWT_EXPIRATION:86400000}
 
+# 竞赛区：演示环境允许在页面内切换「学生/老师」身份；生产默认关闭，由服务端分配。
+contest:
+  role-switch:
+    enabled: ${CONTEST_ROLE_SWITCH_ENABLED:false}
+
 # 应用层安全配置（登录安全机制 / 统一验证码模块 / 短信供应商）
 app:
   mail:

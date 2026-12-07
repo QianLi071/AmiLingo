@@ -36,7 +36,7 @@ public class ContestController {
     @PostMapping("/events")
     public ApiResponse<ExamEvent> saveEvent(@Valid @RequestBody ExamEvent event) {
         Long userId = SecurityUtil.getCurrentUserId();
-        return ApiResponse.ok("考试场次已保存", contestService.saveEvent(event));
+        return ApiResponse.ok("Exam event saved", contestService.saveEvent(event));
     }
 
     @GetMapping("/subscriptions")
@@ -48,17 +48,17 @@ public class ContestController {
     @PostMapping("/subscriptions")
     public ApiResponse<SeatSubscription> subscribe(@Valid @RequestBody SubscribeRequest request) {
         Long userId = SecurityUtil.getCurrentUserId();
-        return ApiResponse.ok("订阅成功", contestService.subscribe(userId, request.eventId()));
+        return ApiResponse.ok("Subscribed successfully", contestService.subscribe(userId, request.eventId()));
     }
 
     @PostMapping("/subscriptions/{id}/unsubscribe")
     public ApiResponse<Void> unsubscribe(@PathVariable("id") Long id) {
         Long userId = SecurityUtil.getCurrentUserId();
         contestService.unsubscribe(userId, id);
-        return ApiResponse.ok("已取消订阅", null);
+        return ApiResponse.ok("Subscription cancelled", null);
     }
 
     /** 订阅请求体。 */
-    public record SubscribeRequest(@NotNull(message = "eventId 不能为空") Long eventId) {
+    public record SubscribeRequest(@NotNull(message = "eventId is required") Long eventId) {
     }
 }

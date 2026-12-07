@@ -17,7 +17,7 @@ export default function Footer() {
           <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-ink-400/80 dark:text-white/30">Modules</p>
           <ul className="mt-3 space-y-2 text-sm text-ink-500 dark:text-white/50">
             <li><a className="transition-colors hover:text-moss-600 dark:hover:text-orbit-300" href="/career-app/">Career</a></li>
-            <li><Link className="transition-colors hover:text-moss-600 dark:hover:text-orbit-300" to="/modules/contest">Contest</Link></li>
+            <li><a className="transition-colors hover:text-moss-600 dark:hover:text-orbit-300" href="/contest-app/">Contest</a></li>
             <li><Link className="transition-colors hover:text-moss-600 dark:hover:text-orbit-300" to="/modules/language">Language</Link></li>
             <li><Link className="transition-colors hover:text-moss-600 dark:hover:text-orbit-300" to="/modules/research">Research</Link></li>
           </ul>

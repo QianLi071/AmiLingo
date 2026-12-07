@@ -1,0 +1,77 @@
+/**
+ * Contest API client for com.amilingo.platform.module.contest.controller.CompetitionController:
+ *   GET    /api/v1/contest/profile                                contest profile
+ *   PUT    /api/v1/contest/profile                                switch role { role: STUDENT | TEACHER }
+ *   GET    /api/v1/contest/competitions                           competition list
+ *   POST   /api/v1/contest/competitions                           publish a competition (teacher)
+ *   GET    /api/v1/contest/competitions/mine                      my competitions (teacher)
+ *   GET    /api/v1/contest/competitions/{id}/registrations        registrant list (publisher)
+ *   POST   /api/v1/contest/competitions/{id}/register             register (student)
+ *   DELETE /api/v1/contest/competitions/{id}/registration         cancel registration (student)
+ *   GET    /api/v1/contest/registrations                          my registrations (student)
+ *
+ * Auth is carried by the server-side HttpOnly cookie (access_token); the client only sends same-origin requests.
+ */
+
+import { buildLoginUrl, isLoginPath } from "./utils/authRedirect";
+
+const API_BASE = process.env.REACT_APP_API_BASE || "";
+
+async function request(path, { method = "GET", body } = {}) {
+  const response = await fetch(`${API_BASE}${path}`, {
+    method,
+    credentials: "same-origin",
+    headers: body ? { "Content-Type": "application/json" } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+
+  // Session expired: go back to the main login page with a return URL.
+  if (response.status === 401 && !isLoginPath(window.location.pathname)) {
+    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    window.location.assign(buildLoginUrl(current));
+  }
+
+  let payload = null;
+  try {
+    payload = await response.json();
+  } catch (_error) {
+    // 204 and other responses without a JSON body
+  }
+
+  if (!response.ok || (payload && payload.success === false)) {
+    const error = new Error((payload && payload.message) || `Request failed (${response.status})`);
+    error.status = response.status;
+    throw error;
+  }
+  return payload ? payload.data : null;
+}
+
+export const contestApi = {
+  profile() {
+    return request("/api/v1/contest/profile");
+  },
+  updateProfile(role) {
+    return request("/api/v1/contest/profile", { method: "PUT", body: { role } });
+  },
+  competitions() {
+    return request("/api/v1/contest/competitions");
+  },
+  createCompetition(payload) {
+    return request("/api/v1/contest/competitions", { method: "POST", body: payload });
+  },
+  myCompetitions() {
+    return request("/api/v1/contest/competitions/mine");
+  },
+  contestants(contestId) {
+    return request(`/api/v1/contest/competitions/${contestId}/registrations`);
+  },
+  register(contestId) {
+    return request(`/api/v1/contest/competitions/${contestId}/register`, { method: "POST" });
+  },
+  cancelRegistration(contestId) {
+    return request(`/api/v1/contest/competitions/${contestId}/registration`, { method: "DELETE" });
+  },
+  registrations() {
+    return request("/api/v1/contest/registrations");
+  },
+};
