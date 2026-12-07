@@ -56,6 +56,18 @@ export const contestApi = {
   competitions() {
     return request("/api/v1/contest/competitions");
   },
+  competition(id) {
+    return request(`/api/v1/contest/competitions/${id}`);
+  },
+  aiModels() {
+    return request("/api/v1/contest/ai/models");
+  },
+  generateReport(payload) {
+    return request("/api/v1/contest/ai/report", {
+      method: "POST",
+      body: payload,
+    });
+  },
   createCompetition(payload) {
     return request("/api/v1/contest/competitions", { method: "POST", body: payload });
   },

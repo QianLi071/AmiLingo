@@ -1,6 +1,9 @@
 package com.amilingo.platform.module.contest.service;
 
 import com.amilingo.platform.common.exceptions.ApiException;
+import com.amilingo.platform.module.contest.dto.ContestDtos.AiModelView;
+import com.amilingo.platform.module.contest.dto.ContestDtos.AiReportRequest;
+import com.amilingo.platform.module.contest.dto.ContestDtos.AiReportView;
 import com.amilingo.platform.module.contest.dto.ContestDtos.CompetitionRequest;
 import com.amilingo.platform.module.contest.dto.ContestDtos.CompetitionView;
 import com.amilingo.platform.module.contest.dto.ContestDtos.ContestantView;
@@ -37,17 +40,20 @@ public class CompetitionService {
     private final CompetitionRepository competitionRepository;
     private final ContestRegistrationRepository registrationRepository;
     private final UserRepository userRepository;
+    private final ContestAiService aiService;
     private final boolean roleSwitchEnabled;
 
     public CompetitionService(ContestProfileRepository profileRepository,
                               CompetitionRepository competitionRepository,
                               ContestRegistrationRepository registrationRepository,
                               UserRepository userRepository,
+                              ContestAiService aiService,
                               @Value("${contest.role-switch.enabled:false}") boolean roleSwitchEnabled) {
         this.profileRepository = profileRepository;
         this.competitionRepository = competitionRepository;
         this.registrationRepository = registrationRepository;
         this.userRepository = userRepository;
+        this.aiService = aiService;
         this.roleSwitchEnabled = roleSwitchEnabled;
     }
 
@@ -97,9 +103,35 @@ public class CompetitionService {
                 .capacity(request.capacity())
                 .contact(trimToNull(request.contact()))
                 .description(trimToNull(request.description()))
+                .article(trimToNull(request.article()))
                 .createdBy(userId)
                 .build();
         return toCompetitionView(competitionRepository.save(competition), userId, false);
+    }
+
+    /** Competition detail, including the AI-generated report. */
+    @Transactional(readOnly = true)
+    public CompetitionView competition(Long userId, Long contestId) {
+        Competition competition = requireCompetition(contestId);
+        boolean registeredByMe = registrationRepository
+                .findByContestIdAndUserId(contestId, userId)
+                .map(registration -> registration.getStatus() == RegistrationStatus.REGISTERED)
+                .orElse(false);
+        return toCompetitionView(competition, userId, registeredByMe);
+    }
+
+    /** Lists AI models the teacher can choose from. */
+    @Transactional(readOnly = true)
+    public AiModelView aiModels(Long userId) {
+        requireRole(userId, ContestRole.TEACHER, "Only teachers can use AI report generation.");
+        return new AiModelView(aiService.availableModels(), aiService.defaultModel());
+    }
+
+    /** Asks the AI editor to draft a formal report for the teacher's draft. */
+    @Transactional(readOnly = true)
+    public AiReportView generateReport(Long userId, AiReportRequest request) {
+        requireRole(userId, ContestRole.TEACHER, "Only teachers can generate competition reports.");
+        return new AiReportView(aiService.generateReport(request));
     }
 
     @Transactional(readOnly = true)
@@ -236,6 +268,7 @@ public class CompetitionService {
                 registeredCount,
                 competition.getContact(),
                 competition.getDescription(),
+                competition.getArticle(),
                 String.valueOf(competition.getCreatedBy()),
                 displayName(competition.getCreatedBy()),
                 competition.getCreatedBy().equals(userId),

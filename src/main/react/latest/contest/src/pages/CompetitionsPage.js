@@ -117,6 +117,7 @@ export default function CompetitionsPage({ profile }) {
                   </div>
                   <div><dt>Contact</dt><dd>{item.contact || "—"}</dd></div>
                 </dl>
+                <a className="detail-link" href={`#/competition?id=${item.id}`}>Read full report →</a>
                 <div className="card-foot">
                   <span className="count">
                     Hosted by: {item.createdByName}

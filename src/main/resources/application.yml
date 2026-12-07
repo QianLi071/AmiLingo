@@ -48,6 +48,12 @@ jwt:
 contest:
   role-switch:
     enabled: ${CONTEST_ROLE_SWITCH_ENABLED:false}
+  ai:
+    # DeepSeek API key is injected via environment variable and never committed.
+    api-key: ${DEEPSEEK_API_KEY:}
+    base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
+    model: ${DEEPSEEK_MODEL:deepseek-chat}
+    models: ${DEEPSEEK_MODELS:deepseek-chat,deepseek-reasoner}
 
 # 应用层安全配置（登录安全机制 / 统一验证码模块 / 短信供应商）
 app:

@@ -63,6 +63,11 @@ public class Competition {
     @Column(name = "description", length = 65535)
     private String description;
 
+    /** AI-generated long-form report shown on the competition detail page. */
+    @Lob
+    @Column(name = "article", length = 65535)
+    private String article;
+
     /** 发布者的主站用户 ID。 */
     @Column(name = "created_by", nullable = false)
     private Long createdBy;
