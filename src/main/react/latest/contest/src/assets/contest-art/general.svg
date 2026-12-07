@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <radialGradient id="genGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(630 140) rotate(130) scale(440)">
+      <stop stop-color="#5EEAD4" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#5EEAD4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="genLine" x1="120" y1="470" x2="680" y2="140" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0F766E" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#5EEAD4" stop-opacity=".42"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#genGlow)"/>
+  <g transform="translate(610 240)" stroke="url(#genLine)" stroke-width="3">
+    <circle r="168"/>
+    <circle r="122"/>
+    <circle r="76"/>
+    <circle r="30" fill="#0F766E" fill-opacity=".24"/>
+  </g>
+  <g stroke="#0F766E" stroke-opacity=".18" stroke-width="2" stroke-linecap="round">
+    <path d="M96 168h236M96 204h168M96 240h208"/>
+    <path d="M96 452h210M96 486h140"/>
+  </g>
+  <g fill="#0F766E" fill-opacity=".2">
+    <circle cx="380" cy="132" r="5"/>
+    <circle cx="430" cy="96" r="3"/>
+    <circle cx="120" cy="330" r="4"/>
+  </g>
+  <path d="M112 400c86-76 150 26 236-30s160 10 248-46" stroke="#0F766E" stroke-opacity=".16" stroke-width="2" stroke-dasharray="3 12"/>
+</svg>

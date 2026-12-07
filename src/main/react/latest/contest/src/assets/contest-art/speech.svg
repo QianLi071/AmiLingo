@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <radialGradient id="speechGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(610 130) rotate(135) scale(430)">
+      <stop stop-color="#34D399" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#34D399" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="speechLine" x1="120" y1="470" x2="620" y2="140" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0F766E" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#34D399" stop-opacity=".45"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#speechGlow)"/>
+  <g stroke="url(#speechLine)" stroke-width="3" stroke-linecap="round">
+    <rect x="522" y="126" width="96" height="164" rx="48"/>
+    <path d="M500 244c0 39 31 70 70 70s70-31 70-70"/>
+    <path d="M570 314v52M536 366h68"/>
+    <path d="M474 184c-20 26-20 60 0 86"/>
+    <path d="M448 160c-32 40-32 94 0 134"/>
+    <path d="M642 184c20 26 20 60 0 86"/>
+    <path d="M668 160c32 40 32 94 0 134"/>
+  </g>
+  <g stroke="#0F766E" stroke-opacity=".26" stroke-width="8" stroke-linecap="round">
+    <path d="M110 408v44"/>
+    <path d="M142 382v96"/>
+    <path d="M174 352v156"/>
+    <path d="M206 392v76"/>
+    <path d="M238 366v128"/>
+    <path d="M270 410v40"/>
+  </g>
+  <path d="M92 500c130-36 220 22 330-6s180-70 286-40" stroke="#0F766E" stroke-opacity=".16" stroke-width="2" stroke-dasharray="3 12"/>
+</svg>

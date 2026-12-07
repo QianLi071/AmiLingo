@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { contestApi } from "../api";
+import { categoryArt } from "../utils/categoryArt";
 import { formatDate, formatError } from "../utils/formatError";
 
 export default function MyRegistrationsPage() {
@@ -83,6 +84,7 @@ export default function MyRegistrationsPage() {
             const awaiting = item.status === "PENDING";
             return (
               <article className="sub-card" key={item.id}>
+                <img className="card-art" src={categoryArt(item.category)} alt="" aria-hidden="true" />
                 <div>
                   <h3>{item.contestTitle}</h3>
                   <p>

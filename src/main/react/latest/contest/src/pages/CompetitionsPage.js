@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { contestApi } from "../api";
 import TrendingCarousel from "../components/TrendingCarousel";
+import { categoryArt } from "../utils/categoryArt";
 import { formatDate, formatError } from "../utils/formatError";
 
 const PAGE_SIZE = 9;
@@ -201,6 +202,7 @@ export default function CompetitionsPage({ profile }) {
               const pending = pendingId === item.id;
               return (
                 <article className="event-card" key={item.id}>
+                  <img className="card-art" src={categoryArt(item.category)} alt="" aria-hidden="true" />
                   <div className="event-top">
                     <span className="tag">{item.category || "General"}</span>
                     <span className={`pill ${status.cls}`}>{status.text}</span>

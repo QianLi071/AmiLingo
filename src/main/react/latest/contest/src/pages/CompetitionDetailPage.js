@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { contestApi } from "../api";
+import { categoryArt } from "../utils/categoryArt";
 import { formatDate, formatError } from "../utils/formatError";
 import TeamPanel from "../components/TeamPanel";
 import SubmissionPanel from "../components/SubmissionPanel";
@@ -194,6 +195,7 @@ export default function CompetitionDetailPage({ profile, contestId }) {
       <a className="back-link" href="#/competitions">← Back to competitions</a>
 
       <header className="detail-hero">
+        <img className="card-art detail-art" src={categoryArt(item.category)} alt="" aria-hidden="true" />
         <div className="detail-topline">
           <span className="tag">{item.category || "General"}</span>
           <span className={`countdown ${closed ? "off" : ""}`} role="status" aria-live="polite">{countdown}</span>
@@ -324,6 +326,7 @@ export default function CompetitionDetailPage({ profile, contestId }) {
           <div className="related-grid">
             {related.map((entry) => (
               <a className="related-card" key={entry.id} href={`#/competition?id=${entry.id}`}>
+                <img className="card-art" src={categoryArt(entry.category)} alt="" aria-hidden="true" />
                 <span className="tag">{entry.category || "General"}</span>
                 <b>{entry.title}</b>
                 <span className="count">{formatDate(entry.contestDate)} · {entry.organizer || "—"}</span>

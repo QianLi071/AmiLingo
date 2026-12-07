@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
+import { categoryPhoto } from "../utils/categoryArt";
 import { formatDate } from "../utils/formatError";
 
-const SLIDE_INTERVAL = 2500;
+const SLIDE_INTERVAL = 4000;
 const MAX_SLIDES = 5;
 
 /** Heat score: registration count dominates, capacity fill rate adds a small bonus. */
@@ -49,6 +50,8 @@ export default function TrendingCarousel({ items }) {
 
   if (slides.length === 0) return null;
 
+  const current = slides[index] || slides[0];
+
   const move = (next) => {
     setIndex((next + slides.length) % slides.length);
   };
@@ -63,6 +66,13 @@ export default function TrendingCarousel({ items }) {
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
     >
+      <img
+        key={current.id}
+        className="trending-ambient-photo"
+        src={categoryPhoto(current.category)}
+        alt=""
+        aria-hidden="true"
+      />
       <div className="trending-head">
         <div>
           <span className="eyebrow">TRENDING NOW</span>
@@ -96,13 +106,14 @@ export default function TrendingCarousel({ items }) {
               : `${item.registeredCount} / ${item.capacity} registered`;
             return (
               <article
-                className="trending-slide"
+                className={`trending-slide${active ? " active" : ""}`}
                 key={item.id}
                 role="group"
                 aria-roledescription="slide"
                 aria-label={`${slideIndex + 1} of ${slides.length}`}
                 aria-hidden={!active}
               >
+                <img className="trending-photo" src={categoryPhoto(item.category)} alt="" aria-hidden="true" />
                 <div className="trending-rank">
                   <b>#{slideIndex + 1}</b>
                   <span>HEAT {heatScore(item)}</span>

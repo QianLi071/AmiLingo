@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { go, useHashRoute } from "./router";
 import { contestApi } from "./api";
 import CompetitionsPage from "./pages/CompetitionsPage";
@@ -33,13 +33,119 @@ const TEACHER_NAV = [
   ["mine", "My competitions"],
 ];
 
+const THEME_KEY = "contest-theme-pref";
+const DAY_START_HOUR = 6;
+const DAY_END_HOUR = 18;
+
+function autoTheme(date = new Date()) {
+  const hour = date.getHours();
+  return hour >= DAY_START_HOUR && hour < DAY_END_HOUR ? "light" : "dark";
+}
+
+function nextThemeBoundary(date = new Date()) {
+  const boundary = new Date(date);
+  boundary.setMinutes(0, 0, 0);
+  const hour = date.getHours();
+  if (hour < DAY_START_HOUR) {
+    boundary.setHours(DAY_START_HOUR);
+  } else if (hour < DAY_END_HOUR) {
+    boundary.setHours(DAY_END_HOUR);
+  } else {
+    boundary.setDate(boundary.getDate() + 1);
+    boundary.setHours(DAY_START_HOUR);
+  }
+  return boundary.getTime();
+}
+
+function readThemePreference() {
+  try {
+    const raw = window.localStorage.getItem(THEME_KEY);
+    if (!raw) return null;
+    const pref = JSON.parse(raw);
+    if ((pref.theme === "light" || pref.theme === "dark") && Number(pref.until) > Date.now()) {
+      return pref;
+    }
+    window.localStorage.removeItem(THEME_KEY);
+  } catch (_error) {
+    // Ignore invalid or unavailable storage.
+  }
+  return null;
+}
+
+function initialTheme() {
+  if (typeof window === "undefined") return "light";
+  const preset = document.documentElement.getAttribute("data-theme");
+  if (preset === "dark" || preset === "light") return preset;
+  const pref = readThemePreference();
+  if (pref) return pref.theme;
+  return autoTheme();
+}
+
 export default function App() {
   const route = useHashRoute();
+  const [theme, setTheme] = useState(initialTheme);
   const [profile, setProfile] = useState(null);
   const [error, setError] = useState("");
   const [switching, setSwitching] = useState("");
   const [notifications, setNotifications] = useState({ items: [], unread: 0 });
   const [notifOpen, setNotifOpen] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", theme === "dark" ? "#060c09" : "#eef4ef");
+  }, [theme]);
+
+  // 白天/夜晚自动切换；手动选择只在当前半天内生效。
+  useEffect(() => {
+    const sync = () => {
+      const pref = readThemePreference();
+      const next = pref ? pref.theme : autoTheme();
+      setTheme((current) => (current === next ? current : next));
+    };
+    const timer = window.setInterval(sync, 60 * 1000);
+    const onVisibility = () => {
+      if (!document.hidden) sync();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    sync();
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
+
+  // 轻微滚动视差 + 指针跟随，让背景光斑有层次感。
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reduced.matches) return undefined;
+    let frame = 0;
+    let pointerX = 0;
+    let pointerY = 0;
+    const apply = () => {
+      frame = 0;
+      const style = document.documentElement.style;
+      style.setProperty("--scroll-y", `${window.scrollY}px`);
+      style.setProperty("--pointer-x", `${pointerX}px`);
+      style.setProperty("--pointer-y", `${pointerY}px`);
+    };
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(apply);
+    };
+    const onPointer = (event) => {
+      pointerX = (event.clientX / window.innerWidth - 0.5) * 36;
+      pointerY = (event.clientY / window.innerHeight - 0.5) * 36;
+      schedule();
+    };
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("pointermove", onPointer, { passive: true });
+    schedule();
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("pointermove", onPointer);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -150,6 +256,13 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      <div className="ambient" aria-hidden="true">
+        <span className="orb orb-a" />
+        <span className="orb orb-b" />
+        <span className="orb orb-c" />
+        <span className="ambient-grid" />
+        <span className="ambient-grain" />
+      </div>
       <header className="topbar">
         <a className="brand" href="#/competitions">
           <span>A</span>
@@ -168,6 +281,35 @@ export default function App() {
             </a>
           ))}
         </nav>
+        <button
+          type="button"
+          className="theme-toggle"
+          onClick={() => setTheme((current) => {
+            const next = current === "dark" ? "light" : "dark";
+            try {
+              window.localStorage.setItem(
+                THEME_KEY,
+                JSON.stringify({ theme: next, until: nextThemeBoundary() })
+              );
+            } catch (_error) {
+              // Ignore storage failures; the choice still applies for this session.
+            }
+            return next;
+          })}
+          aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+          title={theme === "dark" ? "Light mode · auto by time" : "Dark mode · auto by time"}
+        >
+          {theme === "dark" ? (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+            </svg>
+          )}
+        </button>
         <div className="role-switch" role="group" aria-label="Contest role">
           <span title="Current role">{profile ? profile.displayName : "Guest"}</span>
           {profile?.roleSwitchEnabled ? (
