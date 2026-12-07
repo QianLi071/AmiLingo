@@ -56,8 +56,54 @@ export const contestApi = {
   competitions() {
     return request("/api/v1/contest/competitions");
   },
+  searchCompetitions({ keyword = "", category = "", status = "", sort = "newest", page = 0, size = 9 } = {}) {
+    const query = new URLSearchParams();
+    if (keyword) query.set("keyword", keyword);
+    if (category && category !== "ALL") query.set("category", category);
+    if (status && status !== "ALL") query.set("status", status);
+    if (sort) query.set("sort", sort);
+    query.set("page", String(page));
+    query.set("size", String(size));
+    return request(`/api/v1/contest/competitions/search?${query.toString()}`);
+  },
+  publishCompetition(id) {
+    return request(`/api/v1/contest/competitions/${id}/publish`, { method: "POST" });
+  },
+  articleVersions(id) {
+    return request(`/api/v1/contest/competitions/${id}/versions`);
+  },
   competition(id) {
     return request(`/api/v1/contest/competitions/${id}`);
+  },
+  updateCompetition(id, payload) {
+    return request(`/api/v1/contest/competitions/${id}`, { method: "PUT", body: payload });
+  },
+  closeCompetition(id) {
+    return request(`/api/v1/contest/competitions/${id}/close`, { method: "POST" });
+  },
+  reopenCompetition(id) {
+    return request(`/api/v1/contest/competitions/${id}/reopen`, { method: "POST" });
+  },
+  removeCompetition(id) {
+    return request(`/api/v1/contest/competitions/${id}`, { method: "DELETE" });
+  },
+  notifications() {
+    return request("/api/v1/contest/notifications");
+  },
+  markNotificationRead(id) {
+    return request(`/api/v1/contest/notifications/${id}/read`, { method: "POST" });
+  },
+  markAllNotificationsRead() {
+    return request("/api/v1/contest/notifications/read-all", { method: "POST" });
+  },
+  async exportRegistrants(id) {
+    const response = await fetch(`${API_BASE}/api/v1/contest/competitions/${id}/registrations.csv`, {
+      credentials: "same-origin",
+    });
+    if (!response.ok) {
+      throw new Error(`Export failed (${response.status})`);
+    }
+    return response.blob();
   },
   aiModels() {
     return request("/api/v1/contest/ai/models");

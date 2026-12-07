@@ -10,6 +10,8 @@ export default function MyContestsPage() {
   const [contestants, setContestants] = useState({});
   const [contestantErrors, setContestantErrors] = useState({});
   const [pendingId, setPendingId] = useState(null);
+  const [busyId, setBusyId] = useState(null);
+  const [notice, setNotice] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -50,6 +52,83 @@ export default function MyContestsPage() {
     loadContestants(item);
   };
 
+  const toggleOpen = (item) => {
+    if (busyId) return;
+    setBusyId(item.id);
+    setError("");
+    setNotice("");
+    const action = item.status === "CLOSED"
+      ? contestApi.reopenCompetition(item.id)
+      : contestApi.closeCompetition(item.id);
+    action
+      .then((updated) => {
+        setItems((list) => list.map((entry) => (entry.id === updated.id ? updated : entry)));
+        setNotice(item.status === "CLOSED" ? "Registration reopened." : "Registration closed.");
+      })
+      .catch((err) => setError(formatError(err, "Unable to update registration status.")))
+      .finally(() => setBusyId(null));
+  };
+
+  const remove = (item) => {
+    if (busyId) return;
+    const confirmed = window.confirm(`Remove “${item.title}”? Students will no longer see it.`);
+    if (!confirmed) return;
+    setBusyId(item.id);
+    setError("");
+    setNotice("");
+    contestApi.removeCompetition(item.id)
+      .then(() => {
+        setItems((list) => list.map((entry) => (
+          entry.id === item.id ? { ...entry, status: "CANCELLED" } : entry
+        )));
+        setNotice("Competition removed.");
+      })
+      .catch((err) => setError(formatError(err, "Unable to remove the competition.")))
+      .finally(() => setBusyId(null));
+  };
+
+  const exportCsv = (item) => {
+    if (busyId) return;
+    setBusyId(item.id);
+    setError("");
+    setNotice("");
+    contestApi.exportRegistrants(item.id)
+      .then((blob) => {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `registrants-${item.id}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        setNotice("Registrants exported.");
+      })
+      .catch((err) => setError(formatError(err, "Unable to export registrants.")))
+      .finally(() => setBusyId(null));
+  };
+
+  const publish = (item) => {
+    if (busyId) return;
+    setBusyId(item.id);
+    setError("");
+    setNotice("");
+    contestApi.publishCompetition(item.id)
+      .then((updated) => {
+        setItems((list) => list.map((entry) => (entry.id === updated.id ? updated : entry)));
+        setNotice("Competition published. Students can now register.");
+      })
+      .catch((err) => setError(formatError(err, "Unable to publish the competition.")))
+      .finally(() => setBusyId(null));
+  };
+
+  const statusLabel = (item) => {
+    if (item.status === "CANCELLED") return { text: "Removed", cls: "off" };
+    if (item.status === "DRAFT") return { text: "Draft", cls: "warn" };
+    if (item.status === "CLOSED") return { text: "Registration closed", cls: "warn" };
+    return { text: "Open", cls: "" };
+  };
+
   return (
     <>
       <header className="page-header">
@@ -62,6 +141,7 @@ export default function MyContestsPage() {
       </header>
 
       {error && <div className="notice danger" role="alert">{error}</div>}
+      {notice && <div className="notice" role="status">{notice}</div>}
 
       {loading ? (
         <div className="empty"><strong>Loading competitions…</strong></div>
@@ -82,20 +162,43 @@ export default function MyContestsPage() {
                     <h3>
                       {item.title}
                       <span className="tag inline">{item.category || "General"}</span>
+                      <span className={`pill ${statusLabel(item).cls}`}>{statusLabel(item).text}</span>
                     </h3>
                     <p>
                       {`Date ${formatDate(item.contestDate)}`}
                       {` · Deadline ${formatDate(item.registrationDeadline)}`}
                       {` · Registered ${item.registeredCount}${item.capacity == null ? "" : ` / ${item.capacity}`}`}
+                      {item.waitlistCount > 0 ? ` · Waitlist ${item.waitlistCount}` : ""}
                     </p>
                   </div>
-                  <button className="button ghost" onClick={() => toggleContestants(item)} disabled={pendingId === item.id}>
-                    {pendingId === item.id
-                      ? "Loading…"
-                      : expanded
-                        ? "Hide list"
-                        : `View registrants (${item.registeredCount})`}
-                  </button>
+                  <div className="sub-actions">
+                    <a className="button ghost small" href={`#/publish?id=${item.id}`}>Edit</a>
+                    {item.status === "DRAFT" && (
+                      <button className="button small" onClick={() => publish(item)} disabled={busyId === item.id}>
+                        {busyId === item.id ? "Working…" : "Publish"}
+                      </button>
+                    )}
+                    {(item.status === "PUBLISHED" || item.status === "CLOSED") && (
+                      <button className="button ghost small" onClick={() => toggleOpen(item)} disabled={busyId === item.id}>
+                        {busyId === item.id ? "Working…" : item.status === "CLOSED" ? "Reopen" : "Close registration"}
+                      </button>
+                    )}
+                    {item.status !== "CANCELLED" && (
+                      <button className="button ghost small" onClick={() => remove(item)} disabled={busyId === item.id}>
+                        Remove
+                      </button>
+                    )}
+                    <button className="button ghost small" onClick={() => toggleContestants(item)} disabled={pendingId === item.id}>
+                      {pendingId === item.id
+                        ? "Loading…"
+                        : expanded
+                          ? "Hide list"
+                          : `View registrants (${item.registeredCount})`}
+                    </button>
+                    <button className="button ghost small" onClick={() => exportCsv(item)} disabled={busyId === item.id}>
+                      Export CSV
+                    </button>
+                  </div>
                 </div>
 
                 {expanded && (
@@ -121,6 +224,9 @@ export default function MyContestsPage() {
                         <span>
                           <b>{student.displayName}</b>
                           {student.username ? ` · ${student.username}` : ""}
+                          <span className={`pill ${student.status === "WAITLIST" ? "warn" : ""}`}>
+                            {student.status === "WAITLIST" ? "Waitlist" : "Registered"}
+                          </span>
                         </span>
                         <span className="count">{formatDateTime(student.registeredAt)}</span>
                       </div>

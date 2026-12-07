@@ -6,7 +6,12 @@ import MyRegistrationsPage from "./pages/MyRegistrationsPage";
 import PublishPage from "./pages/PublishPage";
 import MyContestsPage from "./pages/MyContestsPage";
 import CompetitionDetailPage from "./pages/CompetitionDetailPage";
-import { formatError } from "./utils/formatError";
+import { formatDateTime, formatError } from "./utils/formatError";
+
+// Locally the React main site runs on :3000; deployments serve it from the same origin root.
+const LOCAL_HOST = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+const MAIN_SITE_URL =
+  process.env.REACT_APP_MAIN_SITE_URL || (LOCAL_HOST ? "http://localhost:3000/" : "/");
 
 const STUDENT_NAV = [
   ["competitions", "Competitions"],
@@ -24,6 +29,8 @@ export default function App() {
   const [profile, setProfile] = useState(null);
   const [error, setError] = useState("");
   const [switching, setSwitching] = useState("");
+  const [notifications, setNotifications] = useState({ items: [], unread: 0 });
+  const [notifOpen, setNotifOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -38,6 +45,39 @@ export default function App() {
       cancelled = true;
     };
   }, []);
+
+  const refreshNotifications = () => {
+    contestApi.notifications()
+      .then((data) => setNotifications(data || { items: [], unread: 0 }))
+      .catch(() => {
+        // Notifications are non-critical; ignore transient failures.
+      });
+  };
+
+  useEffect(() => {
+    refreshNotifications();
+    const timer = setInterval(refreshNotifications, 30_000);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const openNotification = (notification) => {
+    if (!notification.read) {
+      contestApi.markNotificationRead(notification.id)
+        .then((data) => setNotifications(data))
+        .catch(() => {});
+    }
+    setNotifOpen(false);
+    if (notification.contestId) {
+      window.location.hash = `#/competition?id=${notification.contestId}`;
+    }
+  };
+
+  const markAllRead = () => {
+    contestApi.markAllNotificationsRead()
+      .then((data) => setNotifications(data))
+      .catch((err) => setError(formatError(err, "Unable to update notifications.")));
+  };
 
   const role = profile?.role === "TEACHER" ? "TEACHER" : "STUDENT";
   const nav = role === "TEACHER" ? TEACHER_NAV : STUDENT_NAV;
@@ -74,7 +114,7 @@ export default function App() {
   } else if (route.path === "registrations" && role === "STUDENT") {
     content = <MyRegistrationsPage />;
   } else if (route.path === "publish" && role === "TEACHER") {
-    content = <PublishPage onPublished={() => go("competitions")} />;
+    content = <PublishPage contestId={route.query.get("id")} onPublished={() => go("mine")} />;
   } else if (route.path === "mine" && role === "TEACHER") {
     content = <MyContestsPage />;
   } else {
@@ -128,7 +168,48 @@ export default function App() {
             </span>
           )}
         </div>
-        <a className="site-link" href="/">Back to main site ↗</a>
+        <div className="notif">
+          <button
+            type="button"
+            className="notif-bell"
+            onClick={() => setNotifOpen((open) => !open)}
+            aria-label={`Notifications${notifications.unread ? `, ${notifications.unread} unread` : ""}`}
+            aria-expanded={notifOpen}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+            </svg>
+            {notifications.unread > 0 && (
+              <span className="notif-count">{notifications.unread > 9 ? "9+" : notifications.unread}</span>
+            )}
+          </button>
+          {notifOpen && (
+            <div className="notif-panel">
+              <div className="notif-head">
+                <b>Notifications</b>
+                {notifications.unread > 0 && (
+                  <button type="button" onClick={markAllRead}>Mark all read</button>
+                )}
+              </div>
+              {notifications.items.length === 0 ? (
+                <p className="notif-empty">No notifications yet.</p>
+              ) : (
+                <ul>
+                  {notifications.items.map((notification) => (
+                    <li key={notification.id} className={notification.read ? "read" : ""}>
+                      <button type="button" onClick={() => openNotification(notification)}>
+                        <span>{notification.message}</span>
+                        <time>{formatDateTime(notification.createdAt)}</time>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+        </div>
+        <a className="site-link" href={MAIN_SITE_URL}>Back to main site ↗</a>
       </header>
 
       <main className="page">
