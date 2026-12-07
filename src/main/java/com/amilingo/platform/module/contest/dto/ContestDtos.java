@@ -44,6 +44,8 @@ public final class ContestDtos {
             @Size(max = 200, message = "Contact must be at most 200 characters") String contact,
             @Size(max = 4_000, message = "Description must be at most 4000 characters") String description,
             @Size(max = 20_000, message = "Report must be at most 20000 characters") String article,
+            /** true 表示报名后需要老师审核通过。 */
+            Boolean requiresApproval,
             /** true 表示仅保存为草稿，暂不向学生公开。 */
             Boolean draft
     ) {
@@ -61,6 +63,7 @@ public final class ContestDtos {
             Integer capacity,
             long registeredCount,
             long waitlistCount,
+            boolean requiresApproval,
             String contact,
             String description,
             String article,
@@ -72,6 +75,7 @@ public final class ContestDtos {
             String myRegistrationStatus,
             boolean full,
             boolean deadlinePassed,
+            boolean ended,
             String status,
             LocalDateTime createdAt
     ) {
@@ -163,6 +167,15 @@ public final class ContestDtos {
     public record NotificationSummary(
             List<NotificationView> items,
             long unread
+    ) {
+    }
+
+    public record AuditLogView(
+            String id,
+            String action,
+            String detail,
+            String actorName,
+            LocalDateTime createdAt
     ) {
     }
 }

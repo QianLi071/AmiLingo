@@ -56,8 +56,20 @@ export default function App() {
 
   useEffect(() => {
     refreshNotifications();
+    // Prefer server-sent events, but keep polling as a fallback for proxies that block streaming.
+    let source;
+    if (typeof window !== "undefined" && "EventSource" in window) {
+      source = new EventSource(contestApi.notificationStreamUrl(), { withCredentials: true });
+      source.addEventListener("notification", refreshNotifications);
+      source.onerror = () => {
+        // EventSource reconnects automatically; polling below keeps the bell fresh meanwhile.
+      };
+    }
     const timer = setInterval(refreshNotifications, 30_000);
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      if (source) source.close();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

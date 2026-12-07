@@ -67,6 +67,10 @@ public class Competition {
     @Column(name = "capacity")
     private Integer capacity;
 
+    /** true 表示报名后需要老师审核通过才算成功。 */
+    @Column(name = "requires_approval", nullable = false)
+    private boolean requiresApproval;
+
     @Column(name = "contact", length = 200)
     private String contact;
 

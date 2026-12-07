@@ -50,6 +50,12 @@ contest:
     enabled: ${CONTEST_ROLE_SWITCH_ENABLED:false}
   # Comma-separated usernames that are always teachers. Use this in production.
   teacher-usernames: ${CONTEST_TEACHER_USERNAMES:}
+  # 报名/取消接口的用户级限流（每分钟请求数）。
+  rate-limit:
+    per-minute: ${CONTEST_RATE_LIMIT_PER_MINUTE:10}
+  # 赛前一天提醒任务（默认每天 09:00）。
+  reminder:
+    cron: ${CONTEST_REMINDER_CRON:0 0 9 * * *}
   ai:
     # DeepSeek API key is injected via environment variable and never committed.
     api-key: ${DEEPSEEK_API_KEY:}

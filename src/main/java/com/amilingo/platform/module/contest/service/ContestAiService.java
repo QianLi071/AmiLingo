@@ -14,15 +14,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
-import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.StringJoiner;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicInteger;
 
 /** Generates a formal competition announcement with the DeepSeek chat API. */
 @Service
@@ -36,15 +33,16 @@ public class ContestAiService {
     private final String defaultModel;
     private final List<String> models;
     private final int dailyLimit;
-    /** Per-user daily usage counters keyed by "userId|yyyy-MM-dd". */
-    private final Map<String, AtomicInteger> usage = new ConcurrentHashMap<>();
+    private final ContestAiUsageService usageService;
 
     public ContestAiService(
+            ContestAiUsageService usageService,
             @Value("${contest.ai.api-key:}") String apiKey,
             @Value("${contest.ai.base-url:https://api.deepseek.com}") String baseUrl,
             @Value("${contest.ai.model:deepseek-chat}") String defaultModel,
             @Value("${contest.ai.models:deepseek-chat,deepseek-reasoner}") String modelsCsv,
             @Value("${contest.ai.daily-limit:20}") int dailyLimit) {
+        this.usageService = usageService;
         this.apiKey = apiKey == null ? "" : apiKey.trim();
         this.defaultModel = defaultModel == null ? "deepseek-chat" : defaultModel.trim();
         this.dailyLimit = dailyLimit <= 0 ? 20 : dailyLimit;
@@ -69,14 +67,12 @@ public class ContestAiService {
      */
     public AiReportView generateReport(Long userId, AiReportRequest request) {
         boolean fallback = apiKey.isBlank();
-        if (!fallback) {
-            consumeQuota(userId);
-        }
         if (fallback) {
             return new AiReportView(template(request), true);
         }
-
         String model = resolveModel(request.model());
+        usageService.consumeQuota(userId, dailyLimit);
+
         // Reasoning models spend tokens on the reasoning trace, so they need a larger budget.
         boolean reasoningModel = model.contains("reasoner");
         Map<String, Object> payload = new HashMap<>();
@@ -139,30 +135,23 @@ public class ContestAiService {
         return candidate;
     }
 
-    private void consumeQuota(Long userId) {
-        if (userId == null) {
-            return;
-        }
-        String key = userId + "|" + LocalDate.now();
-        int used = usage.computeIfAbsent(key, unused -> new AtomicInteger()).incrementAndGet();
-        if (used > dailyLimit) {
-            throw new ApiException(HttpStatus.TOO_MANY_REQUESTS,
-                    "Daily AI limit reached (" + dailyLimit + "). Please try again tomorrow.");
-        }
-    }
-
     private void logUsage(Long userId, String model, Map<?, ?> response) {
         if (response == null) {
             return;
         }
         Object usageObj = response.get("usage");
         if (usageObj instanceof Map<?, ?> usageMap) {
+            long promptTokens = asLong(usageMap.get("prompt_tokens"));
+            long completionTokens = asLong(usageMap.get("completion_tokens"));
+            long totalTokens = asLong(usageMap.get("total_tokens"));
             log.info("AI report user={} model={} promptTokens={} completionTokens={} totalTokens={}",
-                    userId, model,
-                    usageMap.get("prompt_tokens"),
-                    usageMap.get("completion_tokens"),
-                    usageMap.get("total_tokens"));
+                    userId, model, promptTokens, completionTokens, totalTokens);
+            usageService.recordTokens(userId, promptTokens, completionTokens, totalTokens);
         }
+    }
+
+    private long asLong(Object value) {
+        return value instanceof Number number ? number.longValue() : 0L;
     }
 
     private String language(AiReportRequest request) {

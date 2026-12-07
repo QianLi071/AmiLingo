@@ -56,6 +56,12 @@ export const contestApi = {
   competitions() {
     return request("/api/v1/contest/competitions");
   },
+  relatedCompetitions(id) {
+    return request(`/api/v1/contest/competitions/${id}/related`);
+  },
+  auditLog(id) {
+    return request(`/api/v1/contest/competitions/${id}/audit`);
+  },
   searchCompetitions({ keyword = "", category = "", status = "", sort = "newest", page = 0, size = 9 } = {}) {
     const query = new URLSearchParams();
     if (keyword) query.set("keyword", keyword);
@@ -90,6 +96,9 @@ export const contestApi = {
   notifications() {
     return request("/api/v1/contest/notifications");
   },
+  notificationStreamUrl() {
+    return `${API_BASE}/api/v1/contest/notifications/stream`;
+  },
   markNotificationRead(id) {
     return request(`/api/v1/contest/notifications/${id}/read`, { method: "POST" });
   },
@@ -122,6 +131,16 @@ export const contestApi = {
   },
   contestants(contestId) {
     return request(`/api/v1/contest/competitions/${contestId}/registrations`);
+  },
+  approveRegistration(contestId, userId) {
+    return request(`/api/v1/contest/competitions/${contestId}/registrations/${userId}/approve`, {
+      method: "POST",
+    });
+  },
+  rejectRegistration(contestId, userId) {
+    return request(`/api/v1/contest/competitions/${contestId}/registrations/${userId}/reject`, {
+      method: "POST",
+    });
   },
   register(contestId) {
     return request(`/api/v1/contest/competitions/${contestId}/register`, { method: "POST" });

@@ -8,6 +8,7 @@ import com.amilingo.platform.module.contest.repository.ContestNotificationReposi
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.util.List;
 
@@ -16,9 +17,12 @@ import java.util.List;
 public class ContestNotificationService {
 
     private final ContestNotificationRepository notificationRepository;
+    private final ContestNotificationStream notificationStream;
 
-    public ContestNotificationService(ContestNotificationRepository notificationRepository) {
+    public ContestNotificationService(ContestNotificationRepository notificationRepository,
+                                      ContestNotificationStream notificationStream) {
         this.notificationRepository = notificationRepository;
+        this.notificationStream = notificationStream;
     }
 
     @Transactional
@@ -26,12 +30,19 @@ public class ContestNotificationService {
         if (userId == null || userId == 0L) {
             return;
         }
-        notificationRepository.save(ContestNotification.builder()
+        ContestNotification saved = notificationRepository.save(ContestNotification.builder()
                 .userId(userId)
                 .contestId(contestId)
                 .type(type)
                 .message(trim(message, 500))
                 .build());
+        // 在线用户立即收到事件；未连接的用户继续通过轮询拉取。
+        notificationStream.publish(userId, toView(saved));
+    }
+
+    /** 打开通知的 SSE 长连接。 */
+    public SseEmitter subscribe(Long userId) {
+        return notificationStream.subscribe(userId);
     }
 
     @Transactional(readOnly = true)

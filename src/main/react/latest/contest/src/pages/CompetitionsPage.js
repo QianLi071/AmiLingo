@@ -44,21 +44,27 @@ export default function CompetitionsPage({ profile }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [pendingId, setPendingId] = useState(null);
+  const requestSeq = useRef(0);
 
   const load = useCallback(({ silent = false } = {}) => {
+    // 只接受最后一次请求的结果，避免快速输入时旧响应覆盖新结果。
+    const seq = requestSeq.current + 1;
+    requestSeq.current = seq;
     if (!silent) setLoading(true);
     setError("");
     return contestApi.searchCompetitions({ keyword, category, status, sort, page, size: PAGE_SIZE })
       .then((result) => {
+        if (seq !== requestSeq.current) return null;
         setData(result || { items: [], total: 0, page: 0, size: PAGE_SIZE, categories: [] });
         return result;
       })
       .catch((err) => {
+        if (seq !== requestSeq.current) return null;
         setError(formatError(err, "Unable to load competitions."));
         return null;
       })
       .finally(() => {
-        if (!silent) setLoading(false);
+        if (seq === requestSeq.current) setLoading(false);
       });
   }, [keyword, category, status, sort, page]);
 
@@ -87,7 +93,7 @@ export default function CompetitionsPage({ profile }) {
     setPendingId(item.id);
     setError("");
     setNotice("");
-    const cancelling = item.registeredByMe || item.waitlistedByMe;
+    const cancelling = isJoined(item);
     const action = cancelling
       ? contestApi.cancelRegistration(item.id)
       : contestApi.register(item.id);
@@ -95,10 +101,14 @@ export default function CompetitionsPage({ profile }) {
       .then((result) => {
         setNotice(
           cancelling
-            ? `Registration cancelled for “${item.title}”.`
-            : result?.status === "WAITLIST"
-              ? `The competition is full. You are on the waitlist for “${item.title}”.`
-              : `Registered for “${item.title}”. Please note the schedule.`
+            ? item.myRegistrationStatus === "PENDING"
+              ? `Registration request cancelled for “${item.title}”.`
+              : `Registration cancelled for “${item.title}”.`
+            : result?.status === "PENDING"
+              ? `Request submitted for “${item.title}”. The organizer will review it.`
+              : result?.status === "WAITLIST"
+                ? `The competition is full. You are on the waitlist for “${item.title}”.`
+                : `Registered for “${item.title}”. Please note the schedule.`
         );
         return load({ silent: true });
       })
@@ -218,27 +228,38 @@ export default function CompetitionsPage({ profile }) {
                       {item.mine ? " (you)" : ""}
                     </span>
                     {isStudent ? (
-                      item.registeredByMe || item.waitlistedByMe ? (
-                        <button className="button ghost" onClick={() => toggleRegistration(item)} disabled={pending}>
-                          {pending
-                            ? "Working…"
-                            : item.waitlistedByMe
-                              ? "Leave waitlist"
-                              : "Cancel registration"}
-                        </button>
+                      isJoined(item) ? (
+                        <span className="card-actions">
+                          {item.myRegistrationStatus === "PENDING" && (
+                            <span className="pill warn">Pending approval</span>
+                          )}
+                          <button className="button ghost" onClick={() => toggleRegistration(item)} disabled={pending}>
+                            {pending
+                              ? "Working…"
+                              : item.myRegistrationStatus === "PENDING"
+                                ? "Cancel request"
+                                : item.waitlistedByMe
+                                  ? "Leave waitlist"
+                                  : "Cancel registration"}
+                          </button>
+                        </span>
                       ) : (
                         <button
                           className="button"
                           onClick={() => toggleRegistration(item)}
-                          disabled={pending || item.deadlinePassed}
+                          disabled={pending || item.deadlinePassed || item.ended}
                         >
                           {pending
                             ? "Registering…"
-                            : item.deadlinePassed
-                              ? "Registration closed"
-                              : item.full
-                                ? "Join waitlist"
-                                : "Register now"}
+                            : item.ended
+                              ? "Competition ended"
+                              : item.deadlinePassed
+                                ? "Registration closed"
+                                : item.full
+                                  ? "Join waitlist"
+                                  : item.requiresApproval
+                                    ? "Request to join"
+                                    : "Register now"}
                         </button>
                       )
                     ) : (
@@ -277,8 +298,13 @@ export default function CompetitionsPage({ profile }) {
   );
 }
 
+function isJoined(item) {
+  return Boolean(item.registeredByMe || item.waitlistedByMe || item.myRegistrationStatus === "PENDING");
+}
+
 function statusOf(item) {
   if (item.status === "CANCELLED") return { text: "Removed", cls: "off" };
+  if (item.ended) return { text: "Ended", cls: "off" };
   if (item.status === "CLOSED" || item.deadlinePassed) return { text: "Registration closed", cls: "off" };
   if (item.full) return { text: "Full · waitlist open", cls: "warn" };
   return { text: "Open", cls: "" };

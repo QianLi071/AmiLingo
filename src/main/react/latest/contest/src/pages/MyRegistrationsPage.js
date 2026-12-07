@@ -32,9 +32,11 @@ export default function MyRegistrationsPage() {
     setNotice("");
     contestApi.cancelRegistration(item.contestId)
       .then(() => {
-        setNotice(item.status === "WAITLIST"
-          ? `You left the waitlist for “${item.contestTitle}”.`
-          : `Registration cancelled for “${item.contestTitle}”.`);
+        setNotice(item.status === "PENDING"
+          ? `Registration request cancelled for “${item.contestTitle}”.`
+          : item.status === "WAITLIST"
+            ? `You left the waitlist for “${item.contestTitle}”.`
+            : `Registration cancelled for “${item.contestTitle}”.`);
         // Refresh from the server so the status list stays authoritative.
         return contestApi.registrations()
           .then((data) => setItems(data || []))
@@ -46,6 +48,7 @@ export default function MyRegistrationsPage() {
 
   const activeCount = items.filter((item) => item.status === "REGISTERED").length;
   const waitlistCount = items.filter((item) => item.status === "WAITLIST").length;
+  const pendingCount = items.filter((item) => item.status === "PENDING").length;
 
   return (
     <>
@@ -55,7 +58,8 @@ export default function MyRegistrationsPage() {
           <h1>My registrations</h1>
           <p>
             All competitions you signed up for. Active registrations: {activeCount}
-            {waitlistCount > 0 ? ` · Waitlisted: ${waitlistCount}` : ""}.
+            {waitlistCount > 0 ? ` · Waitlisted: ${waitlistCount}` : ""}
+            {pendingCount > 0 ? ` · Awaiting approval: ${pendingCount}` : ""}.
           </p>
         </div>
         <a className="button ghost" href="#/competitions">Browse competitions</a>
@@ -76,6 +80,7 @@ export default function MyRegistrationsPage() {
           {items.map((item) => {
             const active = item.status === "REGISTERED";
             const waitlisted = item.status === "WAITLIST";
+            const awaiting = item.status === "PENDING";
             return (
               <article className="sub-card" key={item.id}>
                 <div>
@@ -88,10 +93,10 @@ export default function MyRegistrationsPage() {
                   </p>
                 </div>
                 <div className="sub-actions">
-                  <span className={`pill ${active ? "" : waitlisted ? "warn" : "off"}`}>
-                    {active ? "Registered" : waitlisted ? "Waitlist" : "Cancelled"}
+                  <span className={`pill ${active ? "" : awaiting || waitlisted ? "warn" : "off"}`}>
+                    {active ? "Registered" : awaiting ? "Pending approval" : waitlisted ? "Waitlist" : "Cancelled"}
                   </span>
-                  {(active || waitlisted) && (
+                  {(active || waitlisted || awaiting) && (
                     <button
                       className="button ghost"
                       onClick={() => cancel(item)}
@@ -99,7 +104,9 @@ export default function MyRegistrationsPage() {
                     >
                       {pendingId === item.contestId
                         ? "Working…"
-                        : waitlisted ? "Leave waitlist" : "Cancel registration"}
+                        : awaiting
+                          ? "Cancel request"
+                          : waitlisted ? "Leave waitlist" : "Cancel registration"}
                     </button>
                   )}
                 </div>

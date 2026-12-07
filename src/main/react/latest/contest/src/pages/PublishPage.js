@@ -11,6 +11,7 @@ const EMPTY_FORM = {
   registrationDeadline: "",
   cancellationDeadline: "",
   capacity: "",
+  requiresApproval: false,
   contact: "",
   description: "",
   article: "",
@@ -81,6 +82,7 @@ export default function PublishPage({ contestId }) {
           registrationDeadline: item.registrationDeadline || "",
           cancellationDeadline: item.cancellationDeadline || "",
           capacity: item.capacity == null ? "" : String(item.capacity),
+          requiresApproval: Boolean(item.requiresApproval),
           contact: item.contact || "",
           description: item.description || "",
           article: item.article || "",
@@ -254,6 +256,22 @@ export default function PublishPage({ contestId }) {
           <div className="field">
             <label htmlFor="capacity">Capacity</label>
             <input id="capacity" type="number" min="0" value={form.capacity} onChange={update("capacity")} placeholder="Leave empty for unlimited" />
+          </div>
+          <div className="field">
+            <label htmlFor="requiresApproval">Registration approval</label>
+            <label className="checkbox-row" htmlFor="requiresApproval">
+              <input
+                id="requiresApproval"
+                type="checkbox"
+                checked={form.requiresApproval}
+                onChange={(event) => setForm((current) => ({
+                  ...current,
+                  requiresApproval: event.target.checked,
+                }))}
+              />
+              <span>Require teacher approval before a registration is confirmed</span>
+            </label>
+            <span className="field-hint">When enabled, students submit a request and you approve or decline it.</span>
           </div>
           <div className="field">
             <label htmlFor="contestDate">Competition date</label>
