@@ -1,9 +1,15 @@
 package com.amilingo.platform.module.contest.service;
 
+import com.amilingo.platform.common.exceptions.ApiException;
+import com.amilingo.platform.module.contest.dto.ContestDtos.ExamEventRequest;
+import com.amilingo.platform.module.contest.dto.ContestDtos.ExamEventView;
+import com.amilingo.platform.module.contest.dto.ContestDtos.SeatSubscriptionView;
 import com.amilingo.platform.module.contest.entity.ExamEvent;
 import com.amilingo.platform.module.contest.entity.SeatSubscription;
+import com.amilingo.platform.module.contest.enums.ContestRole;
 import com.amilingo.platform.module.contest.repository.ExamEventRepository;
 import com.amilingo.platform.module.contest.repository.SeatSubscriptionRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,16 +24,21 @@ public class ContestService {
 
     private final ExamEventRepository examEventRepository;
     private final SeatSubscriptionRepository seatSubscriptionRepository;
+    private final CompetitionService competitionService;
 
     public ContestService(ExamEventRepository examEventRepository,
-                          SeatSubscriptionRepository seatSubscriptionRepository) {
+                          SeatSubscriptionRepository seatSubscriptionRepository,
+                          CompetitionService competitionService) {
         this.examEventRepository = examEventRepository;
         this.seatSubscriptionRepository = seatSubscriptionRepository;
+        this.competitionService = competitionService;
     }
 
     @Transactional(readOnly = true)
-    public List<ExamEvent> listEvents() {
-        return examEventRepository.findAllByOrderByTestDateAsc();
+    public List<ExamEventView> listEvents() {
+        return examEventRepository.findAllByOrderByTestDateAsc().stream()
+                .map(this::toEventView)
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -35,15 +46,30 @@ public class ContestService {
         return examEventRepository.findById(id).orElse(null);
     }
 
+    /** 只有老师可以维护考试场次。 */
     @Transactional
-    public ExamEvent saveEvent(ExamEvent event) {
-        return examEventRepository.save(event);
+    public ExamEventView saveEvent(Long userId, ExamEventRequest request) {
+        if (competitionService.roleOf(userId) != ContestRole.TEACHER) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Only teachers can manage exam sessions.");
+        }
+        ExamEvent event = ExamEvent.builder()
+                .name(request.name().trim())
+                .examType(request.examType().trim())
+                .region(request.region())
+                .testDate(request.testDate())
+                .registrationDeadline(request.registrationDeadline())
+                .seatsTotal(request.seatsTotal())
+                .seatsLeft(request.seatsLeft())
+                .status(request.status() == null || request.status().isBlank()
+                        ? "OPEN" : request.status().trim())
+                .build();
+        return toEventView(examEventRepository.save(event));
     }
 
     @Transactional
-    public SeatSubscription subscribe(Long userId, Long eventId) {
+    public SeatSubscriptionView subscribe(Long userId, Long eventId) {
         if (eventId == null || examEventRepository.findById(eventId).isEmpty()) {
-            throw new IllegalArgumentException("Exam event not found: " + eventId);
+            throw new ApiException(HttpStatus.NOT_FOUND, "Exam event not found: " + eventId);
         }
         SeatSubscription subscription = seatSubscriptionRepository
                 .findByUserIdAndEventId(userId, eventId)
@@ -52,20 +78,24 @@ public class ContestService {
                         .eventId(eventId)
                         .build());
         subscription.setActive(true);
-        return seatSubscriptionRepository.save(subscription);
+        return toSubscriptionView(seatSubscriptionRepository.save(subscription));
     }
 
     @Transactional(readOnly = true)
-    public List<SeatSubscription> mySubscriptions(Long userId) {
-        return seatSubscriptionRepository.findByUserId(userId);
+    public List<SeatSubscriptionView> mySubscriptions(Long userId) {
+        return seatSubscriptionRepository.findByUserId(userId).stream()
+                .map(this::toSubscriptionView)
+                .toList();
     }
 
     @Transactional
     public void unsubscribe(Long userId, Long subscriptionId) {
         SeatSubscription subscription = seatSubscriptionRepository.findById(subscriptionId)
-                .orElseThrow(() -> new IllegalArgumentException("Subscription not found: " + subscriptionId));
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND,
+                        "Subscription not found: " + subscriptionId));
         if (!userId.equals(subscription.getUserId())) {
-            throw new IllegalArgumentException("This subscription does not belong to the current user.");
+            throw new ApiException(HttpStatus.FORBIDDEN,
+                    "This subscription does not belong to the current user.");
         }
         subscription.setActive(false);
         seatSubscriptionRepository.save(subscription);
@@ -98,5 +128,26 @@ public class ContestService {
             }
         }
         return reminders;
+    }
+
+    private ExamEventView toEventView(ExamEvent event) {
+        return new ExamEventView(
+                event.getId(),
+                event.getName(),
+                event.getExamType(),
+                event.getRegion(),
+                event.getTestDate(),
+                event.getRegistrationDeadline(),
+                event.getSeatsTotal(),
+                event.getSeatsLeft(),
+                event.getStatus());
+    }
+
+    private SeatSubscriptionView toSubscriptionView(SeatSubscription subscription) {
+        return new SeatSubscriptionView(
+                subscription.getId(),
+                subscription.getEventId(),
+                Boolean.TRUE.equals(subscription.getActive()),
+                subscription.getCreatedAt());
     }
 }

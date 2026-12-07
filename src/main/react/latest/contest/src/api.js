@@ -46,6 +46,32 @@ async function request(path, { method = "GET", body } = {}) {
   return payload ? payload.data : null;
 }
 
+async function upload(path, file) {
+  const form = new FormData();
+  form.append("file", file);
+  const response = await fetch(`${API_BASE}${path}`, {
+    method: "POST",
+    credentials: "same-origin",
+    body: form,
+  });
+  if (response.status === 401 && !isLoginPath(window.location.pathname)) {
+    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    window.location.assign(buildLoginUrl(current));
+  }
+  let payload = null;
+  try {
+    payload = await response.json();
+  } catch (_error) {
+    // Non-JSON error body.
+  }
+  if (!response.ok || (payload && payload.success === false)) {
+    const error = new Error((payload && payload.message) || `Upload failed (${response.status})`);
+    error.status = response.status;
+    throw error;
+  }
+  return payload ? payload.data : null;
+}
+
 export const contestApi = {
   profile() {
     return request("/api/v1/contest/profile");
@@ -55,6 +81,12 @@ export const contestApi = {
   },
   competitions() {
     return request("/api/v1/contest/competitions");
+  },
+  relatedCompetitions(id) {
+    return request(`/api/v1/contest/competitions/${id}/related`);
+  },
+  auditLog(id) {
+    return request(`/api/v1/contest/competitions/${id}/audit`);
   },
   searchCompetitions({ keyword = "", category = "", status = "", sort = "newest", page = 0, size = 9 } = {}) {
     const query = new URLSearchParams();
@@ -90,6 +122,9 @@ export const contestApi = {
   notifications() {
     return request("/api/v1/contest/notifications");
   },
+  notificationStreamUrl() {
+    return `${API_BASE}/api/v1/contest/notifications/stream`;
+  },
   markNotificationRead(id) {
     return request(`/api/v1/contest/notifications/${id}/read`, { method: "POST" });
   },
@@ -123,6 +158,16 @@ export const contestApi = {
   contestants(contestId) {
     return request(`/api/v1/contest/competitions/${contestId}/registrations`);
   },
+  approveRegistration(contestId, userId) {
+    return request(`/api/v1/contest/competitions/${contestId}/registrations/${userId}/approve`, {
+      method: "POST",
+    });
+  },
+  rejectRegistration(contestId, userId) {
+    return request(`/api/v1/contest/competitions/${contestId}/registrations/${userId}/reject`, {
+      method: "POST",
+    });
+  },
   register(contestId) {
     return request(`/api/v1/contest/competitions/${contestId}/register`, { method: "POST" });
   },
@@ -131,5 +176,131 @@ export const contestApi = {
   },
   registrations() {
     return request("/api/v1/contest/registrations");
+  },
+  events() {
+    return request("/api/v1/contest/events");
+  },
+  subscriptions() {
+    return request("/api/v1/contest/subscriptions");
+  },
+  subscribeEvent(eventId) {
+    return request("/api/v1/contest/subscriptions", {
+      method: "POST",
+      body: { eventId },
+    });
+  },
+  unsubscribeEvent(subscriptionId) {
+    return request(`/api/v1/contest/subscriptions/${subscriptionId}/unsubscribe`, {
+      method: "POST",
+    });
+  },
+  dashboard() {
+    return request("/api/v1/contest/dashboard");
+  },
+  myTeam(contestId) {
+    return request(`/api/v1/contest/competitions/${contestId}/teams/mine`);
+  },
+  createTeam(contestId, name) {
+    return request(`/api/v1/contest/competitions/${contestId}/teams`, {
+      method: "POST",
+      body: { name },
+    });
+  },
+  joinTeam(inviteCode) {
+    return request("/api/v1/contest/teams/join", {
+      method: "POST",
+      body: { inviteCode },
+    });
+  },
+  leaveTeam(teamId) {
+    return request(`/api/v1/contest/teams/${teamId}/leave`, { method: "DELETE" });
+  },
+  removeTeamMember(teamId, userId) {
+    return request(`/api/v1/contest/teams/${teamId}/members/${userId}`, { method: "DELETE" });
+  },
+  teams(contestId) {
+    return request(`/api/v1/contest/competitions/${contestId}/teams`);
+  },
+  approveTeam(teamId) {
+    return request(`/api/v1/contest/teams/${teamId}/approve`, { method: "POST" });
+  },
+  rejectTeam(teamId) {
+    return request(`/api/v1/contest/teams/${teamId}/reject`, { method: "POST" });
+  },
+  judges(contestId) {
+    return request(`/api/v1/contest/competitions/${contestId}/judges`);
+  },
+  addJudge(contestId, username) {
+    return request(`/api/v1/contest/competitions/${contestId}/judges`, {
+      method: "POST",
+      body: { username },
+    });
+  },
+  removeJudge(contestId, userId) {
+    return request(`/api/v1/contest/competitions/${contestId}/judges/${userId}`, {
+      method: "DELETE",
+    });
+  },
+  submissionJudges(submissionId) {
+    return request(`/api/v1/contest/submissions/${submissionId}/judges`);
+  },
+  assignSubmissionJudge(submissionId, username) {
+    return request(`/api/v1/contest/submissions/${submissionId}/judges`, {
+      method: "POST",
+      body: { username },
+    });
+  },
+  removeSubmissionJudge(submissionId, userId) {
+    return request(`/api/v1/contest/submissions/${submissionId}/judges/${userId}`, {
+      method: "DELETE",
+    });
+  },
+  mySubmission(contestId) {
+    return request(`/api/v1/contest/competitions/${contestId}/submissions/mine`);
+  },
+  submitWork(contestId, payload) {
+    return request(`/api/v1/contest/competitions/${contestId}/submissions`, {
+      method: "POST",
+      body: payload,
+    });
+  },
+  submissions(contestId) {
+    return request(`/api/v1/contest/competitions/${contestId}/submissions`);
+  },
+  scoreSubmission(submissionId, payload) {
+    return request(`/api/v1/contest/submissions/${submissionId}/scores`, {
+      method: "POST",
+      body: payload,
+    });
+  },
+  leaderboard(contestId) {
+    return request(`/api/v1/contest/competitions/${contestId}/leaderboard`);
+  },
+  publishResults(contestId, published) {
+    const action = published ? "publish" : "unpublish";
+    return request(`/api/v1/contest/competitions/${contestId}/results/${action}`, {
+      method: "POST",
+    });
+  },
+  setAward(submissionId, award) {
+    return request(`/api/v1/contest/submissions/${submissionId}/award`, {
+      method: "POST",
+      body: { award },
+    });
+  },
+  certificateUrl(contestId) {
+    return `${API_BASE}/api/v1/contest/competitions/${contestId}/certificate`;
+  },
+  submissionFiles(submissionId) {
+    return request(`/api/v1/contest/submissions/${submissionId}/files`);
+  },
+  uploadSubmissionFile(submissionId, file) {
+    return upload(`/api/v1/contest/submissions/${submissionId}/files`, file);
+  },
+  deleteSubmissionFile(fileId) {
+    return request(`/api/v1/contest/files/${fileId}`, { method: "DELETE" });
+  },
+  fileUrl(fileId) {
+    return `${API_BASE}/api/v1/contest/files/${fileId}`;
   },
 };

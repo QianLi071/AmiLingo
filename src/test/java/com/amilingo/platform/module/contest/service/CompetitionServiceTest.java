@@ -20,10 +20,18 @@ import org.mockito.MockitoAnnotations;
 import org.springframework.http.HttpStatus;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -44,6 +52,10 @@ class CompetitionServiceTest {
     private ContestAiService aiService;
     @Mock
     private ContestNotificationService notificationService;
+    @Mock
+    private ContestRateLimiter rateLimiter;
+    @Mock
+    private ContestAuditService auditService;
 
     private AutoCloseable mocks;
     private CompetitionService serviceWithSwitchOff;
@@ -54,10 +66,10 @@ class CompetitionServiceTest {
         mocks = MockitoAnnotations.openMocks(this);
         serviceWithSwitchOff = new CompetitionService(
                 profileRepository, competitionRepository, registrationRepository, versionRepository,
-                userRepository, aiService, notificationService, "", false);
+                userRepository, aiService, notificationService, rateLimiter, auditService, "", false);
         serviceWithSwitchOn = new CompetitionService(
                 profileRepository, competitionRepository, registrationRepository, versionRepository,
-                userRepository, aiService, notificationService, "", true);
+                userRepository, aiService, notificationService, rateLimiter, auditService, "", true);
     }
 
     @AfterEach
@@ -80,7 +92,7 @@ class CompetitionServiceTest {
         when(profileRepository.findByUserId(1L)).thenReturn(
                 Optional.of(profile(ContestRole.STUDENT)),
                 Optional.of(profile(ContestRole.TEACHER)));
-        when(profileRepository.save(org.mockito.ArgumentMatchers.any(ContestProfile.class)))
+        when(profileRepository.save(any(ContestProfile.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
         var view = serviceWithSwitchOn.updateProfile(1L, ContestRole.TEACHER);
@@ -120,12 +132,60 @@ class CompetitionServiceTest {
         when(registrationRepository.findByContestIdAndUserId(9L, 1L)).thenReturn(Optional.empty());
         when(registrationRepository.countByContestIdAndStatus(9L, RegistrationStatus.REGISTERED))
                 .thenReturn(1L);
-        when(registrationRepository.save(org.mockito.ArgumentMatchers.any()))
+        when(registrationRepository.save(any()))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
         var view = serviceWithSwitchOff.register(1L, 9L);
 
         assertEquals("WAITLIST", view.status());
+    }
+
+    @Test
+    void registerWithApprovalCreatesPendingRequest() {
+        when(profileRepository.findByUserId(1L)).thenReturn(Optional.of(profile(ContestRole.STUDENT)));
+        Competition approvalRequired = Competition.builder()
+                .id(9L)
+                .title("Approval competition")
+                .status(CompetitionStatus.PUBLISHED)
+                .capacity(10)
+                .requiresApproval(true)
+                .registrationDeadline(LocalDate.now().plusDays(1))
+                .build();
+        when(competitionRepository.findByIdForUpdate(9L)).thenReturn(Optional.of(approvalRequired));
+        when(registrationRepository.findByContestIdAndUserId(9L, 1L)).thenReturn(Optional.empty());
+        when(registrationRepository.save(any()))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        var view = serviceWithSwitchOff.register(1L, 9L);
+
+        assertEquals("PENDING", view.status());
+        verify(rateLimiter).check(1L, "register");
+    }
+
+    @Test
+    void approvingPendingRegistrationMovesToRegistered() {
+        when(profileRepository.findByUserId(1L)).thenReturn(Optional.of(profile(ContestRole.TEACHER)));
+        Competition competition = Competition.builder()
+                .id(9L)
+                .title("Approval competition")
+                .status(CompetitionStatus.PUBLISHED)
+                .capacity(10)
+                .requiresApproval(true)
+                .createdBy(1L)
+                .build();
+        ContestRegistration pending = ContestRegistration.builder()
+                .id(2L).contestId(9L).userId(2L).status(RegistrationStatus.PENDING).build();
+        when(competitionRepository.findById(9L)).thenReturn(Optional.of(competition));
+        when(registrationRepository.findByContestIdAndUserId(9L, 2L)).thenReturn(Optional.of(pending));
+        when(registrationRepository.countByContestIdAndStatus(9L, RegistrationStatus.REGISTERED))
+                .thenReturn(0L);
+        when(registrationRepository.save(any(ContestRegistration.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        var view = serviceWithSwitchOn.approveRegistration(1L, 9L, 2L);
+
+        assertEquals("REGISTERED", view.status());
+        verify(notificationService).notify(eq(2L), eq(9L), eq("REGISTRATION_APPROVED"), anyString());
     }
 
     @Test
@@ -142,14 +202,14 @@ class CompetitionServiceTest {
     @Test
     void draftCompetitionIsHiddenFromPublicList() {
         when(profileRepository.findByUserId(1L)).thenReturn(Optional.of(profile(ContestRole.STUDENT)));
-        when(registrationRepository.findByUserIdOrderByCreatedAtDesc(1L)).thenReturn(java.util.List.of());
+        when(registrationRepository.findByUserIdOrderByCreatedAtDesc(1L)).thenReturn(List.of());
         Competition draft = Competition.builder()
                 .id(9L)
                 .title("Draft competition")
                 .status(CompetitionStatus.DRAFT)
                 .build();
         when(competitionRepository.findAllByOrderByCreatedAtDesc())
-                .thenReturn(java.util.List.of(draft));
+                .thenReturn(List.of(draft));
 
         assertEquals(0, serviceWithSwitchOff.listCompetitions(1L).size());
     }
@@ -164,13 +224,9 @@ class CompetitionServiceTest {
                 .createdBy(1L)
                 .build();
         when(competitionRepository.findById(9L)).thenReturn(Optional.of(draft));
-        when(competitionRepository.save(org.mockito.ArgumentMatchers.any(Competition.class)))
+        when(competitionRepository.save(any(Competition.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
         when(registrationRepository.findByContestIdAndUserId(9L, 1L)).thenReturn(Optional.empty());
-        when(registrationRepository.countByContestIdAndStatus(9L, RegistrationStatus.REGISTERED))
-                .thenReturn(0L);
-        when(registrationRepository.countByContestIdAndStatus(9L, RegistrationStatus.WAITLIST))
-                .thenReturn(0L);
 
         var view = serviceWithSwitchOn.publishCompetition(1L, 9L);
 
@@ -196,42 +252,98 @@ class CompetitionServiceTest {
         when(registrationRepository.findByContestIdAndUserId(9L, 1L)).thenReturn(Optional.of(mine));
         when(registrationRepository.countByContestIdAndStatus(9L, RegistrationStatus.REGISTERED))
                 .thenReturn(0L);
-        when(registrationRepository.findFirstByContestIdAndStatusOrderByCreatedAtAsc(
-                9L, RegistrationStatus.WAITLIST)).thenReturn(Optional.of(waiting));
-        when(registrationRepository.save(org.mockito.ArgumentMatchers.any(ContestRegistration.class)))
+        when(registrationRepository.findByContestIdAndStatusOrderByCreatedAtAsc(
+                9L, RegistrationStatus.WAITLIST)).thenReturn(List.of(waiting));
+        when(registrationRepository.save(any(ContestRegistration.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+        when(registrationRepository.saveAll(any()))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
         var view = serviceWithSwitchOff.cancelRegistration(1L, 9L);
 
         assertEquals("CANCELLED", view.status());
         assertEquals(RegistrationStatus.REGISTERED, waiting.getStatus());
-        org.mockito.Mockito.verify(notificationService).notify(
-                org.mockito.ArgumentMatchers.eq(2L),
-                org.mockito.ArgumentMatchers.eq(9L),
-                org.mockito.ArgumentMatchers.eq("PROMOTED"),
-                org.mockito.ArgumentMatchers.anyString());
+        verify(notificationService).notify(eq(2L), eq(9L), eq("PROMOTED"), anyString());
     }
 
     @Test
-    void searchCompetitionsFiltersByKeyword() {
+    void waitlistPromotionFillsEveryFreedSlot() {
         when(profileRepository.findByUserId(1L)).thenReturn(Optional.of(profile(ContestRole.STUDENT)));
-        when(registrationRepository.findByUserIdOrderByCreatedAtDesc(1L)).thenReturn(java.util.List.of());
-        when(registrationRepository.countByContestIdAndStatus(
-                org.mockito.ArgumentMatchers.anyLong(),
-                org.mockito.ArgumentMatchers.any(RegistrationStatus.class))).thenReturn(0L);
+        Competition competition = Competition.builder()
+                .id(9L)
+                .title("Large competition")
+                .status(CompetitionStatus.PUBLISHED)
+                .capacity(3)
+                .registrationDeadline(LocalDate.now().plusDays(1))
+                .createdBy(99L)
+                .build();
+        when(competitionRepository.findByIdForUpdate(9L)).thenReturn(Optional.of(competition));
+        ContestRegistration mine = ContestRegistration.builder()
+                .id(1L).contestId(9L).userId(1L).status(RegistrationStatus.REGISTERED).build();
+        ContestRegistration first = ContestRegistration.builder()
+                .id(2L).contestId(9L).userId(2L).status(RegistrationStatus.WAITLIST).build();
+        ContestRegistration second = ContestRegistration.builder()
+                .id(3L).contestId(9L).userId(3L).status(RegistrationStatus.WAITLIST).build();
+        when(registrationRepository.findByContestIdAndUserId(9L, 1L)).thenReturn(Optional.of(mine));
+        when(registrationRepository.countByContestIdAndStatus(9L, RegistrationStatus.REGISTERED))
+                .thenReturn(0L);
+        when(registrationRepository.findByContestIdAndStatusOrderByCreatedAtAsc(
+                9L, RegistrationStatus.WAITLIST)).thenReturn(List.of(first, second));
+        when(registrationRepository.save(any(ContestRegistration.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+        when(registrationRepository.saveAll(any()))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        serviceWithSwitchOff.cancelRegistration(1L, 9L);
+
+        assertEquals(RegistrationStatus.REGISTERED, first.getStatus());
+        assertEquals(RegistrationStatus.REGISTERED, second.getStatus());
+    }
+
+    @Test
+    void searchCompetitionsUsesDatabasePaging() {
+        when(profileRepository.findByUserId(1L)).thenReturn(Optional.of(profile(ContestRole.STUDENT)));
+        when(registrationRepository.findByUserIdOrderByCreatedAtDesc(1L)).thenReturn(List.of());
         Competition speech = Competition.builder()
                 .id(1L).title("English Speech Contest").category("Speech")
                 .status(CompetitionStatus.PUBLISHED).createdBy(99L).build();
-        Competition writing = Competition.builder()
-                .id(2L).title("Writing Challenge").category("Writing")
-                .status(CompetitionStatus.PUBLISHED).createdBy(99L).build();
-        when(competitionRepository.findAllByOrderByCreatedAtDesc())
-                .thenReturn(java.util.List.of(speech, writing));
+        when(competitionRepository.searchVisible(
+                any(), any(), any(), any(), any(LocalDate.class), anyInt(), anyLong()))
+                .thenReturn(List.of(speech));
+        when(competitionRepository.countVisible(any(), any(), any(), any(LocalDate.class)))
+                .thenReturn(1L);
+        when(competitionRepository.findVisibleCategories(any())).thenReturn(List.of("Speech"));
 
-        var page = serviceWithSwitchOff.searchCompetitions(1L, "speech", "ALL", "ALL", "newest", 0, 9);
+        var page = serviceWithSwitchOff.searchCompetitions(
+                1L, "speech", "ALL", "ALL", "newest", 0, 9);
 
         assertEquals(1, page.total());
         assertEquals("English Speech Contest", page.items().get(0).title());
+    }
+
+    @Test
+    void endedIsDerivedFromCompetitionDate() {
+        when(profileRepository.findByUserId(1L)).thenReturn(Optional.of(profile(ContestRole.STUDENT)));
+        Competition past = Competition.builder()
+                .id(9L)
+                .title("Past competition")
+                .status(CompetitionStatus.PUBLISHED)
+                .contestDate(LocalDate.now().minusDays(1))
+                .createdBy(99L)
+                .build();
+        when(competitionRepository.findById(9L)).thenReturn(Optional.of(past));
+        when(registrationRepository.findByContestIdAndUserId(9L, 1L)).thenReturn(Optional.empty());
+
+        var view = serviceWithSwitchOff.competition(1L, 9L);
+
+        assertTrue(view.ended());
+    }
+
+    @Test
+    void csvCellNeutralisesFormulaPrefix() {
+        assertEquals("\"'=SUM(A1:A2)\"", serviceWithSwitchOff.csvCell("=SUM(A1:A2)"));
+        assertEquals("\"'+123\"", serviceWithSwitchOff.csvCell("+123"));
+        assertEquals("\"Alice\"", serviceWithSwitchOff.csvCell("Alice"));
     }
 
     private ContestProfile profile(ContestRole role) {

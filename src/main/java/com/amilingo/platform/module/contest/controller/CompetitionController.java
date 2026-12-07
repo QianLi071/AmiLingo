@@ -6,6 +6,7 @@ import com.amilingo.platform.module.contest.dto.ContestDtos.AiModelView;
 import com.amilingo.platform.module.contest.dto.ContestDtos.AiReportRequest;
 import com.amilingo.platform.module.contest.dto.ContestDtos.AiReportView;
 import com.amilingo.platform.module.contest.dto.ContestDtos.ArticleVersionView;
+import com.amilingo.platform.module.contest.dto.ContestDtos.AuditLogView;
 import com.amilingo.platform.module.contest.dto.ContestDtos.CompetitionPage;
 import com.amilingo.platform.module.contest.dto.ContestDtos.CompetitionRequest;
 import com.amilingo.platform.module.contest.dto.ContestDtos.CompetitionView;
@@ -103,6 +104,17 @@ public class CompetitionController {
         return ApiResponse.ok(competitionService.articleVersions(SecurityUtil.getCurrentUserId(), contestId));
     }
 
+    @GetMapping("/competitions/{id}/related")
+    public ApiResponse<List<CompetitionView>> relatedCompetitions(@PathVariable("id") Long contestId) {
+        return ApiResponse.ok(competitionService.relatedCompetitions(
+                SecurityUtil.getCurrentUserId(), contestId));
+    }
+
+    @GetMapping("/competitions/{id}/audit")
+    public ApiResponse<List<AuditLogView>> auditLog(@PathVariable("id") Long contestId) {
+        return ApiResponse.ok(competitionService.auditLog(SecurityUtil.getCurrentUserId(), contestId));
+    }
+
     @PostMapping("/competitions/{id}/reopen")
     public ApiResponse<CompetitionView> reopenCompetition(@PathVariable("id") Long contestId) {
         return ApiResponse.ok("Registration reopened",
@@ -134,6 +146,22 @@ public class CompetitionController {
     @GetMapping("/competitions/{id}/registrations")
     public ApiResponse<List<ContestantView>> contestants(@PathVariable("id") Long contestId) {
         return ApiResponse.ok(competitionService.contestants(SecurityUtil.getCurrentUserId(), contestId));
+    }
+
+    @PostMapping("/competitions/{id}/registrations/{userId}/approve")
+    public ApiResponse<ContestantView> approveRegistration(@PathVariable("id") Long contestId,
+                                                           @PathVariable("userId") Long studentId) {
+        return ApiResponse.ok("Registration approved",
+                competitionService.approveRegistration(
+                        SecurityUtil.getCurrentUserId(), contestId, studentId));
+    }
+
+    @PostMapping("/competitions/{id}/registrations/{userId}/reject")
+    public ApiResponse<ContestantView> rejectRegistration(@PathVariable("id") Long contestId,
+                                                          @PathVariable("userId") Long studentId) {
+        return ApiResponse.ok("Registration rejected",
+                competitionService.rejectRegistration(
+                        SecurityUtil.getCurrentUserId(), contestId, studentId));
     }
 
     @GetMapping(value = "/competitions/{id}/registrations.csv", produces = "text/csv")

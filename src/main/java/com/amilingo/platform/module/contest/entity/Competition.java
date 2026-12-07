@@ -2,6 +2,7 @@ package com.amilingo.platform.module.contest.entity;
 
 import com.amilingo.platform.common.util.Snowflake;
 import com.amilingo.platform.module.contest.enums.CompetitionStatus;
+import com.amilingo.platform.module.contest.enums.RegistrationMode;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -67,6 +68,35 @@ public class Competition {
     @Column(name = "capacity")
     private Integer capacity;
 
+    /** true 表示报名后需要老师审核通过才算成功。 */
+    @Column(name = "requires_approval", nullable = false)
+    private boolean requiresApproval;
+
+    /** 报名方式：个人或团队；历史数据为空时按个人处理。 */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "registration_mode", length = 16)
+    private RegistrationMode registrationMode;
+
+    /** 团队赛每队最大人数；为空时默认 4 人。 */
+    @Column(name = "max_team_size")
+    private Integer maxTeamSize;
+
+    /** 作品提交截止日期；为空表示不限制。 */
+    @Column(name = "submission_deadline")
+    private LocalDate submissionDeadline;
+
+    /** 结果是否已发布；未发布时学生看不到最终排行榜与奖项。 */
+    @Column(name = "results_published")
+    private Boolean resultsPublished;
+
+    /** 是否盲评：开启后评委看不到参赛者/队伍名称。 */
+    @Column(name = "blind_review")
+    private Boolean blindReview;
+
+    /** 评分截止日期；为空表示不限制。 */
+    @Column(name = "judge_deadline")
+    private LocalDate judgeDeadline;
+
     @Column(name = "contact", length = 200)
     private String contact;
 
@@ -107,5 +137,21 @@ public class Competition {
     @PreUpdate
     void preUpdate() {
         updatedAt = LocalDateTime.now();
+    }
+
+    public boolean isTeamMode() {
+        return registrationMode == RegistrationMode.TEAM;
+    }
+
+    public int effectiveMaxTeamSize() {
+        return maxTeamSize == null || maxTeamSize < 2 ? 4 : maxTeamSize;
+    }
+
+    public boolean isResultsPublished() {
+        return Boolean.TRUE.equals(resultsPublished);
+    }
+
+    public boolean isBlindReview() {
+        return Boolean.TRUE.equals(blindReview);
     }
 }

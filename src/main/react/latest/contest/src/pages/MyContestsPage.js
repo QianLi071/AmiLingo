@@ -11,6 +11,7 @@ export default function MyContestsPage() {
   const [contestantErrors, setContestantErrors] = useState({});
   const [pendingId, setPendingId] = useState(null);
   const [busyId, setBusyId] = useState(null);
+  const [actingOn, setActingOn] = useState("");
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
@@ -122,9 +123,46 @@ export default function MyContestsPage() {
       .finally(() => setBusyId(null));
   };
 
+  const reviewRegistration = (item, student, approve) => {
+    if (actingOn) return;
+    const key = `${item.id}:${student.userId}`;
+    setActingOn(key);
+    setError("");
+    setNotice("");
+    const action = approve
+      ? contestApi.approveRegistration(item.id, student.userId)
+      : contestApi.rejectRegistration(item.id, student.userId);
+    action
+      .then((updated) => {
+        setContestants((map) => ({
+          ...map,
+          [item.id]: (map[item.id] || [])
+            .filter((entry) => !(entry.userId === updated.userId && updated.status === "CANCELLED"))
+            .map((entry) => (entry.userId === updated.userId ? updated : entry)),
+        }));
+        setItems((list) => list.map((entry) => {
+          if (entry.id !== item.id) return entry;
+          if (student.status !== "PENDING") return entry;
+          if (updated.status === "REGISTERED") {
+            return { ...entry, registeredCount: entry.registeredCount + 1 };
+          }
+          if (updated.status === "WAITLIST") {
+            return { ...entry, waitlistCount: entry.waitlistCount + 1 };
+          }
+          return entry;
+        }));
+        setNotice(approve
+          ? `Approved ${student.displayName}.`
+          : `Declined ${student.displayName}.`);
+      })
+      .catch((err) => setError(formatError(err, "Unable to update the registration request.")))
+      .finally(() => setActingOn(""));
+  };
+
   const statusLabel = (item) => {
     if (item.status === "CANCELLED") return { text: "Removed", cls: "off" };
     if (item.status === "DRAFT") return { text: "Draft", cls: "warn" };
+    if (item.ended) return { text: "Ended", cls: "off" };
     if (item.status === "CLOSED") return { text: "Registration closed", cls: "warn" };
     return { text: "Open", cls: "" };
   };
@@ -219,18 +257,48 @@ export default function MyContestsPage() {
                       <p className="danger-text" role="alert">{contestantErrors[item.id]}</p>
                     )}
                     {list && list.length === 0 && <p className="count">No students have registered yet.</p>}
-                    {list && list.map((student) => (
-                      <div className="contestant" key={student.userId}>
-                        <span>
-                          <b>{student.displayName}</b>
-                          {student.username ? ` · ${student.username}` : ""}
-                          <span className={`pill ${student.status === "WAITLIST" ? "warn" : ""}`}>
-                            {student.status === "WAITLIST" ? "Waitlist" : "Registered"}
+                    {list && list.map((student) => {
+                      const key = `${item.id}:${student.userId}`;
+                      const label = student.status === "PENDING"
+                        ? "Pending approval"
+                        : student.status === "WAITLIST"
+                          ? "Waitlist"
+                          : "Registered";
+                      return (
+                        <div className="contestant" key={student.userId}>
+                          <span>
+                            <b>{student.displayName}</b>
+                            {student.username ? ` · ${student.username}` : ""}
+                            <span className={`pill ${student.status === "REGISTERED" ? "" : "warn"}`}>
+                              {label}
+                            </span>
                           </span>
-                        </span>
-                        <span className="count">{formatDateTime(student.registeredAt)}</span>
-                      </div>
-                    ))}
+                          <span className="card-actions">
+                            {student.status === "PENDING" && (
+                              <>
+                                <button
+                                  type="button"
+                                  className="button small"
+                                  onClick={() => reviewRegistration(item, student, true)}
+                                  disabled={Boolean(actingOn)}
+                                >
+                                  {actingOn === key ? "Working…" : "Approve"}
+                                </button>
+                                <button
+                                  type="button"
+                                  className="button ghost small"
+                                  onClick={() => reviewRegistration(item, student, false)}
+                                  disabled={Boolean(actingOn)}
+                                >
+                                  Decline
+                                </button>
+                              </>
+                            )}
+                            <span className="count">{formatDateTime(student.registeredAt)}</span>
+                          </span>
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </article>

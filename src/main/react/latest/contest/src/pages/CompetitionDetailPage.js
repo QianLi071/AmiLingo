@@ -1,6 +1,13 @@
 import { useEffect, useState } from "react";
 import { contestApi } from "../api";
 import { formatDate, formatError } from "../utils/formatError";
+import TeamPanel from "../components/TeamPanel";
+import SubmissionPanel from "../components/SubmissionPanel";
+import LeaderboardPanel from "../components/LeaderboardPanel";
+
+function isJoined(item) {
+  return Boolean(item.registeredByMe || item.waitlistedByMe || item.myRegistrationStatus === "PENDING");
+}
 
 function icsDate(value) {
   return value.replaceAll("-", "");
@@ -59,16 +66,12 @@ export default function CompetitionDetailPage({ profile, contestId }) {
   }, [contestId]);
 
   const itemId = item?.id;
-  const itemCategory = item?.category;
   useEffect(() => {
-    if (!itemId || !itemCategory) return undefined;
+    if (!itemId) return undefined;
     let cancelled = false;
-    contestApi.competitions()
+    contestApi.relatedCompetitions(itemId)
       .then((list) => {
-        if (cancelled) return;
-        setRelated((list || [])
-          .filter((entry) => entry.id !== itemId && entry.status !== "CANCELLED" && entry.category === itemCategory)
-          .slice(0, 3));
+        if (!cancelled) setRelated(list || []);
       })
       .catch(() => {
         // Related competitions are optional.
@@ -76,13 +79,22 @@ export default function CompetitionDetailPage({ profile, contestId }) {
     return () => {
       cancelled = true;
     };
-  }, [itemId, itemCategory]);
+  }, [itemId]);
 
   const isStudent = profile?.role !== "TEACHER";
 
+  const refresh = () => {
+    contestApi.competition(contestId)
+      .then((data) => setItem(data))
+      .catch(() => {
+        // Keep the current view if a background refresh fails.
+      });
+  };
+
   const toggleRegistration = () => {
     if (!item || pending) return;
-    const cancelling = item.registeredByMe || item.waitlistedByMe;
+    const cancelling = isJoined(item);
+    const wasPending = item.myRegistrationStatus === "PENDING";
     setPending(true);
     setError("");
     setNotice("");
@@ -95,12 +107,16 @@ export default function CompetitionDetailPage({ profile, contestId }) {
         setItem(data);
         setNotice(
           cancelling
-            ? item.waitlistedByMe
-              ? "You left the waitlist."
-              : "Registration cancelled."
-            : data.waitlistedByMe
-              ? "The competition is full. You are on the waitlist."
-              : "Registered successfully. Please note the schedule."
+            ? wasPending
+              ? "Registration request cancelled."
+              : item.waitlistedByMe
+                ? "You left the waitlist."
+                : "Registration cancelled."
+            : data.myRegistrationStatus === "PENDING"
+              ? "Request submitted. The organizer will review your registration."
+              : data.waitlistedByMe
+                ? "The competition is full. You are on the waitlist."
+                : "Registered successfully. Please note the schedule."
         );
       })
       .catch((err) => setError(formatError(err, "Action failed. Please try again.")))
@@ -152,19 +168,21 @@ export default function CompetitionDetailPage({ profile, contestId }) {
     );
   }
 
-  const closed = item.deadlinePassed || item.status !== "PUBLISHED";
+  const closed = item.ended || item.deadlinePassed || item.status !== "PUBLISHED";
   const remainingDays = item.registrationDeadline
     ? Math.ceil((new Date(`${item.registrationDeadline}T23:59:59`) - now) / 86_400_000)
     : null;
-  const countdown = item.status !== "PUBLISHED"
-    ? "Registration closed"
-    : remainingDays == null
-      ? "Open until full"
-      : remainingDays < 0
-        ? "Registration closed"
-        : remainingDays === 0
-          ? "Closes today"
-          : `Closes in ${remainingDays} day${remainingDays === 1 ? "" : "s"}`;
+  const countdown = item.ended
+    ? "Competition ended"
+    : item.status !== "PUBLISHED"
+      ? "Registration closed"
+      : remainingDays == null
+        ? "Open until full"
+        : remainingDays < 0
+          ? "Registration closed"
+          : remainingDays === 0
+            ? "Closes today"
+            : `Closes in ${remainingDays} day${remainingDays === 1 ? "" : "s"}`;
   const body = item.article || item.description || "No report has been published for this competition yet.";
   const paragraphs = body.split(/\n{2,}/).filter((text) => text.trim());
   const fillPercent = item.capacity
@@ -178,7 +196,7 @@ export default function CompetitionDetailPage({ profile, contestId }) {
       <header className="detail-hero">
         <div className="detail-topline">
           <span className="tag">{item.category || "General"}</span>
-          <span className={`countdown ${closed ? "off" : ""}`}>{countdown}</span>
+          <span className={`countdown ${closed ? "off" : ""}`} role="status" aria-live="polite">{countdown}</span>
         </div>
         <h1>{item.title}</h1>
         <p className="detail-summary">{item.description || "No summary provided."}</p>
@@ -189,6 +207,8 @@ export default function CompetitionDetailPage({ profile, contestId }) {
           <div><span>Competition date</span><b>{formatDate(item.contestDate)}</b></div>
           <div><span>Registration deadline</span><b>{formatDate(item.registrationDeadline)}</b></div>
           <div><span>Cancellation deadline</span><b>{formatDate(item.cancellationDeadline || item.registrationDeadline)}</b></div>
+          <div><span>Registration mode</span><b>{item.registrationMode === "TEAM" ? `Team (up to ${item.maxTeamSize || 4})` : "Individual"}</b></div>
+          <div><span>Submission deadline</span><b>{formatDate(item.submissionDeadline)}</b></div>
           <div><span>Contact</span><b>{item.contact || "—"}</b></div>
         </div>
 
@@ -207,8 +227,21 @@ export default function CompetitionDetailPage({ profile, contestId }) {
         {item.status === "CANCELLED" && (
           <div className="notice danger" role="alert">This competition has been removed by the organizer.</div>
         )}
+        {item.status === "DRAFT" && item.mine && (
+          <div className="notice" role="status">
+            Draft preview: students cannot see this competition until you publish it.
+          </div>
+        )}
         {item.status === "CLOSED" && (
           <div className="notice" role="status">Registration for this competition is closed.</div>
+        )}
+        {item.ended && (
+          <div className="notice" role="status">This competition has ended.</div>
+        )}
+        {item.myRegistrationStatus === "PENDING" && (
+          <div className="notice" role="status">
+            Your registration request is awaiting organizer approval.
+          </div>
         )}
         {error && <div className="notice danger" role="alert">{error}</div>}
         {notice && <div className="notice" role="status">{notice}</div>}
@@ -226,13 +259,21 @@ export default function CompetitionDetailPage({ profile, contestId }) {
               Add to calendar
             </button>
             {isStudent ? (
-              item.registeredByMe || item.waitlistedByMe ? (
+              item.registrationMode === "TEAM" ? (
+                <span className="count">
+                  {isJoined(item)
+                    ? "You are registered with a team. Manage your team below."
+                    : "Team registration — create or join a team below."}
+                </span>
+              ) : isJoined(item) ? (
                 <button className="button ghost" onClick={toggleRegistration} disabled={pending}>
                   {pending
                     ? "Working…"
-                    : item.waitlistedByMe
-                      ? "Leave waitlist"
-                      : "Cancel registration"}
+                    : item.myRegistrationStatus === "PENDING"
+                      ? "Cancel request"
+                      : item.waitlistedByMe
+                        ? "Leave waitlist"
+                        : "Cancel registration"}
                 </button>
               ) : (
                 <button
@@ -242,11 +283,15 @@ export default function CompetitionDetailPage({ profile, contestId }) {
                 >
                   {pending
                     ? "Registering…"
-                    : closed
-                      ? "Registration closed"
-                      : item.full
-                        ? "Join waitlist"
-                        : "Register now"}
+                    : item.ended
+                      ? "Competition ended"
+                      : closed
+                        ? "Registration closed"
+                        : item.full
+                          ? "Join waitlist"
+                          : item.requiresApproval
+                            ? "Request to join"
+                            : "Register now"}
                 </button>
               )
             ) : (
@@ -264,6 +309,14 @@ export default function CompetitionDetailPage({ profile, contestId }) {
           ))}
         </div>
       </article>
+
+      {item.registrationMode === "TEAM" && (
+        <TeamPanel profile={profile} item={item} onRefresh={refresh} />
+      )}
+
+      <SubmissionPanel profile={profile} item={item} onRefresh={refresh} />
+
+      <LeaderboardPanel item={item} />
 
       {related.length > 0 && (
         <section className="related">
