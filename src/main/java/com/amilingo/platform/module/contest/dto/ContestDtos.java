@@ -1,6 +1,7 @@
 package com.amilingo.platform.module.contest.dto;
 
 import com.amilingo.platform.module.contest.enums.ContestRole;
+import com.amilingo.platform.module.contest.enums.RegistrationMode;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -46,6 +47,17 @@ public final class ContestDtos {
             @Size(max = 20_000, message = "Report must be at most 20000 characters") String article,
             /** true 表示报名后需要老师审核通过。 */
             Boolean requiresApproval,
+            /** 报名方式：INDIVIDUAL（默认）或 TEAM。 */
+            RegistrationMode registrationMode,
+            /** 团队赛每队最大人数，个人赛忽略。 */
+            @Min(value = 2, message = "Team size must be at least 2")
+            @Max(value = 50, message = "Team size is too large") Integer maxTeamSize,
+            /** 作品提交截止日期，可为空。 */
+            LocalDate submissionDeadline,
+            /** 是否开启盲评。 */
+            Boolean blindReview,
+            /** 评分截止日期，可为空。 */
+            LocalDate judgeDeadline,
             /** true 表示仅保存为草稿，暂不向学生公开。 */
             Boolean draft
     ) {
@@ -64,6 +76,12 @@ public final class ContestDtos {
             long registeredCount,
             long waitlistCount,
             boolean requiresApproval,
+            String registrationMode,
+            Integer maxTeamSize,
+            LocalDate submissionDeadline,
+            boolean resultsPublished,
+            boolean blindReview,
+            LocalDate judgeDeadline,
             String contact,
             String description,
             String article,
@@ -176,6 +194,218 @@ public final class ContestDtos {
             String detail,
             String actorName,
             LocalDateTime createdAt
+    ) {
+    }
+
+    // ---------- 考试场次与考位订阅 ----------
+
+    public record ExamEventRequest(
+            @NotBlank(message = "Exam name is required") @Size(max = 200) String name,
+            @NotBlank(message = "Exam type is required") @Size(max = 32) String examType,
+            @Size(max = 64) String region,
+            @NotNull(message = "Test date is required") LocalDate testDate,
+            LocalDate registrationDeadline,
+            @Min(value = 0, message = "Seats cannot be negative") Integer seatsTotal,
+            @Min(value = 0, message = "Seats cannot be negative") Integer seatsLeft,
+            @Size(max = 16) String status
+    ) {
+    }
+
+    public record ExamEventView(
+            Long id,
+            String name,
+            String examType,
+            String region,
+            LocalDate testDate,
+            LocalDate registrationDeadline,
+            Integer seatsTotal,
+            Integer seatsLeft,
+            String status
+    ) {
+    }
+
+    public record SeatSubscriptionView(
+            Long id,
+            Long eventId,
+            boolean active,
+            LocalDateTime createdAt
+    ) {
+    }
+
+    // ---------- 团队赛 ----------
+
+    public record TeamRequest(
+            @NotBlank(message = "Team name is required")
+            @Size(max = 100, message = "Team name must be at most 100 characters") String name
+    ) {
+    }
+
+    public record JoinTeamRequest(
+            @NotBlank(message = "Invite code is required")
+            @Size(max = 16, message = "Invite code is too long") String inviteCode
+    ) {
+    }
+
+    public record TeamMemberView(
+            String userId,
+            String displayName,
+            String username,
+            boolean captain,
+            LocalDateTime joinedAt
+    ) {
+    }
+
+    public record TeamView(
+            String id,
+            String contestId,
+            String contestTitle,
+            String name,
+            String inviteCode,
+            String captainUserId,
+            String captainName,
+            String status,
+            int memberCount,
+            int maxTeamSize,
+            List<TeamMemberView> members,
+            LocalDateTime createdAt
+    ) {
+    }
+
+    // ---------- 作品提交与评审 ----------
+
+    public record SubmissionRequest(
+            @NotBlank(message = "Submission title is required")
+            @Size(max = 200, message = "Title must be at most 200 characters") String title,
+            @Size(max = 50_000, message = "Content is too long") String content,
+            @Size(max = 500, message = "Link is too long") String link
+    ) {
+    }
+
+    public record JudgeScoreRequest(
+            @Min(value = 0, message = "Score cannot be negative")
+            @Max(value = 100, message = "Score cannot exceed 100") Integer score,
+            @Min(value = 0, message = "Content score cannot be negative")
+            @Max(value = 100, message = "Content score cannot exceed 100") Integer contentScore,
+            @Min(value = 0, message = "Creativity score cannot be negative")
+            @Max(value = 100, message = "Creativity score cannot exceed 100") Integer creativityScore,
+            @Min(value = 0, message = "Expression score cannot be negative")
+            @Max(value = 100, message = "Expression score cannot exceed 100") Integer expressionScore,
+            @Size(max = 2_000, message = "Comment is too long") String comment
+    ) {
+    }
+
+    public record AddJudgeRequest(
+            @NotBlank(message = "Username is required")
+            @Size(max = 100, message = "Username is too long") String username
+    ) {
+    }
+
+    public record JudgeView(
+            String userId,
+            String displayName,
+            String username,
+            LocalDateTime createdAt
+    ) {
+    }
+
+    public record AwardRequest(
+            @Size(max = 32, message = "Award is too long") String award
+    ) {
+    }
+
+    public record SubmissionView(
+            String id,
+            String contestId,
+            String contestTitle,
+            String title,
+            String content,
+            String link,
+            String ownerUserId,
+            String ownerName,
+            String teamId,
+            String teamName,
+            String status,
+            String award,
+            int averageScore,
+            long scoreCount,
+            Integer myScore,
+            String myComment,
+            Integer myContentScore,
+            Integer myCreativityScore,
+            Integer myExpressionScore,
+            LocalDateTime submittedAt,
+            LocalDateTime updatedAt
+    ) {
+    }
+
+    public record LeaderboardEntry(
+            int rank,
+            String submissionId,
+            String title,
+            String ownerName,
+            String teamName,
+            String award,
+            int averageScore,
+            long scoreCount,
+            LocalDateTime submittedAt
+    ) {
+    }
+
+    public record SubmissionFileView(
+            String id,
+            String originalName,
+            String contentType,
+            long size,
+            String url,
+            LocalDateTime createdAt
+    ) {
+    }
+
+    // ---------- 竞赛数据看板 ----------
+
+    public record DashboardDeadline(
+            String contestId,
+            String title,
+            LocalDate date,
+            String type
+    ) {
+    }
+
+    public record DashboardCompetitionRow(
+            String id,
+            String title,
+            String status,
+            LocalDate contestDate,
+            LocalDate registrationDeadline,
+            long registered,
+            long waitlist,
+            long pending,
+            Integer capacity,
+            int fillPercent
+    ) {
+    }
+
+    public record DashboardRegistrationRow(
+            String contestId,
+            String title,
+            String category,
+            LocalDate contestDate,
+            LocalDate registrationDeadline,
+            String status
+    ) {
+    }
+
+    public record DashboardView(
+            String role,
+            long activeRegistrations,
+            long pendingRegistrations,
+            long waitlistRegistrations,
+            long totalCompetitions,
+            long totalContestants,
+            long totalSubmissions,
+            List<DashboardCompetitionRow> competitions,
+            List<DashboardRegistrationRow> registrations,
+            List<DashboardDeadline> upcoming
     ) {
     }
 }

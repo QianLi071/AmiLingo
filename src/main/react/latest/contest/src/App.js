@@ -6,6 +6,9 @@ import MyRegistrationsPage from "./pages/MyRegistrationsPage";
 import PublishPage from "./pages/PublishPage";
 import MyContestsPage from "./pages/MyContestsPage";
 import CompetitionDetailPage from "./pages/CompetitionDetailPage";
+import CalendarPage from "./pages/CalendarPage";
+import DashboardPage from "./pages/DashboardPage";
+import ExamEventsPage from "./pages/ExamEventsPage";
 import { formatDateTime, formatError } from "./utils/formatError";
 
 // Locally the React main site runs on :3000; deployments serve it from the same origin root.
@@ -15,11 +18,17 @@ const MAIN_SITE_URL =
 
 const STUDENT_NAV = [
   ["competitions", "Competitions"],
+  ["calendar", "Calendar"],
+  ["exams", "Exam seats"],
+  ["dashboard", "Dashboard"],
   ["registrations", "My registrations"],
 ];
 
 const TEACHER_NAV = [
   ["competitions", "Competitions"],
+  ["calendar", "Calendar"],
+  ["exams", "Exam seats"],
+  ["dashboard", "Dashboard"],
   ["publish", "Publish"],
   ["mine", "My competitions"],
 ];
@@ -123,6 +132,12 @@ export default function App() {
     );
   } else if (route.path === "competition" && route.query.get("id")) {
     content = <CompetitionDetailPage profile={profile} contestId={route.query.get("id")} />;
+  } else if (route.path === "calendar") {
+    content = <CalendarPage />;
+  } else if (route.path === "exams") {
+    content = <ExamEventsPage />;
+  } else if (route.path === "dashboard") {
+    content = <DashboardPage />;
   } else if (route.path === "registrations" && role === "STUDENT") {
     content = <MyRegistrationsPage />;
   } else if (route.path === "publish" && role === "TEACHER") {

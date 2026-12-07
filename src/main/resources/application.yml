@@ -9,6 +9,10 @@ server:
 spring:
   application:
     name: platform
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 20MB
   jpa:
     hibernate:
       ddl-auto: update
@@ -56,6 +60,9 @@ contest:
   # 赛前一天提醒任务（默认每天 09:00）。
   reminder:
     cron: ${CONTEST_REMINDER_CRON:0 0 9 * * *}
+  upload:
+    # 竞赛作品附件存储目录。
+    dir: ${CONTEST_UPLOAD_DIR:uploads/contest}
   ai:
     # DeepSeek API key is injected via environment variable and never committed.
     api-key: ${DEEPSEEK_API_KEY:}

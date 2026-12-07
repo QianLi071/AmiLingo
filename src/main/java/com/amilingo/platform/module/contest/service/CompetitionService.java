@@ -18,6 +18,7 @@ import com.amilingo.platform.module.contest.entity.ContestProfile;
 import com.amilingo.platform.module.contest.entity.ContestRegistration;
 import com.amilingo.platform.module.contest.enums.CompetitionStatus;
 import com.amilingo.platform.module.contest.enums.ContestRole;
+import com.amilingo.platform.module.contest.enums.RegistrationMode;
 import com.amilingo.platform.module.contest.enums.RegistrationStatus;
 import com.amilingo.platform.module.contest.repository.CompetitionRepository;
 import com.amilingo.platform.module.contest.repository.ContestArticleVersionRepository;
@@ -373,11 +374,25 @@ public class CompetitionService {
 
     @Transactional
     public RegistrationView register(Long userId, Long contestId) {
+        return doRegister(userId, contestId, false);
+    }
+
+    /** 团队赛成员加入时由团队服务调用，跳过“仅个人赛”校验。 */
+    @Transactional
+    public RegistrationView registerTeamMember(Long userId, Long contestId) {
+        return doRegister(userId, contestId, true);
+    }
+
+    private RegistrationView doRegister(Long userId, Long contestId, boolean teamMember) {
         requireRole(userId, ContestRole.STUDENT, "Only students can register for competitions.");
         rateLimiter.check(userId, "register");
         // 锁定比赛行后再校验名额，避免并发报名同时通过校验。
         Competition competition = competitionRepository.findByIdForUpdate(contestId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Competition not found."));
+        if (competition.isTeamMode() && !teamMember) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "This competition uses team registration. Create or join a team first.");
+        }
         if (competition.getStatus() != CompetitionStatus.PUBLISHED) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Registration is closed.");
         }
@@ -644,6 +659,16 @@ public class CompetitionService {
         if (request.requiresApproval() != null) {
             competition.setRequiresApproval(request.requiresApproval());
         }
+        if (request.registrationMode() != null) {
+            competition.setRegistrationMode(request.registrationMode());
+        }
+        competition.setMaxTeamSize(request.registrationMode() == RegistrationMode.TEAM
+                ? request.maxTeamSize() : null);
+        competition.setSubmissionDeadline(request.submissionDeadline());
+        if (request.blindReview() != null) {
+            competition.setBlindReview(request.blindReview());
+        }
+        competition.setJudgeDeadline(request.judgeDeadline());
         competition.setContact(trimToNull(request.contact()));
         competition.setDescription(trimToNull(request.description()));
         competition.setArticle(trimToNull(request.article()));
@@ -669,7 +694,7 @@ public class CompetitionService {
      * Effective contest role. The server-side teacher allowlist always wins; the self-service
      * switch is only honored in environments where it is explicitly enabled.
      */
-    private ContestRole roleOf(Long userId) {
+    public ContestRole roleOf(Long userId) {
         boolean allowlisted = userRepository.findUserById(userId)
                 .map(User::getUsername)
                 .filter(Objects::nonNull)
@@ -774,6 +799,14 @@ public class CompetitionService {
                 registeredCount,
                 waitlistCount,
                 competition.isRequiresApproval(),
+                competition.getRegistrationMode() == null
+                        ? RegistrationMode.INDIVIDUAL.name()
+                        : competition.getRegistrationMode().name(),
+                competition.getMaxTeamSize(),
+                competition.getSubmissionDeadline(),
+                competition.isResultsPublished(),
+                competition.isBlindReview(),
+                competition.getJudgeDeadline(),
                 competition.getContact(),
                 competition.getDescription(),
                 competition.getArticle(),

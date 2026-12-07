@@ -12,6 +12,11 @@ const EMPTY_FORM = {
   cancellationDeadline: "",
   capacity: "",
   requiresApproval: false,
+  registrationMode: "INDIVIDUAL",
+  maxTeamSize: "",
+  submissionDeadline: "",
+  blindReview: false,
+  judgeDeadline: "",
   contact: "",
   description: "",
   article: "",
@@ -83,6 +88,11 @@ export default function PublishPage({ contestId }) {
           cancellationDeadline: item.cancellationDeadline || "",
           capacity: item.capacity == null ? "" : String(item.capacity),
           requiresApproval: Boolean(item.requiresApproval),
+          registrationMode: item.registrationMode || "INDIVIDUAL",
+          maxTeamSize: item.maxTeamSize == null ? "" : String(item.maxTeamSize),
+          submissionDeadline: item.submissionDeadline || "",
+          blindReview: Boolean(item.blindReview),
+          judgeDeadline: item.judgeDeadline || "",
           contact: item.contact || "",
           description: item.description || "",
           article: item.article || "",
@@ -117,6 +127,12 @@ export default function PublishPage({ contestId }) {
     contestDate: form.contestDate || null,
     registrationDeadline: form.registrationDeadline || null,
     cancellationDeadline: form.cancellationDeadline || null,
+    registrationMode: form.registrationMode,
+    maxTeamSize: form.registrationMode === "TEAM" && form.maxTeamSize !== ""
+      ? Number(form.maxTeamSize) : null,
+    submissionDeadline: form.submissionDeadline || null,
+    blindReview: Boolean(form.blindReview),
+    judgeDeadline: form.judgeDeadline || null,
     draft: Boolean(draft),
   });
 
@@ -258,6 +274,29 @@ export default function PublishPage({ contestId }) {
             <input id="capacity" type="number" min="0" value={form.capacity} onChange={update("capacity")} placeholder="Leave empty for unlimited" />
           </div>
           <div className="field">
+            <label htmlFor="registrationMode">Registration mode</label>
+            <select id="registrationMode" value={form.registrationMode} onChange={update("registrationMode")}>
+              <option value="INDIVIDUAL">Individual</option>
+              <option value="TEAM">Team</option>
+            </select>
+            <span className="field-hint">Team competitions require students to create or join a team.</span>
+          </div>
+          {form.registrationMode === "TEAM" && (
+            <div className="field">
+              <label htmlFor="maxTeamSize">Max team size</label>
+              <input
+                id="maxTeamSize"
+                type="number"
+                min="2"
+                max="50"
+                value={form.maxTeamSize}
+                onChange={update("maxTeamSize")}
+                placeholder="Defaults to 4"
+              />
+              <span className="field-hint">Between 2 and 50 members per team.</span>
+            </div>
+          )}
+          <div className="field">
             <label htmlFor="requiresApproval">Registration approval</label>
             <label className="checkbox-row" htmlFor="requiresApproval">
               <input
@@ -285,6 +324,28 @@ export default function PublishPage({ contestId }) {
             <label htmlFor="cancellationDeadline">Cancellation deadline</label>
             <input id="cancellationDeadline" type="date" value={form.cancellationDeadline} onChange={update("cancellationDeadline")} />
             <span className="field-hint">Optional. Defaults to the registration deadline.</span>
+          </div>
+          <div className="field">
+            <label htmlFor="submissionDeadline">Submission deadline</label>
+            <input id="submissionDeadline" type="date" value={form.submissionDeadline} onChange={update("submissionDeadline")} />
+            <span className="field-hint">Optional. Students submit their work before this date.</span>
+          </div>
+          <div className="field">
+            <label htmlFor="blindReview">
+              <input
+                id="blindReview"
+                type="checkbox"
+                checked={Boolean(form.blindReview)}
+                onChange={(event) => setForm((current) => ({ ...current, blindReview: event.target.checked }))}
+              />
+              {" "}Blind review
+            </label>
+            <span className="field-hint">Hide participant and team names from assigned judges.</span>
+          </div>
+          <div className="field">
+            <label htmlFor="judgeDeadline">Judging deadline</label>
+            <input id="judgeDeadline" type="date" value={form.judgeDeadline} onChange={update("judgeDeadline")} />
+            <span className="field-hint">Optional. Scores cannot be changed after this date.</span>
           </div>
           <div className="field full">
             <label htmlFor="contact">Contact</label>

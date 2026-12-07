@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { contestApi } from "../api";
 import { formatDate, formatError } from "../utils/formatError";
+import TeamPanel from "../components/TeamPanel";
+import SubmissionPanel from "../components/SubmissionPanel";
+import LeaderboardPanel from "../components/LeaderboardPanel";
 
 function isJoined(item) {
   return Boolean(item.registeredByMe || item.waitlistedByMe || item.myRegistrationStatus === "PENDING");
@@ -79,6 +82,14 @@ export default function CompetitionDetailPage({ profile, contestId }) {
   }, [itemId]);
 
   const isStudent = profile?.role !== "TEACHER";
+
+  const refresh = () => {
+    contestApi.competition(contestId)
+      .then((data) => setItem(data))
+      .catch(() => {
+        // Keep the current view if a background refresh fails.
+      });
+  };
 
   const toggleRegistration = () => {
     if (!item || pending) return;
@@ -196,6 +207,8 @@ export default function CompetitionDetailPage({ profile, contestId }) {
           <div><span>Competition date</span><b>{formatDate(item.contestDate)}</b></div>
           <div><span>Registration deadline</span><b>{formatDate(item.registrationDeadline)}</b></div>
           <div><span>Cancellation deadline</span><b>{formatDate(item.cancellationDeadline || item.registrationDeadline)}</b></div>
+          <div><span>Registration mode</span><b>{item.registrationMode === "TEAM" ? `Team (up to ${item.maxTeamSize || 4})` : "Individual"}</b></div>
+          <div><span>Submission deadline</span><b>{formatDate(item.submissionDeadline)}</b></div>
           <div><span>Contact</span><b>{item.contact || "—"}</b></div>
         </div>
 
@@ -246,7 +259,13 @@ export default function CompetitionDetailPage({ profile, contestId }) {
               Add to calendar
             </button>
             {isStudent ? (
-              isJoined(item) ? (
+              item.registrationMode === "TEAM" ? (
+                <span className="count">
+                  {isJoined(item)
+                    ? "You are registered with a team. Manage your team below."
+                    : "Team registration — create or join a team below."}
+                </span>
+              ) : isJoined(item) ? (
                 <button className="button ghost" onClick={toggleRegistration} disabled={pending}>
                   {pending
                     ? "Working…"
@@ -290,6 +309,14 @@ export default function CompetitionDetailPage({ profile, contestId }) {
           ))}
         </div>
       </article>
+
+      {item.registrationMode === "TEAM" && (
+        <TeamPanel profile={profile} item={item} onRefresh={refresh} />
+      )}
+
+      <SubmissionPanel profile={profile} item={item} onRefresh={refresh} />
+
+      <LeaderboardPanel item={item} />
 
       {related.length > 0 && (
         <section className="related">
