@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <radialGradient id="artGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(610 200) scale(430)">
+      <stop stop-color="#FB7185" stop-opacity=".4"/>
+      <stop offset="1" stop-color="#FB7185" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="artStroke" x1="100" y1="460" x2="700" y2="160" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#BE123C" stop-opacity=".38"/>
+      <stop offset=".55" stop-color="#F59E0B" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#FB7185" stop-opacity=".16"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#artGlow)"/>
+  <circle cx="584" cy="196" r="148" fill="#FB7185" fill-opacity=".14"/>
+  <circle cx="672" cy="330" r="112" fill="#F59E0B" fill-opacity=".12"/>
+  <circle cx="548" cy="380" r="78" fill="#FB7185" fill-opacity=".1"/>
+  <path d="M96 438c92-140 176 42 268-82s184 42 300-64" stroke="url(#artStroke)" stroke-width="16" stroke-linecap="round"/>
+  <path d="M96 484c92-140 176 42 268-82s184 42 300-64" stroke="url(#artStroke)" stroke-width="3" stroke-linecap="round" stroke-opacity=".5"/>
+  <path d="M138 146l64 104-128 4z" stroke="#BE123C" stroke-opacity=".3" stroke-width="3" stroke-linejoin="round"/>
+  <g fill="#F59E0B" fill-opacity=".3">
+    <circle cx="262" cy="170" r="6"/>
+    <circle cx="322" cy="128" r="4"/>
+    <circle cx="706" cy="470" r="7"/>
+  </g>
+</svg>

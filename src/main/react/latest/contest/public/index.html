@@ -5,6 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#17251f" />
     <meta name="description" content="AmiLingo Contest - Competitions and registration" />
+    <script>
+      (function () {
+        try {
+          var now = new Date();
+          var hour = now.getHours();
+          var theme = hour >= 6 && hour < 18 ? "light" : "dark";
+          var raw = window.localStorage.getItem("contest-theme-pref");
+          if (raw) {
+            var pref = JSON.parse(raw);
+            if ((pref.theme === "light" || pref.theme === "dark") && Number(pref.until) > Date.now()) {
+              theme = pref.theme;
+            }
+          }
+          document.documentElement.setAttribute("data-theme", theme);
+        } catch (error) {
+          var fallbackHour = new Date().getHours();
+          document.documentElement.setAttribute("data-theme", fallbackHour >= 6 && fallbackHour < 18 ? "light" : "dark");
+        }
+      })();
+    </script>
     <title>AmiLingo - Contest</title>
   </head>
   <body>

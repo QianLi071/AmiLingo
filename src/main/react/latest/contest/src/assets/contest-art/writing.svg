@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <radialGradient id="writeGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(650 100) rotate(140) scale(430)">
+      <stop stop-color="#FBBF24" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#FBBF24" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="writeLine" x1="90" y1="440" x2="690" y2="150" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#B45309" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#F59E0B" stop-opacity=".48"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#writeGlow)"/>
+  <g stroke="url(#writeLine)" stroke-width="3" stroke-linejoin="round">
+    <path d="M552 112l120 48-82 82-46-46z"/>
+    <path d="M590 196l-46 46 31 11 26-34"/>
+    <path d="M552 112l34 34"/>
+  </g>
+  <g stroke="#B45309" stroke-opacity=".28" stroke-width="3" stroke-linecap="round">
+    <path d="M86 430c92-96 168 34 262-44s178 26 286-58"/>
+    <path d="M86 468c92-96 168 34 262-44s178 26 286-58"/>
+    <path d="M86 506c92-96 168 34 262-44s178 26 286-58"/>
+  </g>
+  <g fill="#B45309" fill-opacity=".22">
+    <circle cx="188" cy="356" r="5"/>
+    <circle cx="334" cy="410" r="4"/>
+    <circle cx="506" cy="354" r="6"/>
+  </g>
+  <path d="M98 120h210M98 154h148M98 188h180" stroke="#B45309" stroke-opacity=".14" stroke-width="8" stroke-linecap="round"/>
+</svg>

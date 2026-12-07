@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <radialGradient id="transGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(160 120) rotate(35) scale(460)">
+      <stop stop-color="#60A5FA" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#60A5FA" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="transLine" x1="120" y1="180" x2="700" y2="480" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1D4ED8" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#22D3EE" stop-opacity=".24"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#transGlow)"/>
+  <rect x="112" y="128" width="318" height="192" rx="42" stroke="url(#transLine)" stroke-width="3"/>
+  <path d="M196 320l-14 54 66-54" stroke="url(#transLine)" stroke-width="3" stroke-linejoin="round"/>
+  <text x="271" y="262" text-anchor="middle" font-family="Arial, sans-serif" font-size="104" font-weight="700" fill="#1D4ED8" fill-opacity=".34">A</text>
+  <rect x="384" y="286" width="304" height="186" rx="42" stroke="url(#transLine)" stroke-width="3"/>
+  <path d="M602 472l16 52-64-52" stroke="url(#transLine)" stroke-width="3" stroke-linejoin="round"/>
+  <text x="536" y="414" text-anchor="middle" font-family="Arial, sans-serif" font-size="92" font-weight="700" fill="#0E7490" fill-opacity=".3">文</text>
+  <path d="M430 268c36-44 108-58 156-20" stroke="#2563EB" stroke-opacity=".3" stroke-width="2" stroke-dasharray="4 12"/>
+  <circle cx="430" cy="268" r="5" fill="#2563EB" fill-opacity=".4"/>
+  <circle cx="586" cy="248" r="5" fill="#2563EB" fill-opacity=".4"/>
+  <g stroke="#1D4ED8" stroke-opacity=".14" stroke-width="2">
+    <path d="M84 420h250M84 452h180M84 484h210"/>
+  </g>
+</svg>

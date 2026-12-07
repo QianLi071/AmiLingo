@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { contestApi } from "../api";
+import { categoryArt } from "../utils/categoryArt";
 import { formatDate, formatDateTime, formatError } from "../utils/formatError";
 
 export default function MyContestsPage() {
@@ -195,6 +196,7 @@ export default function MyContestsPage() {
             const list = contestants[item.id];
             return (
               <article className="sub-card column" key={item.id}>
+                <img className="card-art" src={categoryArt(item.category)} alt="" aria-hidden="true" />
                 <div className="sub-main">
                   <div>
                     <h3>
