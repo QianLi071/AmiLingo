@@ -5,6 +5,7 @@ import CompetitionsPage from "./pages/CompetitionsPage";
 import MyRegistrationsPage from "./pages/MyRegistrationsPage";
 import PublishPage from "./pages/PublishPage";
 import MyContestsPage from "./pages/MyContestsPage";
+import CompetitionDetailPage from "./pages/CompetitionDetailPage";
 import { formatError } from "./utils/formatError";
 
 const STUDENT_NAV = [
@@ -43,7 +44,7 @@ export default function App() {
 
   useEffect(() => {
     if (!profile) return;
-    if (!nav.some(([path]) => path === route.path)) {
+    if (route.path !== "competition" && !nav.some(([path]) => path === route.path)) {
       go("competitions");
     }
     // Only correct the route when the role or path changes.
@@ -68,6 +69,8 @@ export default function App() {
         {error && <p>{error}</p>}
       </div>
     );
+  } else if (route.path === "competition" && route.query.get("id")) {
+    content = <CompetitionDetailPage profile={profile} contestId={route.query.get("id")} />;
   } else if (route.path === "registrations" && role === "STUDENT") {
     content = <MyRegistrationsPage />;
   } else if (route.path === "publish" && role === "TEACHER") {
@@ -90,9 +93,9 @@ export default function App() {
           {nav.map(([path, label]) => (
             <a
               key={path}
-              className={route.path === path ? "active" : ""}
+              className={route.path === path || (path === "competitions" && route.path === "competition") ? "active" : ""}
               href={`#/${path}`}
-              aria-current={route.path === path ? "page" : undefined}
+              aria-current={route.path === path || (path === "competitions" && route.path === "competition") ? "page" : undefined}
             >
               {label}
             </a>

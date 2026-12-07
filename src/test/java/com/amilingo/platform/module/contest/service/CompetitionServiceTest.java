@@ -35,6 +35,8 @@ class CompetitionServiceTest {
     private ContestRegistrationRepository registrationRepository;
     @Mock
     private UserRepository userRepository;
+    @Mock
+    private ContestAiService aiService;
 
     private AutoCloseable mocks;
     private CompetitionService serviceWithSwitchOff;
@@ -44,9 +46,9 @@ class CompetitionServiceTest {
     void setUp() {
         mocks = MockitoAnnotations.openMocks(this);
         serviceWithSwitchOff = new CompetitionService(
-                profileRepository, competitionRepository, registrationRepository, userRepository, false);
+                profileRepository, competitionRepository, registrationRepository, userRepository, aiService, false);
         serviceWithSwitchOn = new CompetitionService(
-                profileRepository, competitionRepository, registrationRepository, userRepository, true);
+                profileRepository, competitionRepository, registrationRepository, userRepository, aiService, true);
     }
 
     @AfterEach

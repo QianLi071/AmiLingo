@@ -36,7 +36,8 @@ public final class ContestDtos {
             LocalDate registrationDeadline,
             @Min(value = 0, message = "Capacity cannot be negative") Integer capacity,
             String contact,
-            String description
+            String description,
+            String article
     ) {
     }
 
@@ -52,6 +53,7 @@ public final class ContestDtos {
             long registeredCount,
             String contact,
             String description,
+            String article,
             String createdBy,
             String createdByName,
             boolean mine,
@@ -81,6 +83,31 @@ public final class ContestDtos {
             String username,
             String status,
             LocalDateTime registeredAt
+    ) {
+    }
+
+    public record AiReportRequest(
+            @NotBlank(message = "Title is required") String title,
+            String category,
+            String organizer,
+            String location,
+            LocalDate contestDate,
+            LocalDate registrationDeadline,
+            @Min(value = 0, message = "Capacity cannot be negative") Integer capacity,
+            String contact,
+            String description,
+            String model
+    ) {
+    }
+
+    public record AiReportView(
+            String article
+    ) {
+    }
+
+    public record AiModelView(
+            java.util.List<String> models,
+            String defaultModel
     ) {
     }
 }

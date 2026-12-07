@@ -2,6 +2,9 @@ package com.amilingo.platform.module.contest.controller;
 
 import com.amilingo.platform.common.config.security.SecurityUtil;
 import com.amilingo.platform.common.dto.ApiResponse;
+import com.amilingo.platform.module.contest.dto.ContestDtos.AiModelView;
+import com.amilingo.platform.module.contest.dto.ContestDtos.AiReportRequest;
+import com.amilingo.platform.module.contest.dto.ContestDtos.AiReportView;
 import com.amilingo.platform.module.contest.dto.ContestDtos.CompetitionRequest;
 import com.amilingo.platform.module.contest.dto.ContestDtos.CompetitionView;
 import com.amilingo.platform.module.contest.dto.ContestDtos.ContestantView;
@@ -52,6 +55,22 @@ public class CompetitionController {
     public ApiResponse<CompetitionView> createCompetition(@Valid @RequestBody CompetitionRequest request) {
         return ApiResponse.ok("Competition published",
                 competitionService.createCompetition(SecurityUtil.getCurrentUserId(), request));
+    }
+
+    @GetMapping("/competitions/{id}")
+    public ApiResponse<CompetitionView> competition(@PathVariable("id") Long contestId) {
+        return ApiResponse.ok(competitionService.competition(SecurityUtil.getCurrentUserId(), contestId));
+    }
+
+    @GetMapping("/ai/models")
+    public ApiResponse<AiModelView> aiModels() {
+        return ApiResponse.ok(competitionService.aiModels(SecurityUtil.getCurrentUserId()));
+    }
+
+    @PostMapping("/ai/report")
+    public ApiResponse<AiReportView> generateReport(@Valid @RequestBody AiReportRequest request) {
+        return ApiResponse.ok("Report generated",
+                competitionService.generateReport(SecurityUtil.getCurrentUserId(), request));
     }
 
     @GetMapping("/competitions/mine")
