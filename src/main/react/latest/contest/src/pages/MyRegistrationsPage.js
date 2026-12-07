@@ -32,7 +32,9 @@ export default function MyRegistrationsPage() {
     setNotice("");
     contestApi.cancelRegistration(item.contestId)
       .then(() => {
-        setNotice(`Registration cancelled for “${item.contestTitle}”.`);
+        setNotice(item.status === "WAITLIST"
+          ? `You left the waitlist for “${item.contestTitle}”.`
+          : `Registration cancelled for “${item.contestTitle}”.`);
         // Refresh from the server so the status list stays authoritative.
         return contestApi.registrations()
           .then((data) => setItems(data || []))
@@ -43,6 +45,7 @@ export default function MyRegistrationsPage() {
   };
 
   const activeCount = items.filter((item) => item.status === "REGISTERED").length;
+  const waitlistCount = items.filter((item) => item.status === "WAITLIST").length;
 
   return (
     <>
@@ -50,7 +53,10 @@ export default function MyRegistrationsPage() {
         <div>
           <span className="eyebrow">MY REGISTRATIONS</span>
           <h1>My registrations</h1>
-          <p>All competitions you signed up for. Active registrations: {activeCount}.</p>
+          <p>
+            All competitions you signed up for. Active registrations: {activeCount}
+            {waitlistCount > 0 ? ` · Waitlisted: ${waitlistCount}` : ""}.
+          </p>
         </div>
         <a className="button ghost" href="#/competitions">Browse competitions</a>
       </header>
@@ -69,6 +75,7 @@ export default function MyRegistrationsPage() {
         <div className="sub-list">
           {items.map((item) => {
             const active = item.status === "REGISTERED";
+            const waitlisted = item.status === "WAITLIST";
             return (
               <article className="sub-card" key={item.id}>
                 <div>
@@ -77,17 +84,22 @@ export default function MyRegistrationsPage() {
                     {[item.category, item.organizer].filter(Boolean).join(" · ") || "Competition details unavailable"}
                     {` · Date ${formatDate(item.contestDate)}`}
                     {` · Deadline ${formatDate(item.registrationDeadline)}`}
+                    {item.cancellationDeadline ? ` · Cancel by ${formatDate(item.cancellationDeadline)}` : ""}
                   </p>
                 </div>
                 <div className="sub-actions">
-                  <span className={`pill ${active ? "" : "off"}`}>{active ? "Registered" : "Cancelled"}</span>
-                  {active && (
+                  <span className={`pill ${active ? "" : waitlisted ? "warn" : "off"}`}>
+                    {active ? "Registered" : waitlisted ? "Waitlist" : "Cancelled"}
+                  </span>
+                  {(active || waitlisted) && (
                     <button
                       className="button ghost"
                       onClick={() => cancel(item)}
                       disabled={pendingId === item.contestId}
                     >
-                      {pendingId === item.contestId ? "Working…" : "Cancel registration"}
+                      {pendingId === item.contestId
+                        ? "Working…"
+                        : waitlisted ? "Leave waitlist" : "Cancel registration"}
                     </button>
                   )}
                 </div>

@@ -2,12 +2,42 @@ import { useEffect, useState } from "react";
 import { contestApi } from "../api";
 import { formatDate, formatError } from "../utils/formatError";
 
+function icsDate(value) {
+  return value.replaceAll("-", "");
+}
+
+function buildCalendarFile(item) {
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+  const details = [item.organizer, item.location, item.contact].filter(Boolean).join(" · ");
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//AmiLingo//Contest//EN",
+    "BEGIN:VEVENT",
+    `UID:contest-${item.id}@amilingo`,
+    `DTSTAMP:${stamp}`,
+    `DTSTART;VALUE=DATE:${icsDate(item.contestDate)}`,
+    `SUMMARY:${item.title.replace(/[\r\n]+/g, " ")}`,
+    `LOCATION:${(item.location || "").replace(/[\r\n]+/g, " ")}`,
+    `DESCRIPTION:${details.replace(/[\r\n]+/g, " ")}`,
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].join("\r\n");
+}
+
 export default function CompetitionDetailPage({ profile, contestId }) {
   const [item, setItem] = useState(null);
+  const [related, setRelated] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [pending, setPending] = useState(false);
+  const [now, setNow] = useState(Date.now());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -28,11 +58,31 @@ export default function CompetitionDetailPage({ profile, contestId }) {
     };
   }, [contestId]);
 
+  const itemId = item?.id;
+  const itemCategory = item?.category;
+  useEffect(() => {
+    if (!itemId || !itemCategory) return undefined;
+    let cancelled = false;
+    contestApi.competitions()
+      .then((list) => {
+        if (cancelled) return;
+        setRelated((list || [])
+          .filter((entry) => entry.id !== itemId && entry.status !== "CANCELLED" && entry.category === itemCategory)
+          .slice(0, 3));
+      })
+      .catch(() => {
+        // Related competitions are optional.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [itemId, itemCategory]);
+
   const isStudent = profile?.role !== "TEACHER";
 
   const toggleRegistration = () => {
     if (!item || pending) return;
-    const cancelling = item.registeredByMe;
+    const cancelling = item.registeredByMe || item.waitlistedByMe;
     setPending(true);
     setError("");
     setNotice("");
@@ -45,12 +95,48 @@ export default function CompetitionDetailPage({ profile, contestId }) {
         setItem(data);
         setNotice(
           cancelling
-            ? "Registration cancelled."
-            : "Registered successfully. Please note the schedule."
+            ? item.waitlistedByMe
+              ? "You left the waitlist."
+              : "Registration cancelled."
+            : data.waitlistedByMe
+              ? "The competition is full. You are on the waitlist."
+              : "Registered successfully. Please note the schedule."
         );
       })
       .catch((err) => setError(formatError(err, "Action failed. Please try again.")))
       .finally(() => setPending(false));
+  };
+
+  const share = async () => {
+    if (!item) return;
+    const url = window.location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: item.title, url });
+        return;
+      } catch (_error) {
+        // Fall back to copying the link.
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setNotice("Link copied to clipboard.");
+    } catch (_error) {
+      window.prompt("Copy this link", url);
+    }
+  };
+
+  const downloadCalendar = () => {
+    if (!item?.contestDate) return;
+    const blob = new Blob([buildCalendarFile(item)], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${item.title.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.ics`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
   };
 
   if (loading) {
@@ -66,17 +152,34 @@ export default function CompetitionDetailPage({ profile, contestId }) {
     );
   }
 
-  const closed = item.deadlinePassed;
-  const full = item.full;
+  const closed = item.deadlinePassed || item.status !== "PUBLISHED";
+  const remainingDays = item.registrationDeadline
+    ? Math.ceil((new Date(`${item.registrationDeadline}T23:59:59`) - now) / 86_400_000)
+    : null;
+  const countdown = item.status !== "PUBLISHED"
+    ? "Registration closed"
+    : remainingDays == null
+      ? "Open until full"
+      : remainingDays < 0
+        ? "Registration closed"
+        : remainingDays === 0
+          ? "Closes today"
+          : `Closes in ${remainingDays} day${remainingDays === 1 ? "" : "s"}`;
   const body = item.article || item.description || "No report has been published for this competition yet.";
   const paragraphs = body.split(/\n{2,}/).filter((text) => text.trim());
+  const fillPercent = item.capacity
+    ? Math.min(100, Math.round((item.registeredCount / item.capacity) * 100))
+    : null;
 
   return (
     <>
       <a className="back-link" href="#/competitions">← Back to competitions</a>
 
       <header className="detail-hero">
-        <span className="tag">{item.category || "General"}</span>
+        <div className="detail-topline">
+          <span className="tag">{item.category || "General"}</span>
+          <span className={`countdown ${closed ? "off" : ""}`}>{countdown}</span>
+        </div>
         <h1>{item.title}</h1>
         <p className="detail-summary">{item.description || "No summary provided."}</p>
 
@@ -85,35 +188,71 @@ export default function CompetitionDetailPage({ profile, contestId }) {
           <div><span>Location</span><b>{item.location || "—"}</b></div>
           <div><span>Competition date</span><b>{formatDate(item.contestDate)}</b></div>
           <div><span>Registration deadline</span><b>{formatDate(item.registrationDeadline)}</b></div>
-          <div>
-            <span>Registered</span>
-            <b>{item.capacity == null ? item.registeredCount : `${item.registeredCount} / ${item.capacity}`}</b>
-          </div>
+          <div><span>Cancellation deadline</span><b>{formatDate(item.cancellationDeadline || item.registrationDeadline)}</b></div>
           <div><span>Contact</span><b>{item.contact || "—"}</b></div>
         </div>
 
+        <div className="capacity">
+          <div className="capacity-bar">
+            <span style={{ width: `${fillPercent == null ? 0 : fillPercent}%` }} />
+          </div>
+          <span className="count">
+            {item.capacity == null
+              ? `${item.registeredCount} registered · no capacity limit`
+              : `${item.registeredCount} / ${item.capacity} registered`}
+            {item.waitlistCount > 0 ? ` · ${item.waitlistCount} on waitlist` : ""}
+          </span>
+        </div>
+
+        {item.status === "CANCELLED" && (
+          <div className="notice danger" role="alert">This competition has been removed by the organizer.</div>
+        )}
+        {item.status === "CLOSED" && (
+          <div className="notice" role="status">Registration for this competition is closed.</div>
+        )}
         {error && <div className="notice danger" role="alert">{error}</div>}
         {notice && <div className="notice" role="status">{notice}</div>}
 
         <div className="detail-actions">
           <span className="count">Hosted by: {item.createdByName}</span>
-          {isStudent ? (
-            item.registeredByMe ? (
-              <button className="button ghost" onClick={toggleRegistration} disabled={pending}>
-                {pending ? "Working…" : "Cancel registration"}
-              </button>
+          <div className="detail-buttons">
+            <button className="button ghost small" type="button" onClick={share}>Share</button>
+            <button
+              className="button ghost small"
+              type="button"
+              onClick={downloadCalendar}
+              disabled={!item.contestDate}
+            >
+              Add to calendar
+            </button>
+            {isStudent ? (
+              item.registeredByMe || item.waitlistedByMe ? (
+                <button className="button ghost" onClick={toggleRegistration} disabled={pending}>
+                  {pending
+                    ? "Working…"
+                    : item.waitlistedByMe
+                      ? "Leave waitlist"
+                      : "Cancel registration"}
+                </button>
+              ) : (
+                <button
+                  className="button"
+                  onClick={toggleRegistration}
+                  disabled={pending || closed}
+                >
+                  {pending
+                    ? "Registering…"
+                    : closed
+                      ? "Registration closed"
+                      : item.full
+                        ? "Join waitlist"
+                        : "Register now"}
+                </button>
+              )
             ) : (
-              <button
-                className="button"
-                onClick={toggleRegistration}
-                disabled={pending || closed || full}
-              >
-                {pending ? "Registering…" : closed ? "Registration closed" : full ? "Full" : "Register now"}
-              </button>
-            )
-          ) : (
-            <a className="button ghost" href="#/mine">Manage my competitions</a>
-          )}
+              <a className="button ghost" href="#/mine">Manage my competitions</a>
+            )}
+          </div>
         </div>
       </header>
 
@@ -125,6 +264,21 @@ export default function CompetitionDetailPage({ profile, contestId }) {
           ))}
         </div>
       </article>
+
+      {related.length > 0 && (
+        <section className="related">
+          <h2>Related competitions</h2>
+          <div className="related-grid">
+            {related.map((entry) => (
+              <a className="related-card" key={entry.id} href={`#/competition?id=${entry.id}`}>
+                <span className="tag">{entry.category || "General"}</span>
+                <b>{entry.title}</b>
+                <span className="count">{formatDate(entry.contestDate)} · {entry.organizer || "—"}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
     </>
   );
 }

@@ -1,8 +1,11 @@
 package com.amilingo.platform.module.contest.entity;
 
 import com.amilingo.platform.common.util.Snowflake;
+import com.amilingo.platform.module.contest.enums.CompetitionStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Lob;
@@ -53,6 +56,14 @@ public class Competition {
     @Column(name = "registration_deadline")
     private LocalDate registrationDeadline;
 
+    /** 学生最晚可以取消报名的日期；为空时以报名截止日期为准。 */
+    @Column(name = "cancellation_deadline")
+    private LocalDate cancellationDeadline;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false, length = 16)
+    private CompetitionStatus status;
+
     @Column(name = "capacity")
     private Integer capacity;
 
@@ -82,6 +93,9 @@ public class Competition {
     void prePersist() {
         if (id == null) {
             id = Snowflake.nextId();
+        }
+        if (status == null) {
+            status = CompetitionStatus.PUBLISHED;
         }
         LocalDateTime now = LocalDateTime.now();
         if (createdAt == null) {

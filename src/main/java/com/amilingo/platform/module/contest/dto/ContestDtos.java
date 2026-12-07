@@ -1,12 +1,15 @@
 package com.amilingo.platform.module.contest.dto;
 
 import com.amilingo.platform.module.contest.enums.ContestRole;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /** 竞赛区对外传输对象，ID 统一以字符串返回，避免前端精度丢失。 */
 public final class ContestDtos {
@@ -28,16 +31,21 @@ public final class ContestDtos {
     }
 
     public record CompetitionRequest(
-            @NotBlank(message = "Title is required") String title,
-            String category,
-            String organizer,
-            String location,
+            @NotBlank(message = "Title is required")
+            @Size(max = 200, message = "Title must be at most 200 characters") String title,
+            @Size(max = 64, message = "Category must be at most 64 characters") String category,
+            @Size(max = 200, message = "Organizer must be at most 200 characters") String organizer,
+            @Size(max = 200, message = "Location must be at most 200 characters") String location,
             LocalDate contestDate,
             LocalDate registrationDeadline,
-            @Min(value = 0, message = "Capacity cannot be negative") Integer capacity,
-            String contact,
-            String description,
-            String article
+            LocalDate cancellationDeadline,
+            @Min(value = 0, message = "Capacity cannot be negative")
+            @Max(value = 1_000_000, message = "Capacity is too large") Integer capacity,
+            @Size(max = 200, message = "Contact must be at most 200 characters") String contact,
+            @Size(max = 4_000, message = "Description must be at most 4000 characters") String description,
+            @Size(max = 20_000, message = "Report must be at most 20000 characters") String article,
+            /** true 表示仅保存为草稿，暂不向学生公开。 */
+            Boolean draft
     ) {
     }
 
@@ -49,8 +57,10 @@ public final class ContestDtos {
             String location,
             LocalDate contestDate,
             LocalDate registrationDeadline,
+            LocalDate cancellationDeadline,
             Integer capacity,
             long registeredCount,
+            long waitlistCount,
             String contact,
             String description,
             String article,
@@ -58,8 +68,11 @@ public final class ContestDtos {
             String createdByName,
             boolean mine,
             boolean registeredByMe,
+            boolean waitlistedByMe,
+            String myRegistrationStatus,
             boolean full,
             boolean deadlinePassed,
+            String status,
             LocalDateTime createdAt
     ) {
     }
@@ -72,6 +85,7 @@ public final class ContestDtos {
             String organizer,
             LocalDate contestDate,
             LocalDate registrationDeadline,
+            LocalDate cancellationDeadline,
             String status,
             LocalDateTime createdAt
     ) {
@@ -87,27 +101,68 @@ public final class ContestDtos {
     }
 
     public record AiReportRequest(
-            @NotBlank(message = "Title is required") String title,
-            String category,
-            String organizer,
-            String location,
+            @NotBlank(message = "Title is required")
+            @Size(max = 200, message = "Title must be at most 200 characters") String title,
+            @Size(max = 64) String category,
+            @Size(max = 200) String organizer,
+            @Size(max = 200) String location,
             LocalDate contestDate,
             LocalDate registrationDeadline,
             @Min(value = 0, message = "Capacity cannot be negative") Integer capacity,
-            String contact,
-            String description,
-            String model
+            @Size(max = 200) String contact,
+            @Size(max = 4_000, message = "Description must be at most 4000 characters") String description,
+            String model,
+            /** en / zh — output language. */
+            String language,
+            /** formal / friendly / energetic — writing tone. */
+            String tone,
+            /** short / medium / long — approximate length. */
+            String length
     ) {
     }
 
     public record AiReportView(
-            String article
+            String article,
+            boolean fallback
+    ) {
+    }
+
+    public record ArticleVersionView(
+            String id,
+            String article,
+            String createdBy,
+            LocalDateTime createdAt
+    ) {
+    }
+
+    public record CompetitionPage(
+            List<CompetitionView> items,
+            long total,
+            int page,
+            int size,
+            List<String> categories
     ) {
     }
 
     public record AiModelView(
             java.util.List<String> models,
             String defaultModel
+    ) {
+    }
+
+    public record NotificationView(
+            String id,
+            String contestId,
+            String type,
+            String message,
+            boolean read,
+            LocalDateTime createdAt
+    ) {
+    }
+
+    public record NotificationSummary(
+            List<NotificationView> items,
+            long unread
     ) {
     }
 }

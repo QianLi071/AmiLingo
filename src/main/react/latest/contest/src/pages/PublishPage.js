@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { contestApi } from "../api";
-import { formatError } from "../utils/formatError";
+import { formatDateTime, formatError } from "../utils/formatError";
 
 const EMPTY_FORM = {
   title: "",
@@ -9,20 +9,43 @@ const EMPTY_FORM = {
   location: "",
   contestDate: "",
   registrationDeadline: "",
+  cancellationDeadline: "",
   capacity: "",
   contact: "",
   description: "",
   article: "",
 };
 
-export default function PublishPage({ onPublished }) {
+const LANGUAGES = [
+  ["en", "English"],
+  ["zh", "中文"],
+];
+const TONES = [
+  ["formal", "Formal"],
+  ["friendly", "Friendly"],
+  ["energetic", "Energetic"],
+];
+const LENGTHS = [
+  ["short", "Short"],
+  ["medium", "Medium"],
+  ["long", "Long"],
+];
+
+export default function PublishPage({ contestId }) {
   const [form, setForm] = useState(EMPTY_FORM);
+  const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [loading, setLoading] = useState(Boolean(contestId));
   const [submitting, setSubmitting] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [models, setModels] = useState([]);
   const [model, setModel] = useState("");
+  const [language, setLanguage] = useState("en");
+  const [tone, setTone] = useState("formal");
+  const [length, setLength] = useState("medium");
+  const [versions, setVersions] = useState([]);
+  const [showVersions, setShowVersions] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -41,17 +64,76 @@ export default function PublishPage({ onPublished }) {
     };
   }, []);
 
+  useEffect(() => {
+    if (!contestId) return undefined;
+    let cancelled = false;
+    setLoading(true);
+    contestApi.competition(contestId)
+      .then((item) => {
+        if (cancelled) return;
+        setStatus(item.status || "");
+        setForm({
+          title: item.title || "",
+          category: item.category || "",
+          organizer: item.organizer || "",
+          location: item.location || "",
+          contestDate: item.contestDate || "",
+          registrationDeadline: item.registrationDeadline || "",
+          cancellationDeadline: item.cancellationDeadline || "",
+          capacity: item.capacity == null ? "" : String(item.capacity),
+          contact: item.contact || "",
+          description: item.description || "",
+          article: item.article || "",
+        });
+      })
+      .catch((err) => {
+        if (!cancelled) setError(formatError(err, "Unable to load this competition."));
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    contestApi.articleVersions(contestId)
+      .then((data) => {
+        if (!cancelled) setVersions(data || []);
+      })
+      .catch(() => {
+        // Version history is optional.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [contestId]);
+
   const update = (key) => (event) => {
     setForm((current) => ({ ...current, [key]: event.target.value }));
   };
 
-  const toPayload = () => ({
+  const toPayload = (draft) => ({
     ...form,
     title: form.title.trim(),
     capacity: form.capacity === "" ? null : Number(form.capacity),
     contestDate: form.contestDate || null,
     registrationDeadline: form.registrationDeadline || null,
+    cancellationDeadline: form.cancellationDeadline || null,
+    draft: Boolean(draft),
   });
+
+  const validate = () => {
+    if (!form.title.trim()) {
+      setError("Please enter a competition title.");
+      return false;
+    }
+    if (form.contestDate && form.registrationDeadline && form.registrationDeadline > form.contestDate) {
+      setError("The registration deadline cannot be later than the competition date.");
+      return false;
+    }
+    if (form.cancellationDeadline && form.registrationDeadline
+        && form.cancellationDeadline > form.registrationDeadline) {
+      setError("The cancellation deadline cannot be later than the registration deadline.");
+      return false;
+    }
+    return true;
+  };
 
   const generateReport = () => {
     if (!form.title.trim()) {
@@ -61,55 +143,97 @@ export default function PublishPage({ onPublished }) {
     setGenerating(true);
     setError("");
     setNotice("");
-    contestApi.generateReport({ ...toPayload(), model: model || null })
+    contestApi.generateReport({ ...toPayload(false), model: model || null, language, tone, length })
       .then((data) => {
         setForm((current) => ({ ...current, article: data.article || "" }));
-        setNotice(`AI report generated${model ? ` with ${model}` : ""}. You can edit it before publishing.`);
+        setNotice(
+          data.fallback
+            ? "AI service is unavailable right now, so a template draft was inserted. You can edit it before publishing."
+            : `AI report generated${model ? ` with ${model}` : ""}. You can edit it before publishing.`
+        );
       })
       .catch((err) => setError(formatError(err, "Unable to generate the report. Please try again.")))
       .finally(() => setGenerating(false));
   };
 
-  const submit = (event) => {
-    event.preventDefault();
+  const save = (draft) => {
+    if (!validate()) return;
+    setSubmitting(true);
     setError("");
     setNotice("");
-
-    if (!form.title.trim()) {
-      setError("Please enter a competition title.");
-      return;
-    }
-    if (form.contestDate && form.registrationDeadline && form.registrationDeadline > form.contestDate) {
-      setError("The registration deadline cannot be later than the competition date.");
-      return;
-    }
-
-    setSubmitting(true);
-    contestApi.createCompetition(toPayload())
-      .then(() => {
-        setForm(EMPTY_FORM);
-        setNotice("Competition published.");
-        onPublished?.();
+    const payload = toPayload(draft);
+    const action = contestId
+      ? contestApi.updateCompetition(contestId, payload)
+      : contestApi.createCompetition(payload);
+    action
+      .then((item) => {
+        if (item?.status === "DRAFT") {
+          setStatus("DRAFT");
+          setNotice("Draft saved. You can publish it whenever you are ready.");
+          if (contestId) {
+            setVersions((current) => current);
+          } else {
+            window.location.hash = `#/publish?id=${item.id}`;
+          }
+          return;
+        }
+        setNotice(contestId ? "Competition updated." : "Competition published.");
+        window.location.hash = `#/competition?id=${item.id}`;
       })
       .catch((err) => setError(formatError(err)))
       .finally(() => setSubmitting(false));
   };
 
+  const publishNow = () => {
+    if (!validate()) return;
+    setSubmitting(true);
+    setError("");
+    setNotice("");
+    contestApi.updateCompetition(contestId, toPayload(false))
+      .then(() => contestApi.publishCompetition(contestId))
+      .then((item) => {
+        setNotice("Competition published.");
+        window.location.hash = `#/competition?id=${item.id}`;
+      })
+      .catch((err) => setError(formatError(err, "Unable to publish the competition.")))
+      .finally(() => setSubmitting(false));
+  };
+
+  const restoreVersion = (version) => {
+    setForm((current) => ({ ...current, article: version.article }));
+    setNotice("Version restored into the editor. Save changes to apply it.");
+  };
+
+  if (loading) {
+    return <div className="empty"><strong>Loading competition…</strong></div>;
+  }
+
+  const isDraft = status === "DRAFT";
+
   return (
     <>
       <header className="page-header">
         <div>
-          <span className="eyebrow">PUBLISH · COMPETITION</span>
-          <h1>Publish a competition</h1>
-          <p>Fill in the details below. Students will see it on the competition board and can register.</p>
+          <span className="eyebrow">{contestId ? "EDIT · COMPETITION" : "PUBLISH · COMPETITION"}</span>
+          <h1>{contestId ? "Edit competition" : "Publish a competition"}</h1>
+          <p>
+            {contestId
+              ? "Update the details below. Changes are visible to students immediately."
+              : "Fill in the details below. Students will see it on the competition board and can register."}
+          </p>
         </div>
         <a className="button ghost" href="#/mine">My competitions</a>
       </header>
 
       {error && <div className="notice danger" role="alert">{error}</div>}
       {notice && <div className="notice" role="status">{notice}</div>}
+      {isDraft && (
+        <div className="notice" role="status">
+          This competition is a draft and is not visible to students yet.
+        </div>
+      )}
 
-      <form className="form-card" onSubmit={submit}>
+      <form className="form-card" onSubmit={(event) => { event.preventDefault(); save(false); }}>
         <div className="form-grid">
           <div className="field full">
             <label htmlFor="title">Competition title *</label>
@@ -139,13 +263,18 @@ export default function PublishPage({ onPublished }) {
             <label htmlFor="registrationDeadline">Registration deadline</label>
             <input id="registrationDeadline" type="date" value={form.registrationDeadline} onChange={update("registrationDeadline")} />
           </div>
+          <div className="field">
+            <label htmlFor="cancellationDeadline">Cancellation deadline</label>
+            <input id="cancellationDeadline" type="date" value={form.cancellationDeadline} onChange={update("cancellationDeadline")} />
+            <span className="field-hint">Optional. Defaults to the registration deadline.</span>
+          </div>
           <div className="field full">
             <label htmlFor="contact">Contact</label>
             <input id="contact" value={form.contact} onChange={update("contact")} placeholder="Email / phone / group chat" maxLength={200} />
           </div>
           <div className="field full">
             <label htmlFor="description">Short description</label>
-            <textarea id="description" value={form.description} onChange={update("description")} placeholder="A short summary shown on the competition card…" />
+            <textarea id="description" value={form.description} onChange={update("description")} placeholder="A short summary shown on the competition card…" maxLength={4000} />
           </div>
           <div className="field full">
             <div className="field-head">
@@ -163,13 +292,22 @@ export default function PublishPage({ onPublished }) {
                     ))}
                   </select>
                 )}
+                <select value={language} onChange={(event) => setLanguage(event.target.value)} aria-label="Language" disabled={generating || submitting}>
+                  {LANGUAGES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </select>
+                <select value={tone} onChange={(event) => setTone(event.target.value)} aria-label="Tone" disabled={generating || submitting}>
+                  {TONES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </select>
+                <select value={length} onChange={(event) => setLength(event.target.value)} aria-label="Length" disabled={generating || submitting}>
+                  {LENGTHS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </select>
                 <button
                   type="button"
                   className="button ghost small"
                   onClick={generateReport}
                   disabled={generating || submitting}
                 >
-                  {generating ? "Generating…" : "Generate with AI"}
+                  {generating ? "Generating…" : form.article ? "Regenerate with AI" : "Generate with AI"}
                 </button>
               </div>
             </div>
@@ -178,23 +316,77 @@ export default function PublishPage({ onPublished }) {
               className="tall"
               value={form.article}
               onChange={update("article")}
-              placeholder="Click “Generate with AI” to draft a formal English report, or write it yourself…"
+              maxLength={20000}
+              placeholder="Click “Generate with AI” to draft a formal report, or write it yourself…"
             />
             <span className="field-hint">Shown on the competition detail page. You can edit the AI draft freely.</span>
           </div>
+
+          {contestId && versions.length > 0 && (
+            <div className="field full">
+              <div className="field-head">
+                <label>Version history</label>
+                <button
+                  type="button"
+                  className="button ghost small"
+                  onClick={() => setShowVersions((open) => !open)}
+                >
+                  {showVersions ? "Hide versions" : `Show versions (${versions.length})`}
+                </button>
+              </div>
+              {showVersions && (
+                <ul className="version-list">
+                  {versions.map((version) => (
+                    <li key={version.id}>
+                      <span>{formatDateTime(version.createdAt)} · {version.createdBy}</span>
+                      <button type="button" className="button ghost small" onClick={() => restoreVersion(version)}>
+                        Restore
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
         </div>
+
         <div className="form-actions">
-          <button className="button" type="submit" disabled={submitting || generating}>
-            {submitting ? "Publishing…" : "Publish"}
-          </button>
-          <button
-            className="button ghost"
-            type="button"
-            onClick={() => setForm(EMPTY_FORM)}
-            disabled={submitting || generating}
-          >
-            Clear
-          </button>
+          {isDraft ? (
+            <>
+              <button className="button" type="button" onClick={publishNow} disabled={submitting || generating}>
+                {submitting ? "Publishing…" : "Publish now"}
+              </button>
+              <button className="button ghost" type="submit" disabled={submitting || generating}>
+                {submitting ? "Saving…" : "Save draft"}
+              </button>
+            </>
+          ) : (
+            <button className="button" type="submit" disabled={submitting || generating}>
+              {submitting
+                ? (contestId ? "Saving…" : "Publishing…")
+                : (contestId ? "Save changes" : "Publish")}
+            </button>
+          )}
+          {!contestId && (
+            <>
+              <button
+                className="button ghost"
+                type="button"
+                onClick={() => save(true)}
+                disabled={submitting || generating}
+              >
+                Save as draft
+              </button>
+              <button
+                className="button ghost"
+                type="button"
+                onClick={() => setForm(EMPTY_FORM)}
+                disabled={submitting || generating}
+              >
+                Clear
+              </button>
+            </>
+          )}
         </div>
       </form>
     </>

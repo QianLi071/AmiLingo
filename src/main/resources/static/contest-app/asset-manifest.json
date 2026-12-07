@@ -1,11 +1,11 @@
 {
   "files": {
-    "main.css": "/contest-app/static/css/main.f0eeb31a.css",
-    "main.js": "/contest-app/static/js/main.435d5250.js",
+    "main.css": "/contest-app/static/css/main.b38c0c06.css",
+    "main.js": "/contest-app/static/js/main.b878e986.js",
     "index.html": "/contest-app/index.html"
   },
   "entrypoints": [
-    "static/css/main.f0eeb31a.css",
-    "static/js/main.435d5250.js"
+    "static/css/main.b38c0c06.css",
+    "static/js/main.b878e986.js"
   ]
 }
