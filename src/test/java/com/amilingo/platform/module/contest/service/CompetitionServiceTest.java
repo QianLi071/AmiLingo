@@ -81,7 +81,7 @@ class CompetitionServiceTest {
         when(profileRepository.findByUserId(1L)).thenReturn(Optional.of(profile(ContestRole.STUDENT)));
         Competition expired = Competition.builder()
                 .id(9L)
-                .title("已截止比赛")
+                .title("Closed competition")
                 .registrationDeadline(LocalDate.now().minusDays(1))
                 .build();
         when(competitionRepository.findByIdForUpdate(9L)).thenReturn(Optional.of(expired));
@@ -97,7 +97,7 @@ class CompetitionServiceTest {
         when(profileRepository.findByUserId(1L)).thenReturn(Optional.of(profile(ContestRole.STUDENT)));
         Competition full = Competition.builder()
                 .id(9L)
-                .title("名额已满比赛")
+                .title("Full competition")
                 .capacity(1)
                 .registrationDeadline(LocalDate.now().plusDays(1))
                 .build();

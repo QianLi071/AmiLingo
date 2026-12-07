@@ -39,7 +39,7 @@ public class CompetitionController {
 
     @PutMapping("/profile")
     public ApiResponse<ProfileView> updateProfile(@Valid @RequestBody UpdateProfileRequest request) {
-        return ApiResponse.ok("身份已更新",
+        return ApiResponse.ok("Role updated",
                 competitionService.updateProfile(SecurityUtil.getCurrentUserId(), request.role()));
     }
 
@@ -50,7 +50,7 @@ public class CompetitionController {
 
     @PostMapping("/competitions")
     public ApiResponse<CompetitionView> createCompetition(@Valid @RequestBody CompetitionRequest request) {
-        return ApiResponse.ok("比赛已发布",
+        return ApiResponse.ok("Competition published",
                 competitionService.createCompetition(SecurityUtil.getCurrentUserId(), request));
     }
 
@@ -66,13 +66,13 @@ public class CompetitionController {
 
     @PostMapping("/competitions/{id}/register")
     public ApiResponse<RegistrationView> register(@PathVariable("id") Long contestId) {
-        return ApiResponse.ok("报名成功",
+        return ApiResponse.ok("Registered successfully",
                 competitionService.register(SecurityUtil.getCurrentUserId(), contestId));
     }
 
     @DeleteMapping("/competitions/{id}/registration")
     public ApiResponse<RegistrationView> cancelRegistration(@PathVariable("id") Long contestId) {
-        return ApiResponse.ok("已取消报名",
+        return ApiResponse.ok("Registration cancelled",
                 competitionService.cancelRegistration(SecurityUtil.getCurrentUserId(), contestId));
     }
 

@@ -1,9 +1,9 @@
-/** 主站登录页地址，携带登录后的回跳地址。 */
+/** Main-site login URL with a post-login return path. */
 export function buildLoginUrl(current) {
   return `/login?redirect=${encodeURIComponent(current || "/")}`;
 }
 
-/** 是否已在登录页，避免 401 时反复跳转。 */
+/** Whether we are already on the login page, to avoid redirect loops on 401. */
 export function isLoginPath(pathname) {
   return String(pathname || "").startsWith("/login");
 }

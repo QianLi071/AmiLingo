@@ -35,42 +35,45 @@ public class ContestSeedLoader implements ApplicationRunner {
         LocalDate today = LocalDate.now();
         List<Competition> seeds = List.of(
                 Competition.builder()
-                        .title("全国大学生英语演讲大赛（校赛）")
-                        .category("演讲")
-                        .organizer("AmiLingo 学术中心")
-                        .location("线上初赛 + 线下决赛")
+                        .title("National College English Speech Contest (Campus Round)")
+                        .category("Speech")
+                        .organizer("AmiLingo Academic Center")
+                        .location("Online preliminary + on-site final")
                         .contestDate(today.plusDays(30))
                         .registrationDeadline(today.plusDays(12))
                         .capacity(120)
                         .contact("contest@amilingo.example")
-                        .description("面向全校学生的英语演讲比赛，主题为「语言与未来」。初赛提交 3 分钟演讲视频，"
-                                + "入围者参加线下决赛。优秀选手将获得证书与奖学金推荐资格。")
+                        .description("An English speech contest open to all students, themed \"Language and the Future\". "
+                                + "Submit a 3-minute speech video for the preliminary round; finalists compete on site. "
+                                + "Outstanding speakers receive certificates and scholarship recommendations.")
                         .createdBy(0L)
                         .build(),
                 Competition.builder()
-                        .title("多语种翻译挑战赛")
-                        .category("翻译")
-                        .organizer("外国语学院")
-                        .location("教学楼 B203")
+                        .title("Multilingual Translation Challenge")
+                        .category("Translation")
+                        .organizer("School of Foreign Languages")
+                        .location("Building B203")
                         .contestDate(today.plusDays(45))
                         .registrationDeadline(today.plusDays(20))
                         .capacity(60)
                         .contact("translation@amilingo.example")
-                        .description("中英日韩四语种互译挑战，涵盖文学、商务与科技三类文本。比赛为个人赛，"
-                                + "现场限时完成翻译任务，评委从准确性、流畅度与文采三个维度评分。")
+                        .description("A Chinese-English-Japanese-Korean translation challenge covering literary, business, "
+                                + "and technical texts. This is an individual event: translate under time pressure on site, "
+                                + "judged on accuracy, fluency, and style.")
                         .createdBy(0L)
                         .build(),
                 Competition.builder()
-                        .title("校园写作马拉松")
-                        .category("写作")
-                        .organizer("AmiLingo 写作工坊")
-                        .location("图书馆创客空间")
+                        .title("Campus Writing Marathon")
+                        .category("Writing")
+                        .organizer("AmiLingo Writing Studio")
+                        .location("Library Makerspace")
                         .contestDate(today.plusDays(60))
                         .registrationDeadline(today.plusDays(35))
                         .capacity(40)
                         .contact("writing@amilingo.example")
-                        .description("连续 6 小时的写作挑战，任选短篇小说、散文或评论写作。现场提供写作指导与茶歇，"
-                                + "完赛者可获得电子证书，前三名作品将收录进校园文集。")
+                        .description("A 6-hour writing challenge. Choose short fiction, personal essays, or criticism. "
+                                + "On-site coaching and refreshments are provided. Finishers receive an e-certificate, "
+                                + "and the top three works are included in the campus anthology.")
                         .createdBy(0L)
                         .build()
         );

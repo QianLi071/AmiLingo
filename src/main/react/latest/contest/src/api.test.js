@@ -8,7 +8,7 @@ describe("contestApi", () => {
     jest.restoreAllMocks();
   });
 
-  test("成功响应解包 ApiResponse.data", async () => {
+  test("unwraps ApiResponse.data on success", async () => {
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
       status: 200,
@@ -22,13 +22,13 @@ describe("contestApi", () => {
     );
   });
 
-  test("业务失败时抛出服务端消息", async () => {
+  test("throws the server message on business failure", async () => {
     global.fetch = jest.fn().mockResolvedValue({
       ok: false,
       status: 400,
-      json: async () => ({ success: false, message: "名额已满" }),
+      json: async () => ({ success: false, message: "Registration is full" }),
     });
 
-    await expect(contestApi.register("9")).rejects.toThrow("名额已满");
+    await expect(contestApi.register("9")).rejects.toThrow("Registration is full");
   });
 });

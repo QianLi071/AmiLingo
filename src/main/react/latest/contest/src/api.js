@@ -1,16 +1,16 @@
 /**
- * 竞赛区 API 客户端，对应后端 com.amilingo.platform.module.contest.controller.CompetitionController：
- *   GET    /api/v1/contest/profile                                竞赛区身份
- *   PUT    /api/v1/contest/profile                                切换身份 { role: STUDENT | TEACHER }
- *   GET    /api/v1/contest/competitions                           比赛列表
- *   POST   /api/v1/contest/competitions                           发布比赛（老师）
- *   GET    /api/v1/contest/competitions/mine                      我发布的比赛（老师）
- *   GET    /api/v1/contest/competitions/{id}/registrations        报名名单（发布者）
- *   POST   /api/v1/contest/competitions/{id}/register             报名（学生）
- *   DELETE /api/v1/contest/competitions/{id}/registration         取消报名（学生）
- *   GET    /api/v1/contest/registrations                          我的报名（学生）
+ * Contest API client for com.amilingo.platform.module.contest.controller.CompetitionController:
+ *   GET    /api/v1/contest/profile                                contest profile
+ *   PUT    /api/v1/contest/profile                                switch role { role: STUDENT | TEACHER }
+ *   GET    /api/v1/contest/competitions                           competition list
+ *   POST   /api/v1/contest/competitions                           publish a competition (teacher)
+ *   GET    /api/v1/contest/competitions/mine                      my competitions (teacher)
+ *   GET    /api/v1/contest/competitions/{id}/registrations        registrant list (publisher)
+ *   POST   /api/v1/contest/competitions/{id}/register             register (student)
+ *   DELETE /api/v1/contest/competitions/{id}/registration         cancel registration (student)
+ *   GET    /api/v1/contest/registrations                          my registrations (student)
  *
- * 登录凭证由服务端 HttpOnly Cookie（access_token）携带，前端只需 same-origin 请求。
+ * Auth is carried by the server-side HttpOnly cookie (access_token); the client only sends same-origin requests.
  */
 
 import { buildLoginUrl, isLoginPath } from "./utils/authRedirect";
@@ -25,7 +25,7 @@ async function request(path, { method = "GET", body } = {}) {
     body: body ? JSON.stringify(body) : undefined,
   });
 
-  // 登录态失效：跳回主站登录页，并带上当前地址用于登录后回跳。
+  // Session expired: go back to the main login page with a return URL.
   if (response.status === 401 && !isLoginPath(window.location.pathname)) {
     const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     window.location.assign(buildLoginUrl(current));
@@ -35,11 +35,11 @@ async function request(path, { method = "GET", body } = {}) {
   try {
     payload = await response.json();
   } catch (_error) {
-    // 204 等无 JSON 响应
+    // 204 and other responses without a JSON body
   }
 
   if (!response.ok || (payload && payload.success === false)) {
-    const error = new Error((payload && payload.message) || `请求失败（${response.status}）`);
+    const error = new Error((payload && payload.message) || `Request failed (${response.status})`);
     error.status = response.status;
     throw error;
   }

@@ -23,18 +23,18 @@ public final class ContestDtos {
     }
 
     public record UpdateProfileRequest(
-            @NotNull(message = "身份不能为空") ContestRole role
+            @NotNull(message = "Role is required") ContestRole role
     ) {
     }
 
     public record CompetitionRequest(
-            @NotBlank(message = "比赛标题不能为空") String title,
+            @NotBlank(message = "Title is required") String title,
             String category,
             String organizer,
             String location,
             LocalDate contestDate,
             LocalDate registrationDeadline,
-            @Min(value = 0, message = "名额不能为负数") Integer capacity,
+            @Min(value = 0, message = "Capacity cannot be negative") Integer capacity,
             String contact,
             String description
     ) {

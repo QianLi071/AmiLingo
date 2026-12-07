@@ -40,13 +40,13 @@ export default function CompetitionsPage({ profile }) {
       .then(() => {
         setNotice(
           cancelling
-            ? `已取消「${item.title}」的报名。`
-            : `报名成功：「${item.title}」，请留意比赛时间。`
+            ? `Registration cancelled for “${item.title}”.`
+            : `Registered for “${item.title}”. Please note the schedule.`
         );
-        // 以服务端为准刷新报名人数与状态，避免本地拼接产生偏差。
+        // Refresh from the server so counts and flags stay authoritative.
         return refresh({ silent: true });
       })
-      .catch((err) => setError(formatError(err, "操作失败，请稍后重试。")))
+      .catch((err) => setError(formatError(err, "Action failed. Please try again.")))
       .finally(() => setPendingId(null));
   };
 
@@ -55,15 +55,15 @@ export default function CompetitionsPage({ profile }) {
       <header className="page-header">
         <div>
           <span className="eyebrow">CONTEST · COMPETITIONS</span>
-          <h1>{isStudent ? "发现比赛，报名参加" : "比赛资讯与报名情况"}</h1>
+          <h1>{isStudent ? "Discover competitions and sign up" : "Competition updates and registrations"}</h1>
           <p>
             {isStudent
-              ? "浏览学校与机构发布的比赛，选择感兴趣的项目报名，报名后可随时取消。"
-              : "查看已发布的比赛和实时报名人数，切换到「我发布的」即可管理自己发布的比赛。"}
+              ? "Browse competitions posted by schools and organizations, register for the ones you like, and cancel anytime."
+              : "See published competitions and live registration counts. Open “My competitions” to manage the ones you posted."}
           </p>
         </div>
         <button className="button ghost" onClick={() => refresh()} disabled={loading}>
-          刷新
+          Refresh
         </button>
       </header>
 
@@ -73,25 +73,25 @@ export default function CompetitionsPage({ profile }) {
       <div className="toolbar">
         <input
           type="search"
-          placeholder="搜索比赛名称 / 主办方 / 地点"
+          placeholder="Search by title, organizer, or location"
           value={keyword}
           onChange={(event) => setKeyword(event.target.value)}
         />
         <select value={category} onChange={(event) => setCategory(event.target.value)}>
-          <option value="ALL">全部类别</option>
+          <option value="ALL">All categories</option>
           {categories.map((value) => (
             <option key={value} value={value}>{value}</option>
           ))}
         </select>
-        <span className="count">共 {visible.length} 场比赛</span>
+        <span className="count">{visible.length} competition{visible.length === 1 ? "" : "s"}</span>
       </div>
 
       {loading ? (
-        <div className="empty"><strong>正在加载比赛…</strong></div>
+        <div className="empty"><strong>Loading competitions…</strong></div>
       ) : visible.length === 0 ? (
         <div className="empty">
-          <strong>没有找到匹配的比赛</strong>
-          <p>{items.length === 0 ? "稍后再来看看，或请老师在「发布比赛」中创建。" : "换个关键词或类别试试。"}</p>
+          <strong>No matching competitions</strong>
+          <p>{items.length === 0 ? "Check back later, or ask a teacher to publish one." : "Try a different keyword or category."}</p>
         </div>
       ) : (
         <div className="card-grid">
@@ -101,31 +101,31 @@ export default function CompetitionsPage({ profile }) {
             return (
               <article className="event-card" key={item.id}>
                 <div className="event-top">
-                  <span className="tag">{item.category || "综合"}</span>
+                  <span className="tag">{item.category || "General"}</span>
                   <span className={`pill ${status.cls}`}>{status.text}</span>
                 </div>
                 <h2>{item.title}</h2>
-                <p className="desc">{item.description || "暂无比赛简介。"}</p>
+                <p className="desc">{item.description || "No description provided."}</p>
                 <dl>
-                  <div><dt>主办方</dt><dd>{item.organizer || "—"}</dd></div>
-                  <div><dt>地点</dt><dd>{item.location || "—"}</dd></div>
-                  <div><dt>比赛日期</dt><dd>{formatDate(item.contestDate)}</dd></div>
-                  <div><dt>报名截止</dt><dd>{formatDate(item.registrationDeadline)}</dd></div>
+                  <div><dt>Organizer</dt><dd>{item.organizer || "—"}</dd></div>
+                  <div><dt>Location</dt><dd>{item.location || "—"}</dd></div>
+                  <div><dt>Date</dt><dd>{formatDate(item.contestDate)}</dd></div>
+                  <div><dt>Deadline</dt><dd>{formatDate(item.registrationDeadline)}</dd></div>
                   <div>
-                    <dt>报名人数</dt>
-                    <dd>{item.capacity == null ? `${item.registeredCount} 人` : `${item.registeredCount} / ${item.capacity}`}</dd>
+                    <dt>Registered</dt>
+                    <dd>{item.capacity == null ? `${item.registeredCount}` : `${item.registeredCount} / ${item.capacity}`}</dd>
                   </div>
-                  <div><dt>联系方式</dt><dd>{item.contact || "—"}</dd></div>
+                  <div><dt>Contact</dt><dd>{item.contact || "—"}</dd></div>
                 </dl>
                 <div className="card-foot">
                   <span className="count">
-                    发布者：{item.createdByName}
-                    {item.mine ? "（我）" : ""}
+                    Hosted by: {item.createdByName}
+                    {item.mine ? " (you)" : ""}
                   </span>
                   {isStudent ? (
                     item.registeredByMe ? (
                       <button className="button ghost" onClick={() => toggleRegistration(item)} disabled={pending}>
-                        {pending ? "处理中…" : "取消报名"}
+                        {pending ? "Working…" : "Cancel registration"}
                       </button>
                     ) : (
                       <button
@@ -134,16 +134,16 @@ export default function CompetitionsPage({ profile }) {
                         disabled={pending || item.deadlinePassed || item.full}
                       >
                         {pending
-                          ? "报名中…"
+                          ? "Registering…"
                           : item.deadlinePassed
-                            ? "报名已截止"
+                            ? "Registration closed"
                             : item.full
-                              ? "名额已满"
-                              : "立即报名"}
+                              ? "Full"
+                              : "Register now"}
                       </button>
                     )
                   ) : (
-                    <a className="button ghost" href="#/mine">管理我的比赛</a>
+                    <a className="button ghost" href="#/mine">Manage my competitions</a>
                   )}
                 </div>
               </article>
@@ -156,8 +156,7 @@ export default function CompetitionsPage({ profile }) {
 }
 
 function statusOf(item) {
-  if (item.deadlinePassed) return { text: "报名已截止", cls: "off" };
-  if (item.full) return { text: "名额已满", cls: "warn" };
-  return { text: "报名中", cls: "" };
+  if (item.deadlinePassed) return { text: "Registration closed", cls: "off" };
+  if (item.full) return { text: "Full", cls: "warn" };
+  return { text: "Open", cls: "" };
 }
-

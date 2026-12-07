@@ -18,7 +18,7 @@ export default function MyContestsPage() {
         if (!cancelled) setItems(data || []);
       })
       .catch((err) => {
-        if (!cancelled) setError(formatError(err, "无法加载发布的比赛。"));
+        if (!cancelled) setError(formatError(err, "Unable to load your competitions."));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -36,7 +36,7 @@ export default function MyContestsPage() {
       .then((list) => setContestants((map) => ({ ...map, [item.id]: list || [] })))
       .catch((err) => setContestantErrors((map) => ({
         ...map,
-        [item.id]: formatError(err, "无法加载报名名单。"),
+        [item.id]: formatError(err, "Unable to load the registrant list."),
       })))
       .finally(() => setPendingId(null));
   };
@@ -55,20 +55,20 @@ export default function MyContestsPage() {
       <header className="page-header">
         <div>
           <span className="eyebrow">MY COMPETITIONS</span>
-          <h1>我发布的比赛</h1>
-          <p>查看每场比赛的报名人数，并展开查看报名学生名单。</p>
+          <h1>My competitions</h1>
+          <p>See how many students registered for each competition and expand to view the list.</p>
         </div>
-        <a className="button ghost" href="#/publish">发布新比赛</a>
+        <a className="button ghost" href="#/publish">Publish new competition</a>
       </header>
 
       {error && <div className="notice danger" role="alert">{error}</div>}
 
       {loading ? (
-        <div className="empty"><strong>正在加载比赛…</strong></div>
+        <div className="empty"><strong>Loading competitions…</strong></div>
       ) : items.length === 0 ? (
         <div className="empty">
-          <strong>还没有发布比赛</strong>
-          <p>点击右上角「发布新比赛」创建第一场比赛。</p>
+          <strong>No competitions published yet</strong>
+          <p>Use “Publish new competition” in the top right to create your first one.</p>
         </div>
       ) : (
         <div className="sub-list">
@@ -81,41 +81,41 @@ export default function MyContestsPage() {
                   <div>
                     <h3>
                       {item.title}
-                      <span className="tag inline">{item.category || "综合"}</span>
+                      <span className="tag inline">{item.category || "General"}</span>
                     </h3>
                     <p>
-                      {`比赛日期 ${formatDate(item.contestDate)}`}
-                      {` · 报名截止 ${formatDate(item.registrationDeadline)}`}
-                      {` · 已报名 ${item.registeredCount}${item.capacity == null ? " 人" : ` / ${item.capacity} 人`}`}
+                      {`Date ${formatDate(item.contestDate)}`}
+                      {` · Deadline ${formatDate(item.registrationDeadline)}`}
+                      {` · Registered ${item.registeredCount}${item.capacity == null ? "" : ` / ${item.capacity}`}`}
                     </p>
                   </div>
                   <button className="button ghost" onClick={() => toggleContestants(item)} disabled={pendingId === item.id}>
                     {pendingId === item.id
-                      ? "加载中…"
+                      ? "Loading…"
                       : expanded
-                        ? "收起名单"
-                        : `查看报名学生（${item.registeredCount}）`}
+                        ? "Hide list"
+                        : `View registrants (${item.registeredCount})`}
                   </button>
                 </div>
 
                 {expanded && (
                   <div className="contestant-list">
                     <div className="contestant-head">
-                      <span className="count">报名学生</span>
+                      <span className="count">Registrants</span>
                       <button
                         type="button"
                         className="button ghost small"
                         onClick={() => loadContestants(item, true)}
                         disabled={pendingId === item.id}
                       >
-                        {pendingId === item.id ? "加载中…" : "刷新名单"}
+                        {pendingId === item.id ? "Loading…" : "Refresh list"}
                       </button>
                     </div>
-                    {pendingId === item.id && !list && <p className="count">正在加载报名学生…</p>}
+                    {pendingId === item.id && !list && <p className="count">Loading registrants…</p>}
                     {contestantErrors[item.id] && (
                       <p className="danger-text" role="alert">{contestantErrors[item.id]}</p>
                     )}
-                    {list && list.length === 0 && <p className="count">还没有学生报名。</p>}
+                    {list && list.length === 0 && <p className="count">No students have registered yet.</p>}
                     {list && list.map((student) => (
                       <div className="contestant" key={student.userId}>
                         <span>
@@ -135,4 +135,3 @@ export default function MyContestsPage() {
     </>
   );
 }
-

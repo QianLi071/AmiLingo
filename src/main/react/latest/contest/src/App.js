@@ -8,14 +8,14 @@ import MyContestsPage from "./pages/MyContestsPage";
 import { formatError } from "./utils/formatError";
 
 const STUDENT_NAV = [
-  ["competitions", "比赛广场"],
-  ["registrations", "我的报名"],
+  ["competitions", "Competitions"],
+  ["registrations", "My registrations"],
 ];
 
 const TEACHER_NAV = [
-  ["competitions", "比赛广场"],
-  ["publish", "发布比赛"],
-  ["mine", "我发布的"],
+  ["competitions", "Competitions"],
+  ["publish", "Publish"],
+  ["mine", "My competitions"],
 ];
 
 export default function App() {
@@ -31,7 +31,7 @@ export default function App() {
         if (!cancelled) setProfile(data);
       })
       .catch((err) => {
-        if (!cancelled) setError(formatError(err, "无法加载竞赛区身份。"));
+        if (!cancelled) setError(formatError(err, "Unable to load your contest profile."));
       });
     return () => {
       cancelled = true;
@@ -46,7 +46,7 @@ export default function App() {
     if (!nav.some(([path]) => path === route.path)) {
       go("competitions");
     }
-    // nav 由 role 决定，这里只需在身份或路径变化时校正
+    // Only correct the route when the role or path changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile, role, route.path]);
 
@@ -56,7 +56,7 @@ export default function App() {
     setError("");
     contestApi.updateProfile(next)
       .then((data) => setProfile(data))
-      .catch((err) => setError(formatError(err, "切换身份失败。")))
+      .catch((err) => setError(formatError(err, "Unable to switch role.")))
       .finally(() => setSwitching(""));
   };
 
@@ -64,7 +64,7 @@ export default function App() {
   if (!profile) {
     content = (
       <div className="empty">
-        <strong>{error ? "身份加载失败" : "正在进入竞赛区…"}</strong>
+        <strong>{error ? "Unable to load profile" : "Entering the contest area…"}</strong>
         {error && <p>{error}</p>}
       </div>
     );
@@ -98,8 +98,8 @@ export default function App() {
             </a>
           ))}
         </nav>
-        <div className="role-switch" role="group" aria-label="竞赛区身份">
-          <span title="当前身份">{profile ? profile.displayName : "访客"}</span>
+        <div className="role-switch" role="group" aria-label="Contest role">
+          <span title="Current role">{profile ? profile.displayName : "Guest"}</span>
           {profile?.roleSwitchEnabled ? (
             <>
               <button
@@ -108,7 +108,7 @@ export default function App() {
                 onClick={() => switchRole("STUDENT")}
                 disabled={Boolean(switching)}
               >
-                学生
+                Student
               </button>
               <button
                 type="button"
@@ -116,16 +116,16 @@ export default function App() {
                 onClick={() => switchRole("TEACHER")}
                 disabled={Boolean(switching)}
               >
-                老师
+                Teacher
               </button>
             </>
           ) : (
             <span className={`role-badge ${role === "TEACHER" ? "teacher" : ""}`}>
-              {role === "TEACHER" ? "老师" : "学生"}
+              {role === "TEACHER" ? "Teacher" : "Student"}
             </span>
           )}
         </div>
-        <a className="site-link" href="/">返回主站 ↗</a>
+        <a className="site-link" href="/">Back to main site ↗</a>
       </header>
 
       <main className="page">
@@ -134,10 +134,9 @@ export default function App() {
       </main>
 
       <footer>
-        <span>AmiLingo Contest · 比赛资讯与报名</span>
-        <span>请以比赛主办方公布的信息为准。</span>
+        <span>AmiLingo Contest · Competition news &amp; registration</span>
+        <span>Please refer to the organizer&apos;s official information.</span>
       </footer>
     </div>
   );
 }
-

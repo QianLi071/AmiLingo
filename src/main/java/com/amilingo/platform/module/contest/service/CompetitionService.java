@@ -31,7 +31,7 @@ import java.util.stream.Collectors;
 @Service
 public class CompetitionService {
 
-    private static final String SYSTEM_ORGANIZER_NAME = "AmiLingo 学术中心";
+    private static final String SYSTEM_ORGANIZER_NAME = "AmiLingo Academic Center";
 
     private final ContestProfileRepository profileRepository;
     private final CompetitionRepository competitionRepository;
@@ -61,10 +61,10 @@ public class CompetitionService {
     @Transactional
     public ProfileView updateProfile(Long userId, ContestRole role) {
         if (role == null) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "身份不能为空");
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Role is required");
         }
         if (!roleSwitchEnabled) {
-            throw new ApiException(HttpStatus.FORBIDDEN, "当前环境不支持自行切换身份，请联系管理员分配");
+            throw new ApiException(HttpStatus.FORBIDDEN, "Role switching is disabled in this environment. Please contact an administrator.");
         }
         ContestProfile profile = getOrCreateProfile(userId);
         profile.setRole(role);
@@ -86,7 +86,7 @@ public class CompetitionService {
 
     @Transactional
     public CompetitionView createCompetition(Long userId, CompetitionRequest request) {
-        requireRole(userId, ContestRole.TEACHER, "只有老师身份可以发布比赛");
+        requireRole(userId, ContestRole.TEACHER, "Only teachers can publish competitions.");
         Competition competition = Competition.builder()
                 .title(request.title().trim())
                 .category(trimToNull(request.category()))
@@ -104,7 +104,7 @@ public class CompetitionService {
 
     @Transactional(readOnly = true)
     public List<CompetitionView> myCompetitions(Long userId) {
-        requireRole(userId, ContestRole.TEACHER, "只有老师身份可以查看发布的比赛");
+        requireRole(userId, ContestRole.TEACHER, "Only teachers can view their published competitions.");
         return competitionRepository.findByCreatedByOrderByCreatedAtDesc(userId).stream()
                 .map(competition -> toCompetitionView(competition, userId, false))
                 .toList();
@@ -113,10 +113,10 @@ public class CompetitionService {
     /** 发布者查看某场比赛的报名学生名单。 */
     @Transactional(readOnly = true)
     public List<ContestantView> contestants(Long userId, Long contestId) {
-        requireRole(userId, ContestRole.TEACHER, "只有老师身份可以查看报名名单");
+        requireRole(userId, ContestRole.TEACHER, "Only teachers can view registrant lists.");
         Competition competition = requireCompetition(contestId);
         if (!competition.getCreatedBy().equals(userId)) {
-            throw new ApiException(HttpStatus.FORBIDDEN, "只能查看自己发布的比赛报名名单");
+            throw new ApiException(HttpStatus.FORBIDDEN, "You can only view registrants of your own competitions.");
         }
         return registrationRepository
                 .findByContestIdAndStatusOrderByCreatedAtAsc(contestId, RegistrationStatus.REGISTERED)
@@ -127,13 +127,13 @@ public class CompetitionService {
 
     @Transactional
     public RegistrationView register(Long userId, Long contestId) {
-        requireRole(userId, ContestRole.STUDENT, "只有学生身份可以报名比赛");
+        requireRole(userId, ContestRole.STUDENT, "Only students can register for competitions.");
         // 锁定比赛行后再校验名额，避免并发报名同时通过校验。
         Competition competition = competitionRepository.findByIdForUpdate(contestId)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "比赛不存在"));
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Competition not found."));
         if (competition.getRegistrationDeadline() != null
                 && competition.getRegistrationDeadline().isBefore(LocalDate.now())) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "报名已截止");
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Registration has closed.");
         }
 
         ContestRegistration registration = registrationRepository
@@ -146,7 +146,7 @@ public class CompetitionService {
         long registeredCount = registrationRepository
                 .countByContestIdAndStatus(contestId, RegistrationStatus.REGISTERED);
         if (competition.getCapacity() != null && registeredCount >= competition.getCapacity()) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "名额已满");
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Registration is full.");
         }
 
         if (registration == null) {
@@ -161,15 +161,15 @@ public class CompetitionService {
 
     @Transactional
     public RegistrationView cancelRegistration(Long userId, Long contestId) {
-        requireRole(userId, ContestRole.STUDENT, "只有学生身份可以取消报名");
+        requireRole(userId, ContestRole.STUDENT, "Only students can cancel registrations.");
         Competition competition = requireCompetition(contestId);
         if (competition.getRegistrationDeadline() != null
                 && competition.getRegistrationDeadline().isBefore(LocalDate.now())) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "报名已截止，无法取消报名");
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Registration has closed; cancellation is no longer available.");
         }
         ContestRegistration registration = registrationRepository
                 .findByContestIdAndUserId(contestId, userId)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "尚未报名该比赛"));
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "You have not registered for this competition."));
         registration.setStatus(RegistrationStatus.CANCELLED);
         return toRegistrationView(registrationRepository.save(registration), competition);
     }
@@ -206,7 +206,7 @@ public class CompetitionService {
 
     private Competition requireCompetition(Long contestId) {
         return competitionRepository.findById(contestId)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "比赛不存在"));
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Competition not found."));
     }
 
     private ProfileView toProfileView(ContestProfile profile) {
@@ -250,7 +250,7 @@ public class CompetitionService {
         return new RegistrationView(
                 String.valueOf(registration.getId()),
                 String.valueOf(registration.getContestId()),
-                competition == null ? "比赛已下架" : competition.getTitle(),
+                competition == null ? "Competition removed" : competition.getTitle(),
                 competition == null ? null : competition.getCategory(),
                 competition == null ? null : competition.getOrganizer(),
                 competition == null ? null : competition.getContestDate(),
@@ -274,14 +274,14 @@ public class CompetitionService {
 
     private String displayName(Long userId) {
         if (userId == null) {
-            return "未知用户";
+            return "Unknown user";
         }
         if (userId == 0L) {
             return SYSTEM_ORGANIZER_NAME;
         }
         return userRepository.findUserById(userId)
                 .map(user -> firstNonBlank(user.getNickname(), user.getUsername(), user.getEmail()))
-                .orElse("用户#" + userId);
+                .orElse("User #" + userId);
     }
 
     private String firstNonBlank(String... values) {

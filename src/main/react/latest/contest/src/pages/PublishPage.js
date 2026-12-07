@@ -30,11 +30,11 @@ export default function PublishPage({ onPublished }) {
     setNotice("");
 
     if (!form.title.trim()) {
-      setError("请填写比赛标题。");
+      setError("Please enter a competition title.");
       return;
     }
     if (form.contestDate && form.registrationDeadline && form.registrationDeadline > form.contestDate) {
-      setError("报名截止日期不能晚于比赛日期。");
+      setError("The registration deadline cannot be later than the competition date.");
       return;
     }
 
@@ -50,7 +50,7 @@ export default function PublishPage({ onPublished }) {
     contestApi.createCompetition(payload)
       .then(() => {
         setForm(EMPTY_FORM);
-        setNotice("比赛已发布。");
+        setNotice("Competition published.");
         onPublished?.();
       })
       .catch((err) => setError(formatError(err)))
@@ -62,10 +62,10 @@ export default function PublishPage({ onPublished }) {
       <header className="page-header">
         <div>
           <span className="eyebrow">PUBLISH · COMPETITION</span>
-          <h1>发布比赛</h1>
-          <p>填写比赛信息后发布，学生即可在比赛广场查看并报名。</p>
+          <h1>Publish a competition</h1>
+          <p>Fill in the details below. Students will see it on the competition board and can register.</p>
         </div>
-        <a className="button ghost" href="#/mine">我发布的比赛</a>
+        <a className="button ghost" href="#/mine">My competitions</a>
       </header>
 
       {error && <div className="notice danger" role="alert">{error}</div>}
@@ -74,45 +74,45 @@ export default function PublishPage({ onPublished }) {
       <form className="form-card" onSubmit={submit}>
         <div className="form-grid">
           <div className="field full">
-            <label htmlFor="title">比赛标题 *</label>
-            <input id="title" value={form.title} onChange={update("title")} placeholder="例如：全国大学生英语演讲大赛（校赛）" maxLength={200} />
+            <label htmlFor="title">Competition title *</label>
+            <input id="title" value={form.title} onChange={update("title")} placeholder="e.g. National College English Speech Contest (Campus Round)" maxLength={200} />
           </div>
           <div className="field">
-            <label htmlFor="category">类别</label>
-            <input id="category" value={form.category} onChange={update("category")} placeholder="演讲 / 翻译 / 写作…" maxLength={64} />
+            <label htmlFor="category">Category</label>
+            <input id="category" value={form.category} onChange={update("category")} placeholder="Speech / Translation / Writing…" maxLength={64} />
           </div>
           <div className="field">
-            <label htmlFor="organizer">主办方</label>
-            <input id="organizer" value={form.organizer} onChange={update("organizer")} placeholder="例如：外国语学院" maxLength={200} />
+            <label htmlFor="organizer">Organizer</label>
+            <input id="organizer" value={form.organizer} onChange={update("organizer")} placeholder="e.g. School of Foreign Languages" maxLength={200} />
           </div>
           <div className="field">
-            <label htmlFor="location">比赛地点</label>
-            <input id="location" value={form.location} onChange={update("location")} placeholder="线上 / 教学楼 B203" maxLength={200} />
+            <label htmlFor="location">Location</label>
+            <input id="location" value={form.location} onChange={update("location")} placeholder="Online / Building B203" maxLength={200} />
           </div>
           <div className="field">
-            <label htmlFor="capacity">报名名额</label>
-            <input id="capacity" type="number" min="0" value={form.capacity} onChange={update("capacity")} placeholder="留空表示不限" />
+            <label htmlFor="capacity">Capacity</label>
+            <input id="capacity" type="number" min="0" value={form.capacity} onChange={update("capacity")} placeholder="Leave empty for unlimited" />
           </div>
           <div className="field">
-            <label htmlFor="contestDate">比赛日期</label>
+            <label htmlFor="contestDate">Competition date</label>
             <input id="contestDate" type="date" value={form.contestDate} onChange={update("contestDate")} />
           </div>
           <div className="field">
-            <label htmlFor="registrationDeadline">报名截止</label>
+            <label htmlFor="registrationDeadline">Registration deadline</label>
             <input id="registrationDeadline" type="date" value={form.registrationDeadline} onChange={update("registrationDeadline")} />
           </div>
           <div className="field full">
-            <label htmlFor="contact">联系方式</label>
-            <input id="contact" value={form.contact} onChange={update("contact")} placeholder="邮箱 / 电话 / 群号" maxLength={200} />
+            <label htmlFor="contact">Contact</label>
+            <input id="contact" value={form.contact} onChange={update("contact")} placeholder="Email / phone / group chat" maxLength={200} />
           </div>
           <div className="field full">
-            <label htmlFor="description">比赛简介</label>
-            <textarea id="description" value={form.description} onChange={update("description")} placeholder="介绍比赛主题、赛制、奖项等信息…" />
+            <label htmlFor="description">Description</label>
+            <textarea id="description" value={form.description} onChange={update("description")} placeholder="Describe the theme, format, awards, and other details…" />
           </div>
         </div>
         <div className="form-actions">
           <button className="button" type="submit" disabled={submitting}>
-            {submitting ? "发布中…" : "发布比赛"}
+            {submitting ? "Publishing…" : "Publish"}
           </button>
           <button
             className="button ghost"
@@ -120,11 +120,10 @@ export default function PublishPage({ onPublished }) {
             onClick={() => setForm(EMPTY_FORM)}
             disabled={submitting}
           >
-            清空
+            Clear
           </button>
         </div>
       </form>
     </>
   );
 }
-

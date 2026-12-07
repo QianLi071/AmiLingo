@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { contestApi } from "../api";
 import { formatError } from "../utils/formatError";
 
-/** 比赛列表加载与刷新，供比赛广场复用。 */
+/** Loads and refreshes the competition list for the competition board. */
 export default function useContests() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -17,7 +17,7 @@ export default function useContests() {
         return data || [];
       })
       .catch((err) => {
-        setError(formatError(err, "无法加载比赛列表。"));
+        setError(formatError(err, "Unable to load competitions."));
         return [];
       })
       .finally(() => {
@@ -32,7 +32,7 @@ export default function useContests() {
         if (!cancelled) setItems(data || []);
       })
       .catch((err) => {
-        if (!cancelled) setError(formatError(err, "无法加载比赛列表。"));
+        if (!cancelled) setError(formatError(err, "Unable to load competitions."));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);

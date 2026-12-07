@@ -127,7 +127,7 @@ footer { display: flex; justify-content: space-between; padding: 26px 4vw; borde
   footer { flex-direction: column; gap: 8px; }
 }
 
-/* ---------- 身份切换 ---------- */
+/* ---------- Role switch ---------- */
 .role-switch {
   display: flex;
   align-items: center;
@@ -168,7 +168,7 @@ footer { display: flex; justify-content: space-between; padding: 26px 4vw; borde
 }
 .role-badge.teacher { background: #fff2d9; color: #a46a00; }
 
-/* ---------- 筛选栏 ---------- */
+/* ---------- Filters ---------- */
 .toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -189,7 +189,7 @@ footer { display: flex; justify-content: space-between; padding: 26px 4vw; borde
 .toolbar select:focus { outline: 2px solid rgba(13, 107, 79, .18); border-color: var(--green); }
 .toolbar .count { font-size: 13px; color: var(--muted); margin-left: auto; }
 
-/* ---------- 卡片补充 ---------- */
+/* ---------- Card extras ---------- */
 .event-card .desc {
   margin: 0;
   color: var(--muted);
@@ -223,7 +223,7 @@ footer { display: flex; justify-content: space-between; padding: 26px 4vw; borde
 .pill.off { background: #f1f3f1; color: var(--muted); }
 .tag.inline { margin-left: 8px; vertical-align: middle; }
 
-/* ---------- 表单 ---------- */
+/* ---------- Form ---------- */
 .form-card {
   background: var(--paper);
   border: 1px solid var(--line);
@@ -249,7 +249,7 @@ footer { display: flex; justify-content: space-between; padding: 26px 4vw; borde
 .field textarea { min-height: 120px; resize: vertical; }
 .form-actions { display: flex; gap: 12px; margin-top: 22px; }
 
-/* ---------- 我发布的比赛 ---------- */
+/* ---------- My competitions ---------- */
 .sub-card.column { flex-direction: column; align-items: stretch; }
 .sub-main {
   display: flex;

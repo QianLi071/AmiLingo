@@ -2,46 +2,48 @@ import { buildLoginUrl, isLoginPath } from "./authRedirect";
 import { formatDate, formatDateTime, formatError } from "./formatError";
 
 describe("formatError", () => {
-  test("401 提示重新登录", () => {
-    expect(formatError({ status: 401 }, "fallback")).toContain("登录");
+  test("401 asks the user to log in", () => {
+    expect(formatError({ status: 401 }, "fallback")).toContain("log in");
   });
 
-  test("优先展示服务端消息", () => {
-    expect(formatError({ status: 400, message: "名额已满" }, "fallback")).toBe("名额已满");
+  test("prefers the server message", () => {
+    expect(formatError({ status: 400, message: "Registration is full" }, "fallback")).toBe(
+      "Registration is full"
+    );
   });
 
-  test("无消息时使用兜底文案", () => {
-    expect(formatError({}, "加载失败")).toBe("加载失败");
+  test("uses the fallback when no message exists", () => {
+    expect(formatError({}, "Failed to load")).toBe("Failed to load");
   });
 });
 
 describe("buildLoginUrl / isLoginPath", () => {
-  test("回跳地址会被编码", () => {
+  test("encodes the redirect target", () => {
     expect(buildLoginUrl("/contest-app/#/competitions")).toBe(
       `/login?redirect=${encodeURIComponent("/contest-app/#/competitions")}`
     );
   });
 
-  test("能识别登录页，避免重复跳转", () => {
+  test("detects the login page to avoid redirect loops", () => {
     expect(isLoginPath("/login")).toBe(true);
     expect(isLoginPath("/contest-app/")).toBe(false);
   });
 });
 
 describe("formatDate", () => {
-  test("空值显示占位符", () => {
+  test("shows a placeholder for empty values", () => {
     expect(formatDate(null)).toBe("—");
   });
 
-  test("合法日期本地化显示", () => {
+  test("formats a valid date", () => {
     expect(formatDate("2027-01-15")).toMatch(/2027/);
   });
 
-  test("非法日期原样返回", () => {
+  test("returns invalid input unchanged", () => {
     expect(formatDate("not-a-date")).toBe("not-a-date");
   });
 
-  test("日期时间空值显示占位符", () => {
+  test("shows a placeholder for empty date-times", () => {
     expect(formatDateTime("")).toBe("—");
   });
 });
