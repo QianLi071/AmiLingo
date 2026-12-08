@@ -268,7 +268,7 @@ export default function SubmissionPanel({ profile, item, onRefresh }) {
   };
 
   return (
-    <section className="detail-section">
+    <section className="detail-section" data-tour="submission-panel">
       <h2>{isTeacher ? "Submissions & judging" : "Submit your work"}</h2>
       <p className="section-hint">
         {item.submissionDeadline

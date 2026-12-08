@@ -230,7 +230,7 @@ export default function PublishPage({ contestId }) {
 
   return (
     <>
-      <header className="page-header">
+      <header className="page-header" data-tour="publish-header">
         <div>
           <span className="eyebrow">{contestId ? "EDIT · COMPETITION" : "PUBLISH · COMPETITION"}</span>
           <h1>{contestId ? "Edit competition" : "Publish a competition"}</h1>

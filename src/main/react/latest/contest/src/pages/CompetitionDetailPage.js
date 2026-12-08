@@ -248,9 +248,9 @@ export default function CompetitionDetailPage({ profile, contestId }) {
         {error && <div className="notice danger" role="alert">{error}</div>}
         {notice && <div className="notice" role="status">{notice}</div>}
 
-        <div className="detail-actions">
+        <div className="detail-actions" data-tour="detail-actions">
           <span className="count">Hosted by: {item.createdByName}</span>
-          <div className="detail-buttons">
+          <div className="detail-buttons" data-tour="register-action">
             <button className="button ghost small" type="button" onClick={share}>Share</button>
             <button
               className="button ghost small"
