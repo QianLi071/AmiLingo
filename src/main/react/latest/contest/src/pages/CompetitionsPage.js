@@ -147,7 +147,7 @@ export default function CompetitionsPage({ profile }) {
 
       {!loading && items.length > 0 && <TrendingCarousel items={items} />}
 
-      <div className="toolbar">
+      <div className="toolbar" data-tour="competitions-toolbar">
         <input
           type="search"
           placeholder="Search by title, organizer, or location"

@@ -170,7 +170,7 @@ export default function MyContestsPage() {
 
   return (
     <>
-      <header className="page-header">
+      <header className="page-header" data-tour="my-competitions-header">
         <div>
           <span className="eyebrow">MY COMPETITIONS</span>
           <h1>My competitions</h1>

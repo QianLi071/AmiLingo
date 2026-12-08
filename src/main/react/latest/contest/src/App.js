@@ -9,6 +9,8 @@ import CompetitionDetailPage from "./pages/CompetitionDetailPage";
 import CalendarPage from "./pages/CalendarPage";
 import DashboardPage from "./pages/DashboardPage";
 import ExamEventsPage from "./pages/ExamEventsPage";
+import OnboardingTour from "./components/OnboardingTour";
+import { markTourDone, shouldAutoStart, snoozeTour } from "./utils/tourSteps";
 import { formatDateTime, formatError } from "./utils/formatError";
 
 // Locally the React main site runs on :3000; deployments serve it from the same origin root.
@@ -89,6 +91,8 @@ export default function App() {
   const [switching, setSwitching] = useState("");
   const [notifications, setNotifications] = useState({ items: [], unread: 0 });
   const [notifOpen, setNotifOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
+  const tourAutoStarted = useRef(false);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -210,6 +214,28 @@ export default function App() {
   const nav = role === "TEACHER" ? TEACHER_NAV : STUDENT_NAV;
 
   useEffect(() => {
+    if (!profile || tourAutoStarted.current) return undefined;
+    tourAutoStarted.current = true;
+    if (!shouldAutoStart(role)) return undefined;
+    const timer = window.setTimeout(() => setTourOpen(true), 700);
+    return () => window.clearTimeout(timer);
+  }, [profile, role]);
+
+  useEffect(() => {
+    setTourOpen(false);
+  }, [role]);
+
+  const closeTour = () => {
+    snoozeTour(role);
+    setTourOpen(false);
+  };
+
+  const finishTour = () => {
+    markTourDone(role);
+    setTourOpen(false);
+  };
+
+  useEffect(() => {
     if (!profile) return;
     if (route.path !== "competition" && !nav.some(([path]) => path === route.path)) {
       go("competitions");
@@ -275,6 +301,7 @@ export default function App() {
               key={path}
               className={route.path === path || (path === "competitions" && route.path === "competition") ? "active" : ""}
               href={`#/${path}`}
+              data-tour={`nav-${path}`}
               aria-current={route.path === path || (path === "competitions" && route.path === "competition") ? "page" : undefined}
             >
               {label}
@@ -284,6 +311,7 @@ export default function App() {
         <button
           type="button"
           className="theme-toggle"
+          data-tour="theme"
           onClick={() => setTheme((current) => {
             const next = current === "dark" ? "light" : "dark";
             try {
@@ -309,6 +337,16 @@ export default function App() {
               <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
             </svg>
           )}
+        </button>
+        <button
+          type="button"
+          className="tour-help"
+          data-tour="help"
+          onClick={() => setTourOpen(true)}
+          aria-label="Open beginner guide"
+          title="Beginner guide"
+        >
+          ?
         </button>
         <div className="role-switch" role="group" aria-label="Contest role">
           <span title="Current role">{profile ? profile.displayName : "Guest"}</span>
@@ -341,6 +379,7 @@ export default function App() {
           <button
             type="button"
             className="notif-bell"
+            data-tour="notifications"
             onClick={() => setNotifOpen((open) => !open)}
             aria-label={`Notifications${notifications.unread ? `, ${notifications.unread} unread` : ""}`}
             aria-expanded={notifOpen}
@@ -378,7 +417,7 @@ export default function App() {
             </div>
           )}
         </div>
-        <a className="site-link" href={MAIN_SITE_URL}>Back to main site ↗</a>
+        <a className="site-link" data-tour="site-link" href={MAIN_SITE_URL}>Back to main site ↗</a>
       </header>
 
       <main className="page">
@@ -390,6 +429,14 @@ export default function App() {
         <span>AmiLingo Contest · Competition news &amp; registration</span>
         <span>Please refer to the organizer&apos;s official information.</span>
       </footer>
+      <OnboardingTour
+        open={tourOpen}
+        role={role}
+        route={route.path}
+        navigate={go}
+        onClose={closeTour}
+        onFinish={finishTour}
+      />
     </div>
   );
 }

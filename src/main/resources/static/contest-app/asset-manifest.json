@@ -1,23 +1,23 @@
 {
   "files": {
-    "main.css": "/contest-app/static/css/main.f4d2b265.css",
-    "main.js": "/contest-app/static/js/main.3cecfb71.js",
+    "main.css": "/contest-app/static/css/main.b4f6ead3.css",
+    "main.js": "/contest-app/static/js/main.a633b374.js",
     "static/media/general.jpg": "/contest-app/static/media/general.6dbaf8fb2508a0402325.jpg",
     "static/media/translation.jpg": "/contest-app/static/media/translation.63a9c34cf18e26735d76.jpg",
     "static/media/writing.jpg": "/contest-app/static/media/writing.a15a45ba6f313c1d870f.jpg",
     "static/media/stem.jpg": "/contest-app/static/media/stem.9291a24d237e22e8e5f1.jpg",
     "static/media/art.jpg": "/contest-app/static/media/art.862ab68fd50c7d247a4f.jpg",
     "static/media/speech.jpg": "/contest-app/static/media/speech.9d313a134781700e8c2e.jpg",
-    "static/media/translation.svg": "/contest-app/static/media/translation.b2af6449a01c4f22f90d723bdfca4d4f.svg",
-    "static/media/stem.svg": "/contest-app/static/media/stem.4052cef9c2763ae202807172fec36224.svg",
-    "static/media/art.svg": "/contest-app/static/media/art.c8d59cc969867a67b1c6457950a0c43e.svg",
-    "static/media/speech.svg": "/contest-app/static/media/speech.5f640683e90d31d1e677c2ca08326aee.svg",
-    "static/media/writing.svg": "/contest-app/static/media/writing.22b9eac0a635f46545064cd7e55159f4.svg",
-    "static/media/general.svg": "/contest-app/static/media/general.fb346274a8a7bd930228bd10206a223e.svg",
+    "static/media/translation.svg": "/contest-app/static/media/translation.a479b105450293057028a949a211b324.svg",
+    "static/media/stem.svg": "/contest-app/static/media/stem.433c9fe456dbaefb67e59b1d3436ddf9.svg",
+    "static/media/speech.svg": "/contest-app/static/media/speech.c18da9282d41ab69e8af60c2c7cecc5e.svg",
+    "static/media/art.svg": "/contest-app/static/media/art.9343c15915e72f23fe9e791a02063a4d.svg",
+    "static/media/writing.svg": "/contest-app/static/media/writing.1db31bc7649478ae9fc9fa1584413c81.svg",
+    "static/media/general.svg": "/contest-app/static/media/general.e5ef30aaf19282e11a3905c5c5680918.svg",
     "index.html": "/contest-app/index.html"
   },
   "entrypoints": [
-    "static/css/main.f4d2b265.css",
-    "static/js/main.3cecfb71.js"
+    "static/css/main.b4f6ead3.css",
+    "static/js/main.a633b374.js"
   ]
 }
