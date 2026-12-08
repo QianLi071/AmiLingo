@@ -34,7 +34,14 @@ export default function OnboardingTour({ open, role, route, navigate, onClose, o
     let cancelled = false;
     contestApi.searchCompetitions({ status: "OPEN", sort: "deadline", page: 0, size: 5 })
       .then((result) => {
-        const sample = (result?.items || []).find((item) => item.registrationMode !== "TEAM");
+        const items = result?.items || [];
+        const sample = items.find((item) =>
+          item.registrationMode !== "TEAM"
+          && !item.full
+          && !item.registeredByMe
+          && !item.waitlistedByMe
+          && item.myRegistrationStatus !== "PENDING"
+        ) || items.find((item) => item.registrationMode !== "TEAM");
         if (!cancelled && sample) setSampleContestId(sample.id);
       })
       .catch(() => {
@@ -60,6 +67,7 @@ export default function OnboardingTour({ open, role, route, navigate, onClose, o
     if (!open) return;
     setIndex(0);
     setRect(null);
+    setSampleContestId(null);
   }, [open, role]);
 
   useEffect(() => {

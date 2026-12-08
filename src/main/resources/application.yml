@@ -50,6 +50,9 @@ jwt:
 
 # 竞赛区：演示环境允许在页面内切换「学生/老师」身份；生产默认关闭，由服务端分配。
 contest:
+  # 演示数据：默认关闭，避免生产空库自动写入示例数据；本地 dev 在 application-dev.yml 打开。
+  seed:
+    enabled: ${CONTEST_SEED_ENABLED:false}
   role-switch:
     enabled: ${CONTEST_ROLE_SWITCH_ENABLED:false}
   # Comma-separated usernames that are always teachers. Use this in production.

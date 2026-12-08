@@ -30,7 +30,7 @@ import java.util.List;
 
 /** 竞赛区示例数据：表为空时插入比赛、考位、报名与通知，便于本地演示。 */
 @Component
-@ConditionalOnProperty(name = "contest.seed.enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(name = "contest.seed.enabled", havingValue = "true")
 public class ContestSeedLoader implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(ContestSeedLoader.class);
