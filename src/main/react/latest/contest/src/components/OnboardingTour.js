@@ -3,7 +3,7 @@ import { contestApi } from "../api";
 import { tourSteps } from "../utils/tourSteps";
 
 const HOLE_PADDING = 8;
-const CARD_WIDTH = 350;
+const CARD_WIDTH = 380;
 
 function clamp(value, min, max) {
   return Math.min(Math.max(value, min), max);

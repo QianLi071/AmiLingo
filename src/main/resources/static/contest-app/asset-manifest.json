@@ -1,7 +1,7 @@
 {
   "files": {
-    "main.css": "/contest-app/static/css/main.b4f6ead3.css",
-    "main.js": "/contest-app/static/js/main.07df2366.js",
+    "main.css": "/contest-app/static/css/main.b1b488b5.css",
+    "main.js": "/contest-app/static/js/main.56246e27.js",
     "static/media/general.jpg": "/contest-app/static/media/general.6dbaf8fb2508a0402325.jpg",
     "static/media/translation.jpg": "/contest-app/static/media/translation.63a9c34cf18e26735d76.jpg",
     "static/media/writing.jpg": "/contest-app/static/media/writing.a15a45ba6f313c1d870f.jpg",
@@ -17,7 +17,7 @@
     "index.html": "/contest-app/index.html"
   },
   "entrypoints": [
-    "static/css/main.b4f6ead3.css",
-    "static/js/main.07df2366.js"
+    "static/css/main.b1b488b5.css",
+    "static/js/main.56246e27.js"
   ]
 }

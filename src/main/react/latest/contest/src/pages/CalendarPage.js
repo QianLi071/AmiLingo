@@ -243,7 +243,7 @@ export default function CalendarPage() {
                         <a
                           key={entry.key}
                           className={`cal-chip ${entry.type.toLowerCase()}`}
-                          href={entry.contestId ? `#/competition?id=${entry.contestId}` : undefined}
+                          href={entry.contestId ? `#/competition?id=${entry.contestId}` : "#/exams"}
                           title={`${TYPE_LABELS[entry.type]}: ${entry.title}`}
                         >
                           {entry.title}
@@ -272,19 +272,11 @@ export default function CalendarPage() {
               <ul className="deadline-list">
                 {upcoming.map((entry) => (
                   <li key={entry.key}>
-                    {entry.contestId ? (
-                      <a href={`#/competition?id=${entry.contestId}`}>
-                        <time>{formatDate(entry.date)}</time>
-                        <b>{entry.title}</b>
-                        <span>{TYPE_LABELS[entry.type]}{entry.meta ? ` · ${entry.meta}` : ""}</span>
-                      </a>
-                    ) : (
-                      <div>
-                        <time>{formatDate(entry.date)}</time>
-                        <b>{entry.title}</b>
-                        <span>{TYPE_LABELS[entry.type]}{entry.meta ? ` · ${entry.meta}` : ""}</span>
-                      </div>
-                    )}
+                    <a href={entry.contestId ? `#/competition?id=${entry.contestId}` : "#/exams"}>
+                      <time>{formatDate(entry.date)}</time>
+                      <b>{entry.title}</b>
+                      <span>{TYPE_LABELS[entry.type]}{entry.meta ? ` · ${entry.meta}` : ""}</span>
+                    </a>
                   </li>
                 ))}
               </ul>
