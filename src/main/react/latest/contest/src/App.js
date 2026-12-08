@@ -92,7 +92,7 @@ export default function App() {
   const [notifications, setNotifications] = useState({ items: [], unread: 0 });
   const [notifOpen, setNotifOpen] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
-  const tourAutoStarted = useRef(false);
+  const tourAutoStarted = useRef(new Set());
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -214,8 +214,8 @@ export default function App() {
   const nav = role === "TEACHER" ? TEACHER_NAV : STUDENT_NAV;
 
   useEffect(() => {
-    if (!profile || tourAutoStarted.current) return undefined;
-    tourAutoStarted.current = true;
+    if (!profile || tourAutoStarted.current.has(role)) return undefined;
+    tourAutoStarted.current.add(role);
     if (!shouldAutoStart(role)) return undefined;
     const timer = window.setTimeout(() => setTourOpen(true), 700);
     return () => window.clearTimeout(timer);

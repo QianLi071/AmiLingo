@@ -19,3 +19,6 @@ jwt:
 contest:
   role-switch:
     enabled: true
+  # 本地演示时自动写入示例比赛、考位和报名数据。
+  seed:
+    enabled: true
