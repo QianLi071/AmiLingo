@@ -160,9 +160,9 @@ All grading endpoints return a unified JSON schema (one frontend renderer for ev
 
 | Task | Owner | Status | Build | Test | Backend doc (must read) | Frontend API doc (must read) |
 |---|---|---|---|---|---|---|
-| Research project module (create / team / milestones / progress / guidance) | wyc | ✅ done | ✅ passed | ✅ passed | [iteration-development-roadmap.md](docs/iteration-development-roadmap.md) | — |
-| Paper ledger module (topic / outline / submission / review tracking) | wyc | ✅ done | ✅ passed | ✅ passed | [iteration-development-roadmap.md](docs/iteration-development-roadmap.md) | — |
-| Patent ledger module (disclosure / status / output linkage / material card) | wyc | ✅ done | ✅ passed | ✅ passed | [iteration-development-roadmap.md](docs/iteration-development-roadmap.md) | — |
+| Research project module (create / team / milestones / progress / guidance) | SHENQUE520 | ✅ done | ✅ passed | ✅ passed | [iteration-development-roadmap.md](docs/iteration-development-roadmap.md) | — |
+| Paper ledger module (topic / outline / submission / review tracking) | SHENQUE520 | ✅ done | ✅ passed | ✅ passed | [iteration-development-roadmap.md](docs/iteration-development-roadmap.md) | — |
+| Patent ledger module (disclosure / status / output linkage / material card) | SHENQUE520 | ✅ done | ✅ passed | ✅ passed | [iteration-development-roadmap.md](docs/iteration-development-roadmap.md) | — |
 | Career & internship module (job discovery / risk check / match analysis / application progress / offer compare) | Yolanda9085 | ✅ done | ✅ passed | ✅ passed | [iteration-development-roadmap.md](docs/iteration-development-roadmap.md) | [career-job-discovery.md](docs/career-job-discovery.md) |
 | Contest module (competitions / registration / teams / submissions / judging / certificates / notifications) | WYK300 | ✅ done | ✅ passed | ✅ passed | [iteration-development-roadmap.md](docs/iteration-development-roadmap.md) | — |
 
@@ -170,8 +170,8 @@ All grading endpoints return a unified JSON schema (one frontend renderer for ev
 
 | Task | Owner | Status | Build | Test | Backend doc (must read) | Frontend API doc (must read) |
 |---|---|---|---|---|---|---|
-| Paper permission & review-flow hardening (collaboration permissions / attachments / versions / outline validation / resubmission) | wyc | ✅ done | ✅ passed | ✅ passed | [iteration-development-roadmap.md](docs/iteration-development-roadmap.md) | — |
-| Patent disclosure-review & application-affairs management (access / disclosure review / claims versions / office actions / fees) | wyc | ✅ done | ✅ passed | ✅ passed | [iteration-development-roadmap.md](docs/iteration-development-roadmap.md) | — |
-| Research approval / member-permission / progress-linkage hardening | wyc | ✅ done | ✅ passed | ✅ passed | [iteration-development-roadmap.md](docs/iteration-development-roadmap.md) | — |
+| Paper permission & review-flow hardening (collaboration permissions / attachments / versions / outline validation / resubmission) | SHENQUE520 | ✅ done | ✅ passed | ✅ passed | [iteration-development-roadmap.md](docs/iteration-development-roadmap.md) | — |
+| Patent disclosure-review & application-affairs management (access / disclosure review / claims versions / office actions / fees) | SHENQUE520 | ✅ done | ✅ passed | ✅ passed | [iteration-development-roadmap.md](docs/iteration-development-roadmap.md) | — |
+| Research approval / member-permission / progress-linkage hardening | SHENQUE520 | ✅ done | ✅ passed | ✅ passed | [iteration-development-roadmap.md](docs/iteration-development-roadmap.md) | — |
 | Academic onboarding & research time management | SHENQUE520 | ✅ done | ✅ backend compiles | ✅ dedicated academic tests | [iteration-development-roadmap.md](docs/iteration-development-roadmap.md) | — |
-| Interest module (tags / user interests / recommendation) | — | ✅ done | ✅ passed | ✅ passed | [iteration-development-roadmap.md](docs/iteration-development-roadmap.md) | — |
+| Interest module (tags / user interests / recommendation) | Yolanda9085 | ✅ done | ✅ passed | ✅ passed | [iteration-development-roadmap.md](docs/iteration-development-roadmap.md) | — |
