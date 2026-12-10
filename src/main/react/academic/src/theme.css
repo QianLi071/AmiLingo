@@ -1,0 +1,23 @@
+/* Academic workspace: soft lavender glass with a restrained parallax layer. */
+body{background:#f5f2fc;color:#25213b}
+body::before,body::after{content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(3px)}
+body::before{width:42vw;height:42vw;top:-18vw;right:-12vw;background:radial-gradient(circle,#c6affc88,transparent 68%);animation:float-one 18s ease-in-out infinite alternate}
+body::after{width:38vw;height:38vw;bottom:-18vw;left:-12vw;background:radial-gradient(circle,#d7d0ff99,transparent 70%);animation:float-two 24s ease-in-out infinite alternate}
+@keyframes float-one{to{transform:translate(-5vw,7vh)}}@keyframes float-two{to{transform:translate(6vw,-8vh)}}
+#academic-app{--blue:#6b45c6;--ink:#28213e;--muted:#756e8b;--line:#e4dcf4;font-family:Inter,ui-sans-serif,system-ui,sans-serif;color:var(--ink)}
+#academic-app .app{background:#faf8ff8c;border:1px solid #ffffffb8;box-shadow:0 24px 80px #49318116;backdrop-filter:blur(12px)}
+#academic-app .top,#academic-app aside,#academic-app .box,#academic-app .drawer{background:#ffffffb8;backdrop-filter:blur(18px);border-color:#ffffffdd}
+#academic-app .top{position:sticky;top:0;z-index:3;box-shadow:0 8px 28px #6f4c9410}
+#academic-app .hero{background:linear-gradient(120deg,#5636ae,#9270e2 70%,#b99bf2);border:1px solid #ffffff66;box-shadow:0 18px 40px #7255b441}
+#academic-app .box,#academic-app .hero,#academic-app .flow-item,#academic-app .summary,#academic-app .button,#academic-app input,#academic-app select,#academic-app textarea{border-radius:18px}
+#academic-app .box{box-shadow:0 12px 35px #5f448b0d}
+#academic-app .button.primary,#academic-app .modules button.on{background:#6b45c6;border-color:#6b45c6;box-shadow:0 5px 16px #6b45c633}
+#academic-app aside button.on,#academic-app .summary,#academic-app .count{background:#efe8fc;color:#5e3bb6}
+#academic-app .tag{background:#eee8fa;color:#6949a1;border-radius:999px}
+#academic-app .tag.good,#academic-app .message{background:#efe8fc;color:#5e3bb6}
+#academic-app .flow-item{background:#ffffff9c;transition:transform .2s,box-shadow .2s,border-color .2s}
+#academic-app .flow-item:hover{background:#fff;transform:translateY(-4px);border-color:#bba6e9;box-shadow:0 12px 25px #60429a22}
+#academic-app .button{transition:transform .2s,box-shadow .2s}#academic-app .button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 18px #6b45c622}
+#academic-app input:focus,#academic-app textarea:focus,#academic-app select:focus{outline:2px solid #8c65db;outline-offset:2px}
+.mode-bar{background:#3f2879e8;backdrop-filter:blur(15px)}.mode-bar button{border-radius:999px}
+@media(prefers-reduced-motion:reduce){body::before,body::after{animation:none}#academic-app .flow-item,#academic-app .button{transition:none}}

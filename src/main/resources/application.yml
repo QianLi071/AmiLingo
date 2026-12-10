@@ -9,6 +9,10 @@ server:
 spring:
   application:
     name: platform
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 20MB
   jpa:
     hibernate:
       ddl-auto: update
@@ -43,6 +47,33 @@ microservice:
 jwt:
   secret: ${JWT_SECRET:huiwdoqixsohwudaskjdnqisjdnlaskjeoqakssjdopsakdnm}
   expiration: ${JWT_EXPIRATION:86400000}
+
+# 竞赛区：演示环境允许在页面内切换「学生/老师」身份；生产默认关闭，由服务端分配。
+contest:
+  # 演示数据：默认关闭，避免生产空库自动写入示例数据；本地 dev 在 application-dev.yml 打开。
+  seed:
+    enabled: ${CONTEST_SEED_ENABLED:false}
+  role-switch:
+    enabled: ${CONTEST_ROLE_SWITCH_ENABLED:false}
+  # Comma-separated usernames that are always teachers. Use this in production.
+  teacher-usernames: ${CONTEST_TEACHER_USERNAMES:}
+  # 报名/取消接口的用户级限流（每分钟请求数）。
+  rate-limit:
+    per-minute: ${CONTEST_RATE_LIMIT_PER_MINUTE:10}
+  # 赛前一天提醒任务（默认每天 09:00）。
+  reminder:
+    cron: ${CONTEST_REMINDER_CRON:0 0 9 * * *}
+  upload:
+    # 竞赛作品附件存储目录。
+    dir: ${CONTEST_UPLOAD_DIR:uploads/contest}
+  ai:
+    # DeepSeek API key is injected via environment variable and never committed.
+    api-key: ${DEEPSEEK_API_KEY:}
+    base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
+    model: ${DEEPSEEK_MODEL:deepseek-chat}
+    models: ${DEEPSEEK_MODELS:deepseek-chat,deepseek-reasoner}
+    # Per-user daily AI generation quota.
+    daily-limit: ${DEEPSEEK_DAILY_LIMIT:20}
 
 # 应用层安全配置（登录安全机制 / 统一验证码模块 / 短信供应商）
 app:

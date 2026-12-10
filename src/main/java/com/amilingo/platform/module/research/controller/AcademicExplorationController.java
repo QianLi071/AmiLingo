@@ -4,6 +4,7 @@ import com.amilingo.platform.common.dto.Result;
 import com.amilingo.platform.module.paper.service.AcademicSecurity;
 import com.amilingo.platform.module.research.entity.*;
 import com.amilingo.platform.module.research.service.AcademicExplorationService;
+import com.amilingo.platform.module.research.service.AcademicOnboardingService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -12,6 +13,9 @@ import java.util.List;
 public class AcademicExplorationController {
     private final AcademicExplorationService service;
     private final AcademicSecurity security;
+    private final AcademicOnboardingService onboarding;
+    @GetMapping("/onboarding/status") public Result<AcademicOnboardingService.Status> status(){return Result.ok(onboarding.status(security.currentUser()));}
+    @PostMapping("/onboarding/complete") public Result<AcademicOnboardingService.Status> complete(@RequestBody AcademicOnboardingService.CompletionRequest request){return Result.ok(onboarding.complete(security.currentUser(),request));}
     @GetMapping("/profile") public Result<AcademicExploration> profile(){return Result.ok(service.profile(security.currentUser()));}
     @PutMapping("/profile") public Result<AcademicExploration> save(@RequestBody AcademicExplorationService.ProfileRequest request){return Result.ok(service.save(security.currentUser(),request));}
     @GetMapping("/guides") public Result<List<AcademicExplorationService.Guide>> guides(){security.currentUser();return Result.ok(service.guides());}

@@ -28,7 +28,7 @@ export default function RegisterForm({ form, onChange, loading, error, onSubmit,
           type="text"
           autoComplete="username"
           maxLength={32}
-          placeholder="用户名（将展示给其他旅人）"
+          placeholder="Username (will be shown to other travelers)"
           value={form.name}
           onChange={set('name')}
         />
@@ -39,7 +39,7 @@ export default function RegisterForm({ form, onChange, loading, error, onSubmit,
           className={inputCls}
           type="email"
           autoComplete="email"
-          placeholder="邮箱"
+          placeholder="Email address"
           value={form.email}
           onChange={set('email')}
         />
@@ -52,7 +52,7 @@ export default function RegisterForm({ form, onChange, loading, error, onSubmit,
             <button
               type="button"
               onClick={() => setShowPwd((v) => !v)}
-              aria-label={showPwd ? '隐藏密码' : '显示密码'}
+              aria-label={showPwd ? 'Hide password' : 'Show password'}
               className="rounded-lg p-1.5 text-ink-400 transition-colors hover:text-ink-700 dark:text-white/35 dark:hover:text-white/80"
             >
               {showPwd ? Icons.eyeOff : Icons.eye}
@@ -63,7 +63,7 @@ export default function RegisterForm({ form, onChange, loading, error, onSubmit,
             className={inputClsWithRight}
             type={showPwd ? 'text' : 'password'}
             autoComplete="new-password"
-            placeholder="密码：8-32 位，含字母和数字"
+            placeholder="Password: 8-32 characters, including letters and numbers"
             value={form.password}
             onChange={set('password')}
           />
@@ -90,7 +90,7 @@ export default function RegisterForm({ form, onChange, loading, error, onSubmit,
           className={inputCls}
           type={showPwd ? 'text' : 'password'}
           autoComplete="new-password"
-          placeholder="再次确认密码"
+          placeholder="Confirm password"
           value={form.confirm}
           onChange={set('confirm')}
         />
@@ -99,11 +99,11 @@ export default function RegisterForm({ form, onChange, loading, error, onSubmit,
       {error && <Banner type="error">{error}</Banner>}
 
       <SubmitButton loading={loading}>
-        {loading ? '正在铸造账号' : '启程 · 创建账号'}
+        {loading ? 'Creating account' : 'Start · Create account'}
       </SubmitButton>
 
       <p className="text-center text-[11px] leading-relaxed text-ink-400 dark:text-white/30">
-        注册即代表同意探索协议；注册成功将直接登录并进入主页
+        Register to agree to the exploration protocol; successful registration will log in and redirect to the home page
       </p>
     </form>
   );

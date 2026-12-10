@@ -44,13 +44,18 @@ public class CareerVisionClient {
 
     /** Sends the prompt plus images and returns the model's JSON text. */
     public String readImages(String systemPrompt, String userText, List<String> dataUrls) {
+        return readImages(systemPrompt, userText, dataUrls, 4096);
+    }
+
+    /** Same as {@link #readImages(String, String, List)} with a smaller output budget for quick extraction tasks. */
+    public String readImages(String systemPrompt, String userText, List<String> dataUrls, int maxTokens) {
         requireKey();
         List<Object> content = new ArrayList<>();
         content.add(Map.of("type", "text", "text", userText));
         for (String url : dataUrls) {
             content.add(Map.of("type", "image_url", "image_url", Map.of("url", url)));
         }
-        return chat(systemPrompt, content);
+        return chat(systemPrompt, content, maxTokens);
     }
 
     /**
@@ -62,7 +67,7 @@ public class CareerVisionClient {
         String fileId = upload(fileName, bytes);
         try {
             List<Object> content = List.of(Map.of("type", "file", "file_id", fileId), Map.of("type", "text", "text", userText));
-            return chat(systemPrompt, content);
+            return chat(systemPrompt, content, 4096);
         } finally {
             delete(fileId);
         }
@@ -168,13 +173,13 @@ public class CareerVisionClient {
         }
     }
 
-    private String chat(String systemPrompt, List<Object> content) {
+    private String chat(String systemPrompt, List<Object> content, int maxTokens) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("model", model);
         body.put("messages", List.of(Map.of("role", "system", "content", systemPrompt), Map.of("role", "user", "content", content)));
         body.put("response_format", Map.of("type", "json_object"));
         body.put("temperature", 0.1);
-        body.put("max_tokens", 4096);
+        body.put("max_tokens", Math.max(256, Math.min(maxTokens, 4096)));
 
         HttpResponse<String> response;
         try {
