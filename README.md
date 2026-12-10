@@ -1,125 +1,125 @@
 # AmiLingo
 
-> AI 学习平台 —— Java 在线业务后端 + Python 本地 AI 推理 + 前端
+> AI learning platform — Java online business backend + Python local AI inference + frontend
 
 
-## 架构概览
+## Architecture Overview
 
 ```
 AmiLingo/platform/
-├── src/main/java/com/amilingo/platform/   ← Java 主后端（Spring Boot 4.1.1）
-│   ├── api/          REST 控制器（Auth / User / Pet）
-│   ├── common/       注解、AOP 切面、配置、DTO、异常、工具类
-│   ├── component/    Redis 缓存引擎、登录策略、邮件服务
-│   ├── infra/ai/     AI 网关抽象（AiGateway 接口 + NoopAiGateway + PythonAiGateway）
-│   └── module/       业务模块（user / pet / lang / career / contest / interest）
-├── src/main/python/OfflineAssistant/      ← Python 离线 AI 助手（FastAPI + llama.cpp）
-│   ├── backend/      API 路由、Prompt 管理、AI 客户端、写作批改服务
-│   ├── frontend/     IELTS Demo 前端（纯静态 HTML + JS）
-│   ├── models/       GGUF 模型文件（不入库）
-│   └── llama.cpp/    llama.cpp 源码（不入库）
-└── docs/             团队规范、迭代路线图
+├── src/main/java/com/amilingo/platform/   ← Java main backend (Spring Boot 4.1.1)
+│   ├── api/          REST controllers (Auth / User / Pet)
+│   ├── common/       Annotations, AOP aspects, config, DTOs, exceptions, utilities
+│   ├── component/    Redis cache engines, login strategies, mail service
+│   ├── infra/ai/     AI gateway abstraction (AiGateway interface + NoopAiGateway + PythonAiGateway)
+│   └── module/       Business modules (user / pet / lang / career / contest / interest / paper / patent / research)
+├── src/main/python/OfflineAssistant/      ← Python offline AI assistant (FastAPI + llama.cpp)
+│   ├── backend/      API routes, prompt management, AI clients, writing-grading services
+│   ├── frontend/     IELTS demo frontend (pure static HTML + JS)
+│   ├── models/       GGUF model files (not committed)
+│   └── llama.cpp/    llama.cpp source (not committed)
+└── docs/             Team conventions, iteration roadmap
 ```
 
-| 端 | 技术栈 | 端口 | 职责 |
+| End | Tech stack | Port | Responsibility |
 |---|---|---|---|
-| Java 主后端 | Spring Boot 4.1.1 + Java 21 | 8080 | 在线业务：登录注册、宠物、JWT 鉴权、Redis 缓存、AOP 限流、AI 网关 |
-| Python 离线助手 | FastAPI + llama.cpp (GGUF) | 8000 | 本地 AI 推理：IELTS/CET 写作评分、逐句批改、范文检索、图片识别评分 |
-| IELTS 前端 Demo | 原生 HTML + JS（无构建工具） | 8080 | 写作/口语/听力/阅读练习页、onboarding 测评 |
+| Java main backend | Spring Boot 4.1.1 + Java 21 | 8080 | Online business: login/registration, pets, JWT auth, Redis caching, AOP rate limiting, AI gateway |
+| Python offline assistant | FastAPI + llama.cpp (GGUF) | 8000 | Local AI inference: IELTS/CET essay grading, sentence-level revision, model-essay retrieval, image recognition grading |
+| IELTS frontend demo | Native HTML + JS (no build tooling) | 8080 | Writing/speaking/listening/reading practice pages, onboarding assessment |
 
 ---
 
-## Java 后端
+## Java Backend
 
-### 本机运行
+### Run locally
 ```bash
 mvn clean package -DskipTests
 ```
-确保安装了：
+Make sure you have installed:
 * Redis 8.0.x
 * MySQL
 * Java 21+
 
-运行
+Run
 ```bash
-java -DDATABASE_PASSWORD=你的数据库密码 -DDATABASE_HOST=你的数据库主机URL -DDATABASE_USERNAME=你的数据库用户名 -DREDIS_HOST=你的Redis主机 -DREDIS_PASSWORD=你的Redis密码 -DJWT_SECRET=不少于32字符的jwt密钥 -jar target/build-0.0.1-SNAPSHOT.jar
+java -DDATABASE_PASSWORD=your-db-password -DDATABASE_HOST=your-db-host-url -DDATABASE_USERNAME=your-db-username -DREDIS_HOST=your-redis-host -DREDIS_PASSWORD=your-redis-password -DJWT_SECRET=jwt-secret-of-at-least-32-chars -jar target/build-0.0.1-SNAPSHOT.jar
 ```
 
-### AI 网关
+### AI Gateway
 
-Java 端 `AiGateway` 接口定义了 4 个原子能力（chat / chatJson / embed / similarity），有两个实现：
+The Java-side `AiGateway` interface defines 4 atomic capabilities (chat / chatJson / embed / similarity) and has two implementations:
 
-| 实现 | 说明 |
+| Implementation | Description |
 |---|---|
-| `NoopAiGateway` | 桩实现，抛 `UnsupportedOperationException`，Python 未启动时上下文兜底 |
-| `PythonAiGateway` | `@Primary` 实现，通过 HTTP 调用 Python FastAPI 服务，支持 `exam_type` 参数路由 |
+| `NoopAiGateway` | Stub that throws `UnsupportedOperationException`; context fallback when Python is not running |
+| `PythonAiGateway` | `@Primary` implementation; calls the Python FastAPI service over HTTP, supports `exam_type`-based routing |
 
 ---
 
-## Python 离线助手（OfflineAssistant）
+## Python Offline Assistant (OfflineAssistant)
 
-### 本机运行
+### Run locally
 
-**前置条件：**
+**Prerequisites:**
 * Python 3.13+
-* llama.cpp 已编译（或使用预编译 `llama-server.exe`）
-* 两个 GGUF 模型：`gemma-4-E2B_q4_0-it.gguf`（对话）+ `gemma-4-E2B-it-mmproj.gguf`（多模态）+ `Qwen3-Embedding-0.6B-Q8_0.gguf`（向量）
+* llama.cpp compiled (or use the prebuilt `llama-server.exe`)
+* Two GGUF models: `gemma-4-E2B_q4_0-it.gguf` (chat) + `gemma-4-E2B-it-mmproj.gguf` (multimodal) + `Qwen3-Embedding-0.6B-Q8_0.gguf` (embedding)
 
-**启动 3 个服务：**
+**Start the 3 services:**
 
 ```bash
-# 以下命令均在 platform/src/main/python/OfflineAssistant 目录下执行
+# Run all commands below from platform/src/main/python/OfflineAssistant
 
-# 窗口 1：对话 llama-server（Gemma，127.0.0.1:8081，检测到 mmproj 时自动启用图片识别）
+# Window 1: chat llama-server (Gemma, 127.0.0.1:8081; image recognition auto-enabled when mmproj is detected)
 backend\scripts\start_llama.bat
 
-# 窗口 2：向量 llama-server（Qwen3-Embedding，127.0.0.1:8082，范文检索用）
+# Window 2: embedding llama-server (Qwen3-Embedding, 127.0.0.1:8082, used for model-essay retrieval)
 backend\scripts\start_embed.bat
 
-# 窗口 3：FastAPI 网关（:8000）
+# Window 3: FastAPI gateway (:8000)
 pip install -r requirements.txt
 python main.py
 ```
 
-**启动前端 Demo（窗口 4）：**
+**Start the frontend demo (window 4):**
 ```bash
 cd frontend\IELTS
 python -m http.server 8080
-# 浏览器打开 http://localhost:8080
+# Open http://localhost:8080 in a browser
 ```
 
-前置条件：Python 3.13+；`models/` 目录下放置 `gemma-4-E2B_q4_0-it.gguf`、`gemma-4-E2B-it-mmproj.gguf`（多模态）、`Qwen3-Embedding-0.6B-Q8_0.gguf`（模型文件不入库）；llama.cpp 已编译生成 `llama-server.exe`。
+Prerequisites: Python 3.13+; place `gemma-4-E2B_q4_0-it.gguf`, `gemma-4-E2B-it-mmproj.gguf` (multimodal) and `Qwen3-Embedding-0.6B-Q8_0.gguf` under `models/` (model files are not committed); llama.cpp compiled so `llama-server.exe` exists.
 
-| 方法 | 路径 | 说明 |
+| Method | Path | Description |
 |---|---|---|
-| POST | `/api/v1/writing/grade` | 文本作文评分（CET4/CET6/IELTS_A/IELTS_G） |
-| POST | `/api/v1/writing/grade-image` | 图片作文识别 + 评分（多模态，需 mmproj） |
-| GET | `/api/v1/writing/health` | 两个 llama-server 健康检查 |
+| POST | `/api/v1/writing/grade` | Text essay grading (CET4/CET6/IELTS_A/IELTS_G) |
+| POST | `/api/v1/writing/grade-image` | Image essay recognition + grading (multimodal, requires mmproj) |
+| GET | `/api/v1/writing/health` | Health check for both llama-servers |
 
-### Prompt 管理
+### Prompt management
 
-Prompt 单一数据源放在 Python 侧（`backend/app/prompts/`）：
+The single source of prompts lives on the Python side (`backend/app/prompts/`):
 
 ```
 prompts/
-├── registry.py          ← 按 exam_type 分发
-├── writing_prompts.py   ← CET4/CET6 评分 + 逐句批改
-└── ielts_prompts.py     ← IELTS TR/CC/LR/GRA 评分
+├── registry.py          ← dispatches by exam_type
+├── writing_prompts.py   ← CET4/CET6 scoring + sentence-level revision
+└── ielts_prompts.py     ← IELTS TR/CC/LR/GRA scoring
 ```
 
-新增考试类型只需写一个 `xxx_prompts.py` + 在 `registry.py` 注册一行。
+Adding a new exam type only requires one new `xxx_prompts.py` plus one registration line in `registry.py`.
 
-### 统一响应结构
+### Unified response structure
 
-所有评分接口返回统一 JSON schema（前端一份代码渲染所有考试）：
+All grading endpoints return a unified JSON schema (one frontend renderer for every exam):
 
 ```json
 {
   "exam_type": "IELTS_A",
   "overall": 6.5,
   "dimensions": { "TR": 6.5, "CC": 6.0, "LR": 6.5, "GRA": 6.5 },
-  "dimension_labels": { "TR": "任务回应", "CC": "连贯衔接", ... },
-  "feedback": "整体表现接近 6.5 分...",
+  "dimension_labels": { "TR": "Task Response", "CC": "Coherence & Cohesion", ... },
+  "feedback": "Overall performance is close to 6.5...",
   "next_actions": ["...", "...", "..."],
   "sentences": [...]
 }
@@ -127,19 +127,51 @@ prompts/
 
 ---
 
-## 贡献
+## Contributing
 
-> [!NOTE]  
-> 所有人必须在开发前遵循以下规范，以避免开发中的代码冲突、重复：
-> - 禁止重复实现已有的类、实体、功能、util等
-> - 请勿直接push main分支，所有人必须创建自己的分支，然后推送代码到dev分支，然后pull request到main，见[git.md](docs/util/git.md)
-> - 所有人在完成迭代任务后，基于[iteration-development-roadmap.md](docs/iteration-development-roadmap.md)追加对目前更改（迭代）的架构、从模块到类的开发文档，用于为其他开发人员制定严格的开发规范和理解代码。要防止其他人开发重复的代码。保持文档逻辑清晰，避免按每个类分别介绍，而是从业务链路、架构到模块再到关键的可联调类和util
-> - 完成迭代任务后，根据[scrum.md](docs/util/scrum.md)图标，在表格每一栏恰当地描述个人任务完成状态。  
-> - 所有人后端开发者100%基于此文档开发：[iteration-development-roadmap.md](docs/iteration-development-roadmap.md)  
+> [!NOTE]
+> Everyone must follow these rules before developing, to avoid conflicts and duplication:
+> - Re-implementing existing classes, entities, features, utils etc. is forbidden.
+> - Do not push to the `main` branch directly. Everyone must create their own branch, push to `dev`, then open a pull request into `main` — see [git.md](docs/util/git.md).
+> - After finishing an iteration, append a development doc for the current changes (architecture, from module to class) based on [iteration-development-roadmap.md](docs/iteration-development-roadmap.md), to set strict conventions for other developers and help them understand the code. Prevent others from writing duplicate code. Keep the doc logically clear; do not introduce every single class — go from business chains, to architecture, to modules, and finally to the key integration-testable classes and utils.
+> - After finishing iteration tasks, describe your task status appropriately in each table column using the icons from [scrum.md](docs/util/scrum.md).
+> - All backend developers develop 100% based on this document: [iteration-development-roadmap.md](docs/iteration-development-roadmap.md)
 
-## 版本：迭代 1 · 2026-09-12
-| 任务             | 负责人    | 状态  | 构建  | 测试  | 后端文档（必读）                                                                      | 前端API文档（必读）                                     |
-|----------------|--------|-----|-----|-----|---------------------------------------------------------------------------|-------------------------------------------------|
-| 应用基础，登录，数据库，缓存 | Loirsa | 已完成 | ✅通过 | ✅通过 | [iteration-development-roadmap.md](docs/iteration-development-roadmap.md) | [frontend-api-doc.md](docs/frontend-api-doc.md) |
-| lang 语言学习模块骨架、`infra/ai` AI 网关（AiGateway / NoopAiGateway / PythonAiGateway）、AI 写作评分链路（WritingScorer）、Python 离线助手 OfflineAssistant（FastAPI + llama.cpp：文本/图片作文评分、Prompt 注册表、逐句批改、范文检索）、为 WYK300 的IELTS 前端 Demo 接入真实 AI（含离线 mock 降级） | QianLi071 | 🔄 进行中 | ✅通过 | ✅通过 | [iteration-development-roadmap.md](docs/iteration-development-roadmap.md) | [writing-frontend-api.md](docs/writing-frontend-api.md) |
-| IELTS 前端 Demo（页面 / 课表 / 排程 / 测评流程） | WYK300 | ✅ 已完成 | ✅通过 | ✅通过 | — | — |
+## Development schedule: 3 sprints (2 weeks each)
+
+> Three two-week sprints cover the whole product from the core closed loop, through business modules, to refinement & hardening. User stories are maintained in Leangoo in both Chinese and English, and are organized by milestone below.
+
+| Sprint | Milestone (Chinese) | Milestone (English) | Scope |
+|---|---|---|---|
+| Sprint 1 | 里程碑1：核心闭环 | Core Loop | account & auth, pet companion, AI essay grading |
+| Sprint 2 | 里程碑2：业务板块 | Business Modules | research project, paper, patent, career, contest |
+| Sprint 3 | 里程碑3：完善加固 | Refinement | paper/patent/research permissions, review flows & progress linkage |
+
+### Sprint 1 · Core Loop (account + pet + English writing grading)
+
+| Task | Owner | Status | Build | Test | Backend doc (must read) | Frontend API doc (must read) |
+|---|---|---|---|---|---|---|
+| App foundation, login, database, caching | Loirsa | ✅ done | ✅ passed | ✅ passed | [iteration-development-roadmap.md](docs/iteration-development-roadmap.md) | [frontend-api-doc.md](docs/frontend-api-doc.md) |
+| lang language-learning module skeleton, `infra/ai` AI gateway (AiGateway / NoopAiGateway / PythonAiGateway), AI writing-grading chain (WritingScorer), Python offline assistant OfflineAssistant (FastAPI + llama.cpp: text/image essay grading, prompt registry, sentence-level revision, model-essay retrieval), wiring real AI into WYK300's IELTS frontend demo (with offline mock degradation) | QianLi071 | ✅ done | ✅ passed | ✅ passed | [iteration-development-roadmap.md](docs/iteration-development-roadmap.md) | [writing-frontend-api.md](docs/writing-frontend-api.md) |
+| IELTS frontend demo (pages / timetable / scheduling / assessment flow) | WYK300 | ✅ done | ✅ passed | ✅ passed | — | — |
+| Pet companion (entity + XP calc) | QianLi071 | ✅ done | ✅ passed | ✅ passed | [iteration-development-roadmap.md](docs/iteration-development-roadmap.md) | — |
+
+### Sprint 2 · Business Modules (research + paper + patent + career + contest)
+
+| Task | Owner | Status | Build | Test | Backend doc (must read) | Frontend API doc (must read) |
+|---|---|---|---|---|---|---|
+| Research project module (create / team / milestones / progress / guidance) | wyc | ✅ done | ✅ passed | ✅ passed | [iteration-development-roadmap.md](docs/iteration-development-roadmap.md) | — |
+| Paper ledger module (topic / outline / submission / review tracking) | wyc | ✅ done | ✅ passed | ✅ passed | [iteration-development-roadmap.md](docs/iteration-development-roadmap.md) | — |
+| Patent ledger module (disclosure / status / output linkage / material card) | wyc | ✅ done | ✅ passed | ✅ passed | [iteration-development-roadmap.md](docs/iteration-development-roadmap.md) | — |
+| Career & internship module (job discovery / risk check / match analysis / application progress / offer compare) | Yolanda9085 | ✅ done | ✅ passed | ✅ passed | [iteration-development-roadmap.md](docs/iteration-development-roadmap.md) | [career-job-discovery.md](docs/career-job-discovery.md) |
+| Contest module (competitions / registration / teams / submissions / judging / certificates / notifications) | WYK300 | ✅ done | ✅ passed | ✅ passed | [iteration-development-roadmap.md](docs/iteration-development-roadmap.md) | — |
+
+### Sprint 3 · Refinement (paper/patent/research permissions & progress linkage)
+
+| Task | Owner | Status | Build | Test | Backend doc (must read) | Frontend API doc (must read) |
+|---|---|---|---|---|---|---|
+| Paper permission & review-flow hardening (collaboration permissions / attachments / versions / outline validation / resubmission) | wyc | ✅ done | ✅ passed | ✅ passed | [iteration-development-roadmap.md](docs/iteration-development-roadmap.md) | — |
+| Patent disclosure-review & application-affairs management (access / disclosure review / claims versions / office actions / fees) | wyc | ✅ done | ✅ passed | ✅ passed | [iteration-development-roadmap.md](docs/iteration-development-roadmap.md) | — |
+| Research approval / member-permission / progress-linkage hardening | wyc | ✅ done | ✅ passed | ✅ passed | [iteration-development-roadmap.md](docs/iteration-development-roadmap.md) | — |
+| Academic onboarding & research time management | SHENQUE520 | ✅ done | ✅ backend compiles | ✅ dedicated academic tests | [iteration-development-roadmap.md](docs/iteration-development-roadmap.md) | — |
+| Interest module (tags / user interests / recommendation) | — | ✅ done | ✅ passed | ✅ passed | [iteration-development-roadmap.md](docs/iteration-development-roadmap.md) | — |
