@@ -1,73 +1,73 @@
-## 交付物1：核心ER图（4张表）
+## Deliverable 1: Core ER diagram (4 tables)
 
-**别搞复杂，先跑通MVP，4张表：**
+**Keep it simple — get the MVP working first, 4 tables:**
 
 ```sql
--- 1. 用户表（复用登录）
+-- 1. Users (reused for login)
 users:
   id, username, password, email, created_at
 
--- 2. 学习记录表（核心流水，所有分区共用）
+-- 2. Learning records (core transaction log, shared by all zones)
 learning_records:
-  id, user_id, zone (lang/contest/career/interest), 
+  id, user_id, zone (lang/contest/career/interest),
   task_name, score (0-100), duration_minutes,
   created_at
 
--- 3. 宠物状态表（每个用户一条）
+-- 3. Pet status (one row per user)
 pets:
-  user_id (主键), name, exp, level, 
+  user_id (primary key), name, exp, level,
   evolution_stage (egg/baby/adult/legend),
   last_fed_at, mood (happy/sad/neutral)
 
--- 4. 积分/成就表（轻量激励）
+-- 4. Points / achievements (lightweight incentives)
 user_stats:
-  user_id (主键), total_exp, total_days, 
-  current_streak, badges (JSON数组)
+  user_id (primary key), total_exp, total_days,
+  current_streak, badges (JSON array)
 ```
 
-**关键约定**：
-- `zone`字段用枚举：`lang` / `contest` / `career` / `interest`，B/C/D各自只写自己的值。
-- 宠物经验公式统一由A提供工具类：`PetUtil.calcExp(score, duration)`，所有人调用同一个。
+**Key conventions:**
+- The `zone` field is an enum: `lang` / `contest` / `career` / `interest`; B/C/D each only write their own value.
+- The pet XP formula is provided as a single utility by A: `PetUtil.calcExp(score, duration)` — everyone calls the same one.
 
 ---
 
-## 交付物2：统一接口文档模板（3个核心接口）
+## Deliverable 2: Unified API doc template (3 core endpoints)
 
-**所有人必须实现的3个接口，格式完全一致：**
+**The 3 endpoints everyone must implement, in exactly the same shape:**
 
-### 接口1：提交学习记录（核心）
+### Endpoint 1: Submit a learning record (core)
 
 ```
 POST /api/study/submit
-请求体：
+Request body:
 {
-  "zone": "lang",           // B/C/D填自己的
-  "taskName": "口语第3课",
-  "score": 85,              // AI纠错返回的分数
-  "duration": 15            // 分钟
+  "zone": "lang",           // B/C/D fill in their own
+  "taskName": "Speaking lesson 3",
+  "score": 85,              // score returned by AI correction
+  "duration": 15            // minutes
 }
 
-响应体（统一格式）：
+Response body (unified format):
 {
   "code": 200,
   "data": {
-    "petExpGained": 30,        // 本次获得的经验
-    "petNewLevel": 5,          // 升级后的等级
-    "petEvolution": "adult",   // 进化阶段，没变就返回原值
-    "badges": ["persistent"]   // 新获得的徽章（如有）
+    "petExpGained": 30,        // XP gained this time
+    "petNewLevel": 5,          // level after level-up
+    "petEvolution": "adult",   // evolution stage; original value if unchanged
+    "badges": ["persistent"]   // newly earned badges (if any)
   }
 }
 ```
 
-### 接口2：查询宠物状态（前端轮询）
+### Endpoint 2: Query pet status (polled by the frontend)
 
 ```
 GET /api/pet/status
-响应体：
+Response body:
 {
   "code": 200,
   "data": {
-    "name": "小火龙",
+    "name": "Charmander",
     "level": 5,
     "exp": 320,
     "expToNext": 100,
@@ -77,112 +77,146 @@ GET /api/pet/status
 }
 ```
 
-### 接口3：各功能区首页数据（各自定义）
+### Endpoint 3: Per-zone home data (defined by each owner)
 
 ```
-GET /api/lang/dashboard   → B实现
-GET /api/contest/dashboard → C实现
-GET /api/career/dashboard  → D实现
-GET /api/interest/dashboard → D实现（或E兼）
+GET /api/lang/dashboard   → implemented by B
+GET /api/contest/dashboard → implemented by C
+GET /api/career/dashboard  → implemented by D
+GET /api/interest/dashboard → implemented by D (or E as well)
 
-// 各自返回自己区需要的推荐内容、进度等
+// Each returns the recommendations, progress, etc. that its own zone needs
 ```
 
 ---
 
-## 交付物3：代码包结构（强制统一）
+## Deliverable 3: Code package structure (mandatory, unified)
 
 ```
 com.amilingo.platform
-├── common              // A负责，所有人共用
-│   ├── config          // 统一配置
+├── common              // owned by A, shared by everyone
+│   ├── config          // unified configuration
 │   ├── util            // PetUtil, AiUtil, AuthUtil
-│   └── dto             // 统一返回Result<T>
+│   └── dto             // unified Result<T>
 ├── module
-│   ├── user            // A负责登录注册
-│   ├── pet             // A负责宠物核心逻辑
-│   ├── lang            // B负责，独立分包
-│   ├── contest         // C负责
-│   ├── career          // D负责
-│   └── interest        // D负责（或另找人）
+│   ├── user            // A owns login/registration
+│   ├── pet             // A owns core pet logic
+│   ├── lang            // B owns, separate package
+│   ├── contest         // C owns
+│   ├── career          // D owns
+│   └── interest        // D owns (or someone else)
 └── infra
-    ├── ai              // A封装AI调用（Mock→真实切换）
-    └── audit           // A封装评论审核
+    ├── ai              // A wraps AI calls (Mock→real switching)
+    └── audit           // A wraps comment moderation
 ```
 
-**铁律**：
-- B/C/D **只能改**自己 `module` 下的代码，不准动 `common` 和 `infra`。
-- 如需新增通用方法，找A评估后由A统一加。
+**Iron rules:**
+- B/C/D may **only modify** code under their own `module`; touching `common` or `infra` is forbidden.
+- To add a shared method, ask A to evaluate it and have A add it centrally.
 
 ---
 
-## Git分支策略（防冲突）
+## Git branch strategy (conflict prevention)
 
 ```
-main（生产分支，不可直接push）
+main (production branch, direct pushes forbidden)
   ↑
-dev（开发主分支）
+dev (main development branch)
   ↑
-feature/zone-lang    ← B开发
-feature/zone-contest ← C开发
-feature/zone-career  ← D开发
-feature/zone-interest← D或E
-feature/frontend     ← E开发
+feature/zone-lang    ← developed by B
+feature/zone-contest ← developed by C
+feature/zone-career  ← developed by D
+feature/zone-interest← D or E
+feature/frontend     ← developed by E
 ```
 
 ---
 
-## 补充接口文档：论文 / 专利 / 科研项目台账模块
+## Supplementary API doc: paper / patent / research-project ledger modules
 
-> 以下三个模块为学术成果台账，独立于宠物成长主流程，供用户记录和管理个人学术经历。
-> 响应体统一使用 `Result<T>` 包装：`{ "code": 200, "message": "ok", "data": ... }`
+> The three modules below are academic-output ledgers, independent of the pet-growth main flow, for users to record and manage their academic experience.
+> Response bodies use the unified `Result<T>` wrapper: `{ "code": 200, "message": "ok", "data": ... }`
 
 ---
 
-### 论文台账 `/api/paper`
+### Paper ledger `/api/paper`
 
 ```
-GET    /api/paper?userId={userId}   查询用户所有论文
-GET    /api/paper/{id}              查询单条论文
-POST   /api/paper                   新增论文
-PUT    /api/paper/{id}              更新论文
-DELETE /api/paper/{id}              删除论文
+GET    /api/paper?userId={userId}   list all papers of a user
+GET    /api/paper/{id}              get a single paper
+POST   /api/paper                   create a paper
+PUT    /api/paper/{id}              update a paper
+DELETE /api/paper/{id}              delete a paper
 ```
 
-请求/响应字段：`id, userId, title, authorOrder, journal, level, status, submissionDate, acceptanceDate, publicationDate, doi, attachments`
+Request/response fields: `id, userId, title, authorOrder, journal, level, status, submissionDate, acceptanceDate, publicationDate, doi, attachments`
 
-- `level`: SCI Q1 / SCI Q2 / EI / CCF-A / CCF-B / 核心期刊 / 普通期刊
+- `level`: SCI Q1 / SCI Q2 / EI / CCF-A / CCF-B / core journal / regular journal
 - `status`: WRITING / SUBMITTED / ACCEPTED / PUBLISHED
 
 ---
 
-### 专利台账 `/api/patent`
+### Patent ledger `/api/patent`
 
 ```
-GET    /api/patent?userId={userId}  查询用户所有专利
-GET    /api/patent/{id}             查询单条专利
-POST   /api/patent                  新增专利
-PUT    /api/patent/{id}             更新专利
-DELETE /api/patent/{id}             删除专利
+GET    /api/patent?userId={userId}  list all patents of a user
+GET    /api/patent/{id}             get a single patent
+POST   /api/patent                  create a patent
+PUT    /api/patent/{id}             update a patent
+DELETE /api/patent/{id}             delete a patent
 ```
 
-请求/响应字段：`id, userId, name, type, applicationNumber, grantNumber, inventorOrder, status, applicationDate, grantDate, attachments`
+Request/response fields: `id, userId, name, type, applicationNumber, grantNumber, inventorOrder, status, applicationDate, grantDate, attachments`
 
 - `type`: INVENTION / UTILITY / DESIGN
 - `status`: APPLIED / SUBSTANTIVE_EXAM / GRANTED / REJECTED
 
 ---
 
-### 科研项目台账 `/api/research`
+### Research-project ledger `/api/research`
 
 ```
-GET    /api/research?userId={userId} 查询用户所有科研项目
-GET    /api/research/{id}            查询单条科研项目
-POST   /api/research                 新增科研项目
-PUT    /api/research/{id}            更新科研项目
-DELETE /api/research/{id}            删除科研项目
+GET    /api/research?userId={userId} list all research projects of a user
+GET    /api/research/{id}            get a single research project
+POST   /api/research                 create a research project
+PUT    /api/research/{id}            update a research project
+DELETE /api/research/{id}            delete a research project
 ```
 
-请求/响应字段：`id, userId, projectName, role, supervisor, laboratory, startDate, endDate, status, outcome, attachments`
+Request/response fields: `id, userId, projectName, role, supervisor, laboratory, startDate, endDate, status, outcome, attachments`
 
 - `status`: ONGOING / COMPLETED / SUSPENDED
+
+---
+
+## Three-Sprint Delivery Plan
+
+> This kickoff defines the MVP skeleton (Deliverables 1–3) and the unified conventions. The full product is delivered across three two-week sprints; each sprint's user stories are tracked in Leangoo (Chinese + English versions) and map back to the module boundaries below.
+
+### Sprint 1 · Core Loop (里程碑1)
+
+| Sprint scope | Modules / deliverables |
+|---|---|
+| Account & auth | `module/user` — login/register (email/password, phone, SMS code), profile/avatar/password editing |
+| Pet companion | `module/pet` — pet entity, XP calc via `PetUtil.calcExp`, level/evolution |
+| AI essay grading | `module/lang` + `infra/ai` + Python `OfflineAssistant` — text/image essay grading, sentence-level revision, model-essay retrieval, offline degradation |
+
+### Sprint 2 · Business Modules (里程碑2)
+
+| Sprint scope | Modules / deliverables |
+|---|---|
+| Research project | `module/research` — create project, join/team, milestones & tasks, progress, advisor guidance |
+| Paper ledger | `module/paper` — topic, outline & draft, submission, advisor feedback, review status |
+| Patent ledger | `module/patent` — disclosure, status, output linkage, material card |
+| Career & internship | `module/career` — job discovery, risk check, match analysis, application progress, offer compare |
+| Contest | `module/contest` — competitions, registration, teams, submissions, judging, certificates, notifications |
+
+### Sprint 3 · Refinement (里程碑3)
+
+| Sprint scope | Modules / deliverables |
+|---|---|
+| Paper hardening | collaboration permissions, attachments, version restore, outline validation, resubmission, review-flow validation |
+| Patent hardening | access control, disclosure review, claim versions, office actions & replies, fee/voucher records |
+| Research hardening | approval bypass prevention, member permissions, progress linkage, paused status, output-patent links |
+| Academic onboarding | `module/research` academic questionnaire, guidance, time allocation & reminders |
+| Interest | `module/interest` — interest tags, user interests, recommendation |
