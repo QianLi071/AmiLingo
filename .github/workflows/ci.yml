@@ -36,3 +36,42 @@ jobs:
         run: npm ci
       - name: Build contest app
         run: npm run build
+
+  # Front-end suites are not covered by the backend Maven job. Run every React
+  # project that actually ships test files; lang and lang-CN have no tests.
+  frontend-tests:
+    name: frontend tests (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: portal
+            dir: src/main/react/latest
+            install: npm ci
+            test: npm test -- --watchAll=false
+          - name: career
+            dir: src/main/react/latest/career
+            install: npm install
+            test: npm test -- --watchAll=false
+          - name: contest
+            dir: src/main/react/latest/contest
+            install: npm ci
+            test: npm test -- --watchAll=false
+          - name: academic
+            dir: src/main/react/academic
+            install: npm ci
+            test: npm test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install dependencies
+        working-directory: ${{ matrix.dir }}
+        run: ${{ matrix.install }}
+      - name: Run tests
+        working-directory: ${{ matrix.dir }}
+        run: ${{ matrix.test }}
+        env:
+          CI: true
