@@ -1,0 +1,29 @@
+# Test-only "dev" profile. AcademicDatabaseIntegrationTest uses @ActiveProfiles("dev");
+# a profile-specific file outranks application.properties, so the dev datasource
+# must be overridden here as well. This file shadows
+# src/main/resources/application-dev.yml on the test classpath, so the values
+# that file contributed are repeated below, with the datasource pointing at H2.
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+  datasource:
+    url: jdbc:h2:mem:amilingo-test;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+
+# Kept from the main dev profile so the test context resolves the same JWT key.
+jwt:
+  secret: dev-only-jwt-secret-0123456789abcdef0123456789abcdef
+
+# Deliberately disabled for tests: seeding demo competitions would write data
+# into the in-memory database and change what the integration test observes.
+contest:
+  role-switch:
+    enabled: false
+  seed:
+    enabled: false
